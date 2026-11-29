@@ -1,0 +1,42 @@
+name: Kyobo network JSON verification
+on:
+  push:
+    branches: [feature/kyobo-catalog-discovery-20261129]
+    paths: ['.github/workflows/kyobo-network-json.yml','scripts/kyobo-pipeline/12_cdp_catalog_json.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: kyobo-catalog-discovery
+  cancel-in-progress: false
+jobs:
+  network-json:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Chromium and validate syntax
+        run: |
+          pip install requests==2.32.5 playwright==1.52.0
+          playwright install --with-deps chromium
+          python -m py_compile scripts/kyobo-pipeline/12_cdp_catalog_json.py
+      - name: Restore existing menu route inventory
+        uses: actions/download-artifact@v4
+        with:
+          name: kyobo-cdp-diagnostics
+          run-id: 46264100822
+          github-token: ${{ github.token }}
+          path: diagnostics/
+      - name: Observe JSON responses during public navigation
+        run: python scripts/kyobo-pipeline/12_cdp_catalog_json.py
+      - name: Save response diagnostics and bounded samples
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kyobo-network-json-evidence
+          path: output/
+          retention-days: 14
