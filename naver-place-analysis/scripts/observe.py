@@ -47,7 +47,7 @@ class Fixture(BaseHTTPRequestHandler):
 
 def observe(seeds,fixture=False,max_pages=8):
     session=requests.Session();session.headers["User-Agent"]=UA
-    policies={}; paused=set(); reports=[]; menus=[]; events=[]; visited=set(); queue=list(dict.fromkeys(seeds))
+    policies={}; policy_status={}; paused=set(); reports=[]; menus=[]; events=[]; visited=set(); queue=list(dict.fromkeys(seeds))
     def permitted(u):
         if not candidate_url(u,fixture):return False
         p=urlsplit(u);origin=p.scheme+"://"+p.netloc
@@ -55,10 +55,12 @@ def observe(seeds,fixture=False,max_pages=8):
         if origin not in policies:
             try:
                 r=session.get(origin+"/robots.txt",timeout=7,allow_redirects=False)
+                policy_status[origin]={"http_status":r.status_code}
                 if r.status_code==200:
                     policy=RobotFileParser();policy.parse(r.text.splitlines());policies[origin]=policy
                 else:policies[origin]=None
-            except requests.RequestException:policies[origin]=None
+            except requests.RequestException as e:
+                policies[origin]=None;policy_status[origin]={"error":type(e).__name__}
         return bool(policies[origin] and policies[origin].can_fetch(UA,u))
     def permitted_static(req):
         # Only explicitly observed public CDN assets, with independent robots checks.
@@ -70,10 +72,12 @@ def observe(seeds,fixture=False,max_pages=8):
         if origin not in policies:
             try:
                 r=session.get(origin+"/robots.txt",timeout=7,allow_redirects=False)
+                policy_status[origin]={"http_status":r.status_code}
                 if r.status_code==200:
                     policy=RobotFileParser();policy.parse(r.text.splitlines());policies[origin]=policy
                 else:policies[origin]=None
-            except requests.RequestException:policies[origin]=None
+            except requests.RequestException as e:
+                policies[origin]=None;policy_status[origin]={"error":type(e).__name__}
         return bool(policies[origin] and policies[origin].can_fetch(UA,req.url))
     with sync_playwright() as pw:
         browser=pw.chromium.launch(headless=True)
@@ -96,7 +100,7 @@ def observe(seeds,fixture=False,max_pages=8):
                 if req.method=="GET" and (permitted(req.url) or permitted_static(req)):route.continue_()
                 else:
                     host=urlsplit(req.url).hostname or ""
-                    reason="non_GET" if req.method!="GET" else ("outside_scope" if not candidate_url(req.url,fixture) else "policy_or_unavailable")
+                    reason="non_GET" if req.method!="GET" else ("policy_or_unavailable" if candidate_url(req.url,fixture) or host in {"maps-service.pstatic.net","g-place.pstatic.net","maps-service-dthumb.pstatic.net"} else "outside_scope")
                     denied[(reason,req.resource_type,host)]+=1
                     route.abort()
             ctx.route("**/*",route_handler)
@@ -145,6 +149,7 @@ def observe(seeds,fixture=False,max_pages=8):
             report["denied_resources"]=[{"reason":k[0],"type":k[1],"host":k[2],"count":v} for k,v in denied.most_common(30)]
             report["request_failures"]=[{"type":k[0],"reason":k[1],"count":v} for k,v in failures.most_common(20)]
             report["page_errors"]=dict(page_errors)
+            report["policy_status"]=dict(policy_status)
             reports.append(report);ctx.close()
         browser.close()
     dedup={json.dumps(x,sort_keys=True,ensure_ascii=False):x for x in menus}
