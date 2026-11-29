@@ -75,6 +75,9 @@ def observe(seeds,fixture=False,max_pages=8):
                 policy_status[origin]={"http_status":r.status_code}
                 if r.status_code==200:
                     policy=RobotFileParser();policy.parse(r.text.splitlines());policies[origin]=policy
+                elif r.status_code==404:
+                    # Missing robots file is not a disallow (RFC 9309 section 2.3.1.3).
+                    policy=RobotFileParser();policy.parse(["User-agent: *","Allow: /"]);policies[origin]=policy
                 else:policies[origin]=None
             except requests.RequestException as e:
                 policies[origin]=None;policy_status[origin]={"error":type(e).__name__}
