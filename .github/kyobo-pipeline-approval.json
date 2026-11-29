@@ -1,0 +1,6 @@
+{
+  "approved": true,
+  "pipeline": "kyobo-full-pipeline-v1",
+  "approved_scope": "Run the prepared Kyobo catalog pipeline; preserve source access and data rights checks.",
+  "approval_date": "2026-11-29"
+}
