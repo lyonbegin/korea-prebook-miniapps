@@ -41,7 +41,7 @@ jobs:
           python-version: '3.12'
       - name: Install pinned tools and check syntax
         run: |
-          pip install requests==2.32.5 beautifulsoup4==4.13.4 playwright==1.52.0
+          pip install requests==2.32.5 beautifulsoup4==4.13.4 playwright==1.52.0 psycopg[binary]==3.2.9
           playwright install --with-deps chromium
           python -m compileall -q scripts/kyobo-pipeline
       - name: Restore verified fourth-run checkpoint
@@ -119,6 +119,17 @@ jobs:
           KYOBO_MILESTONE_WEBHOOK_URL: ${{ secrets.KYOBO_MILESTONE_WEBHOOK_URL }}
           KYOBO_MILESTONE_WEBHOOK_KEY: ${{ secrets.KYOBO_MILESTONE_WEBHOOK_KEY }}
         run: python scripts/kyobo-pipeline/06_signal.py export "${{ steps.export.outcome }}"
+      - name: M7 - Optional PostgreSQL import
+        id: postgres
+        env:
+          KYOBO_POSTGRES_DSN: ${{ secrets.KYOBO_POSTGRES_DSN }}
+        run: python scripts/kyobo-pipeline/07_postgres.py
+      - name: M7 - Signal
+        if: always() && steps.postgres.outcome != 'skipped'
+        env:
+          KYOBO_MILESTONE_WEBHOOK_URL: ${{ secrets.KYOBO_MILESTONE_WEBHOOK_URL }}
+          KYOBO_MILESTONE_WEBHOOK_KEY: ${{ secrets.KYOBO_MILESTONE_WEBHOOK_KEY }}
+        run: python scripts/kyobo-pipeline/06_signal.py postgres "${{ steps.postgres.outcome }}"
       - name: Save outputs and coverage evidence
         if: always()
         uses: actions/upload-artifact@v4
