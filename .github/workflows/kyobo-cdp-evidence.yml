@@ -1,0 +1,43 @@
+name: Kyobo CDP evidence analysis
+on:
+  push:
+    branches: [feature/kyobo-catalog-discovery-20261129]
+    paths: ['.github/workflows/kyobo-cdp-evidence.yml', 'scripts/kyobo-pipeline/09_catalog_evidence.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: kyobo-cdp-evidence
+  cancel-in-progress: false
+jobs:
+  evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Download successful CDP diagnostic evidence
+        uses: actions/download-artifact@v4
+        with:
+          name: kyobo-cdp-diagnostics
+          run-id: 46264100822
+          github-token: ${{ github.token }}
+          path: diagnostics/
+      - name: Analyze captured responses and popularity-click differences
+        run: python scripts/kyobo-pipeline/09_catalog_evidence.py
+      - name: Record milestone summary
+        run: |
+          echo '## CDP evidence analysis' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Endpoint candidates are observations, not verified collection APIs.' >> "$GITHUB_STEP_SUMMARY"
+          echo '\x60\x60\x60json' | sed 's/\\x60/`/g' >> "$GITHUB_STEP_SUMMARY"
+          cat output/evidence_summary.json >> "$GITHUB_STEP_SUMMARY"
+          printf '\n`\x60\x60\n' | sed 's/\\x60/`/g' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kyobo-api-evidence
+          path: output/
+          retention-days: 14
