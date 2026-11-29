@@ -1,0 +1,134 @@
+name: Kyobo approved full pipeline
+on:
+  push:
+    branches: [feature/kyobo-catalog-discovery-20261129]
+    paths: ['.github/kyobo-pipeline-approval.json']
+  workflow_dispatch:
+    inputs:
+      approve:
+        description: 'Explicit approval to execute this pipeline'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: kyobo-catalog-discovery
+  cancel-in-progress: false
+jobs:
+  pipeline:
+    if: github.event_name == 'push' || inputs.approve == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      KYOBO_PAGE_BUDGET: '800'
+      KYOBO_TIME_BUDGET: '2700'
+      KYOBO_MAX_CATALOG_ROUTES: '5'
+      KYOBO_MAX_CATALOG_PAGES: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate approval marker
+        if: github.event_name == 'push'
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          d=json.loads(Path('.github/kyobo-pipeline-approval.json').read_text())
+          assert d.get('approved') is True and d.get('pipeline')=='kyobo-full-pipeline-v1'
+          PY
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned tools and check syntax
+        run: |
+          pip install requests==2.32.5 beautifulsoup4==4.13.4 playwright==1.52.0
+          playwright install --with-deps chromium
+          python -m compileall -q scripts/kyobo-pipeline
+      - name: Restore verified fourth-run checkpoint
+        uses: actions/download-artifact@v4
+        with:
+          name: kyobo-public-structure
+          run-id: 46255492252
+          github-token: ${{ github.token }}
+          path: previous/
+      - name: M1 - Resume public menu and category traversal
+        id: structure
+        run: python scripts/kyobo-pipeline/01_structure.py
+      - name: M1 - Signal
+        if: always() && steps.structure.outcome != 'skipped'
+        env:
+          KYOBO_MILESTONE_WEBHOOK_URL: ${{ secrets.KYOBO_MILESTONE_WEBHOOK_URL }}
+          KYOBO_MILESTONE_WEBHOOK_KEY: ${{ secrets.KYOBO_MILESTONE_WEBHOOK_KEY }}
+        run: python scripts/kyobo-pipeline/06_signal.py structure "${{ steps.structure.outcome }}"
+      - name: Save structure checkpoint
+        if: always() && steps.structure.outcome != 'skipped'
+        uses: actions/upload-artifact@v4
+        with:
+          name: kyobo-structure-checkpoint
+          path: output/
+          retention-days: 14
+      - name: M2 - Observe public browser API requests
+        id: observe
+        run: python scripts/kyobo-pipeline/02_api_observe.py
+      - name: M2 - Signal
+        if: always() && steps.observe.outcome != 'skipped'
+        env:
+          KYOBO_MILESTONE_WEBHOOK_URL: ${{ secrets.KYOBO_MILESTONE_WEBHOOK_URL }}
+          KYOBO_MILESTONE_WEBHOOK_KEY: ${{ secrets.KYOBO_MILESTONE_WEBHOOK_KEY }}
+        run: python scripts/kyobo-pipeline/06_signal.py api_observation "${{ steps.observe.outcome }}"
+      - name: M3 - Validate authorized API mappings and popularity evidence
+        id: contract
+        env:
+          KYOBO_SOURCE_MANIFEST: ${{ secrets.KYOBO_SOURCE_MANIFEST }}
+        run: python scripts/kyobo-pipeline/02_source_contract.py
+      - name: M3 - Signal
+        if: always() && steps.contract.outcome != 'skipped'
+        env:
+          KYOBO_MILESTONE_WEBHOOK_URL: ${{ secrets.KYOBO_MILESTONE_WEBHOOK_URL }}
+          KYOBO_MILESTONE_WEBHOOK_KEY: ${{ secrets.KYOBO_MILESTONE_WEBHOOK_KEY }}
+        run: python scripts/kyobo-pipeline/06_signal.py source_contract "${{ steps.contract.outcome }}"
+      - name: M4 - Collect verified popularity-ranked bibliographic records
+        id: collect
+        env:
+          KYOBO_SOURCE_MANIFEST: ${{ secrets.KYOBO_SOURCE_MANIFEST }}
+          KYOBO_FEED_TOKEN: ${{ secrets.KYOBO_FEED_TOKEN }}
+        run: python scripts/kyobo-pipeline/03_ranked_catalog.py
+      - name: M4 - Signal
+        if: always() && steps.collect.outcome != 'skipped'
+        env:
+          KYOBO_MILESTONE_WEBHOOK_URL: ${{ secrets.KYOBO_MILESTONE_WEBHOOK_URL }}
+          KYOBO_MILESTONE_WEBHOOK_KEY: ${{ secrets.KYOBO_MILESTONE_WEBHOOK_KEY }}
+        run: python scripts/kyobo-pipeline/06_signal.py ranked_catalog "${{ steps.collect.outcome }}"
+      - name: M5 - Match against authorized Scribd index
+        id: match
+        env:
+          SCRIBD_AUTHORIZED_INDEX_JSON: ${{ secrets.SCRIBD_AUTHORIZED_INDEX_JSON }}
+        run: python scripts/kyobo-pipeline/04_scribd_match.py
+      - name: M5 - Signal
+        if: always() && steps.match.outcome != 'skipped'
+        env:
+          KYOBO_MILESTONE_WEBHOOK_URL: ${{ secrets.KYOBO_MILESTONE_WEBHOOK_URL }}
+          KYOBO_MILESTONE_WEBHOOK_KEY: ${{ secrets.KYOBO_MILESTONE_WEBHOOK_KEY }}
+        run: python scripts/kyobo-pipeline/06_signal.py scribd_match "${{ steps.match.outcome }}"
+      - name: M6 - Generate database and audit report
+        id: export
+        run: python scripts/kyobo-pipeline/05_export.py
+      - name: M6 - Signal
+        if: always() && steps.export.outcome != 'skipped'
+        env:
+          KYOBO_MILESTONE_WEBHOOK_URL: ${{ secrets.KYOBO_MILESTONE_WEBHOOK_URL }}
+          KYOBO_MILESTONE_WEBHOOK_KEY: ${{ secrets.KYOBO_MILESTONE_WEBHOOK_KEY }}
+        run: python scripts/kyobo-pipeline/06_signal.py export "${{ steps.export.outcome }}"
+      - name: Save outputs and coverage evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kyobo-pipeline-output
+          path: output/
+          retention-days: 14
+      - name: Final milestone
+        if: always()
+        env:
+          KYOBO_MILESTONE_WEBHOOK_URL: ${{ secrets.KYOBO_MILESTONE_WEBHOOK_URL }}
+          KYOBO_MILESTONE_WEBHOOK_KEY: ${{ secrets.KYOBO_MILESTONE_WEBHOOK_KEY }}
+        run: python scripts/kyobo-pipeline/06_signal.py pipeline "${{ job.status }}"
