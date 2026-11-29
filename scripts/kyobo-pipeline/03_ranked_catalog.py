@@ -45,7 +45,7 @@ if contract["status"]=="ready":
                 prepared=requests.Request("GET",route["url"],params=params).prepare()
                 if not allowed(prepared.url): raise ValueError("Source policy not permitted")
                 headers={}
-                if os.getenv("KYOBO_FEED_TOKEN"): headers["Authorization"]="Bearer "+os.environ["KYOBO_FEED_TOKEN"]
+                if os.getenv("KYOBO_FEED_TOKEN") and urlsplit(route["url"]).hostname==manifest.get("token_host"): headers["Authorization"]="Bearer "+os.environ["KYOBO_FEED_TOKEN"]
                 response=session.get(route["url"],params=params,headers=headers,timeout=20,allow_redirects=False)
                 time.sleep(2)
                 if response.status_code in (403,429):
@@ -60,9 +60,10 @@ if contract["status"]=="ready":
                     s["verified"]=True
                 if not s["verified"]: raise ValueError("Ordering not verified")
                 for row in rows:
+                    s["rank"]+=1
                     record={k:str(path_get(row,fields[k]) or "").strip() for k in ("title","isbn","author","publisher")}
                     if not record["isbn"] or not record["title"]: continue
-                    isbn=record["isbn"]; s["rank"]+=1
+                    isbn=record["isbn"]
                     books.setdefault(isbn,record)
                     memberships.append({"isbn":isbn,"section":section,"category_code":category,"rank":s["rank"],"sort_label":route["sort_label"],"source":route["url"]})
                 result.update({"status":"verified","records":len(rows)})
@@ -70,7 +71,7 @@ if contract["status"]=="ready":
             except Exception as exc:
                 s["done"]=True; result["reason"]=type(exc).__name__
             status["routes"].append(result)
-    status["status"]="partial" if memberships else "blocked"
+    status["status"]="completed" if state and len(state)==len(manifest["routes"]) and all(s["done"] and s["verified"] for s in state) and all(r["status"]=="verified" for r in status["routes"]) else "partial" if memberships else "blocked"
     status["books"]=len(books); status["memberships"]=len(memberships)
     status["route_budget"]=max_routes; status["page_budget_per_route"]=max_pages
 else:
