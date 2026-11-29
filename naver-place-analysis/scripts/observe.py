@@ -60,6 +60,21 @@ def observe(seeds,fixture=False,max_pages=8):
                 else:policies[origin]=None
             except requests.RequestException:policies[origin]=None
         return bool(policies[origin] and policies[origin].can_fetch(UA,u))
+    def permitted_static(req):
+        # Only explicitly observed public CDN assets, with independent robots checks.
+        p=urlsplit(req.url)
+        if fixture or p.scheme!="https" or p.hostname not in {"maps-service.pstatic.net","g-place.pstatic.net","maps-service-dthumb.pstatic.net"} or req.resource_type not in {"script","stylesheet","image","font"}:
+            return False
+        origin=p.scheme+"://"+p.netloc
+        if origin in paused:return False
+        if origin not in policies:
+            try:
+                r=session.get(origin+"/robots.txt",timeout=7,allow_redirects=False)
+                if r.status_code==200:
+                    policy=RobotFileParser();policy.parse(r.text.splitlines());policies[origin]=policy
+                else:policies[origin]=None
+            except requests.RequestException:policies[origin]=None
+        return bool(policies[origin] and policies[origin].can_fetch(UA,req.url))
     with sync_playwright() as pw:
         browser=pw.chromium.launch(headless=True)
         for u in queue:
@@ -78,7 +93,7 @@ def observe(seeds,fixture=False,max_pages=8):
             def route_handler(route):
                 req=route.request
                 # Normal public first-party GET navigation only; never replay or authenticate.
-                if req.method=="GET" and permitted(req.url):route.continue_()
+                if req.method=="GET" and (permitted(req.url) or permitted_static(req)):route.continue_()
                 else:
                     host=urlsplit(req.url).hostname or ""
                     reason="non_GET" if req.method!="GET" else ("outside_scope" if not candidate_url(req.url,fixture) else "policy_or_unavailable")
