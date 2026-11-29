@@ -24,18 +24,34 @@ def public_sort(url):
     value=parse_qs(p.query).get("sort",[""])[0]
     return value if p.netloc=="store.kyobobook.co.kr" and p.path.startswith("/category/") and re.fullmatch("[A-Za-z0-9_-]{1,40}",value) else None
 def snapshot(page):
-    # Use only visible book links; do not save account data or full HTML.
-    links=page.locator('a[href*="/detail/"], a.prod_info, a.prod_name').evaluate_all("""els=>els.filter(e=>e.getClientRects().length).map(e=>({href:e.getAttribute('href')||'',text:(e.innerText||'').trim()}))""")
-    seen=set();rows=[]
-    for a in links:
-        href=urlsplit(a["href"]).path
-        text=a["text"]
-        if not text or len(text)>200:continue
-        k=href if "/detail/" in href else text
-        if k in seen:continue
-        seen.add(k);rows.append(hashlib.sha256(k.encode()).hexdigest()[:16])
-        if len(rows)>=12:break
-    return {"count":len(rows),"ordered_item_fingerprints":rows,"public_page_sort":public_sort(page.url)}
+    # Recognize actual product-detail links, including cover-image-only anchors.
+    # Hash public item identifiers; don't publish book records.
+    data=page.locator('a[href]').evaluate_all("""els=>els.filter(e=>e.getClientRects().length).map(e=>({href:e.getAttribute('href')||'',inMain:!!e.closest('main, [role=main], #contents, .container_wrapper'),hasText:!!(e.innerText||'').trim(),classes:typeof e.className==='string'?e.className:''}))""")
+    seen=set(); rows=[]; types={}; detail_total=0
+    for a in data:
+        p=urlsplit(a["href"])
+        if p.hostname and not (p.hostname=="kyobobook.co.kr" or p.hostname.endswith(".kyobobook.co.kr")):continue
+        path=p.path
+        parts=path.strip("/").split("/")
+        prefix="/"+"/".join(parts[:1]) if parts and parts[0] else "/"
+        types[prefix]=types.get(prefix,0)+1
+        match=re.search(r"/(?:detail|product|goods)/([A-Za-z0-9_-]{5,40})(?:/|$)",path,re.I)
+        if not match:continue
+        detail_total+=1
+        identifier=match.group(1)
+        if identifier in seen:continue
+        seen.add(identifier)
+        rows.append(hashlib.sha256(identifier.encode()).hexdigest()[:16])
+    return {"count":len(rows),"ordered_item_fingerprints":rows[:12],"public_page_sort":public_sort(page.url),"detail_link_count":detail_total,"visible_link_path_counts":dict(sorted(types.items(),key=lambda x:-x[1])[:15])}
+def settled_snapshot(page,blocked):
+    result=snapshot(page)
+    samples=[result["count"]]
+    for _ in range(5):
+        if blocked[0] or result["count"]>=2:break
+        page.wait_for_timeout(2000)
+        result=snapshot(page);samples.append(result["count"])
+    result["count_samples"]=samples
+    return result
 def settle(page):
     try:page.wait_for_load_state("networkidle",timeout=12000)
     except Exception:pass
@@ -68,7 +84,7 @@ with sync_playwright() as pw:
             res=page.goto(seed,wait_until="domcontentloaded",timeout=30000);settle(page)
             rec["http_status"]=res.status if res else None
             if blocked[0]:rec["reason"]="HTTP 403/429";continue
-            rec["initial"]=snapshot(page)
+            rec["initial"]=settled_snapshot(page,blocked)
             for phase_name,labels in [("recent",["신상품순","신간순","출간일순","최신순","신상품 순"]),("popularity",["판매량순","판매량 순"])]:
                 phase[0]=phase_name
                 clicked=False
@@ -80,13 +96,14 @@ with sync_playwright() as pw:
                         try:
                             node.click(timeout=4000);settle(page)
                             rec["actions"].append({"phase":phase_name,"label":label,"status":"clicked"})
-                            rec[phase_name]=snapshot(page);clicked=True
+                            rec[phase_name]=settled_snapshot(page,blocked);clicked=True
                         except Exception as exc:
                             rec["actions"].append({"phase":phase_name,"label":label,"status":type(exc).__name__})
                         if clicked:break
                     if clicked:break
                 if not clicked:rec["actions"].append({"phase":phase_name,"status":"visible_control_not_found"})
                 if blocked[0]:break
+            rec["network_by_phase"]={p:{"requests":sum(e["phase"]==p for e in rec["network"]),"responses":sum(e["phase"]==p and "http_status" in e for e in rec["network"]),"http_status_counts":{str(code):sum(e["phase"]==p and e.get("http_status")==code for e in rec["network"]) for code in sorted({e["http_status"] for e in rec["network"] if "http_status" in e})}} for p in ("initial","recent","popularity")}
             before=rec.get("recent",rec["initial"]);after=rec.get("popularity",{})
             rec["order_changed"]=bool(before.get("count",0)>=2 and after.get("count",0)>=2 and before["ordered_item_fingerprints"]!=after["ordered_item_fingerprints"])
             rec["public_sort_changed"]=bool(after.get("public_page_sort") and after.get("public_page_sort")!=before.get("public_page_sort"))
@@ -97,7 +114,7 @@ with sync_playwright() as pw:
         time.sleep(3)
     browser.close()
 verified=[x for x in reports if x["status"]=="public_ui_verified"]
-summary={"attempted_pages":len(reports),"public_ui_verified":len(verified),"observed_popularity_sort_values":sorted({x["popularity"]["public_page_sort"] for x in verified}),"api_sort_verified":False,"book_records_collected":0,"status":"public_ui_verified" if len(verified)==len(seeds) and seeds else "partial_or_blocked","next_stage":"authorized source verification and ingestion"}
+summary={"attempted_pages":len(reports),"public_ui_verified":len(verified),"observed_popularity_sort_values":sorted({x["popularity"]["public_page_sort"] for x in reports if x.get("popularity",{}).get("public_page_sort")}),"api_sort_verified":False,"book_records_collected":0,"status":"public_ui_verified" if len(verified)==len(seeds) and seeds else "partial_or_blocked","next_stage":"authorized source verification and ingestion"}
 (out/"public_sort_evidence.json").write_text(json.dumps(reports,ensure_ascii=False,indent=2))
 (out/"sort_verification_summary.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2))
 print(json.dumps(summary,ensure_ascii=False))
