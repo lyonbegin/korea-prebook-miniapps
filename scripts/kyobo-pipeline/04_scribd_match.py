@@ -11,7 +11,7 @@ result=[]; status={"status":"blocked","exact":0,"review":0,"no_result":0}
 if raw and books:
     try:
         source=json.loads(raw)
-        if source.get("authorized") is not True or not source.get("authorization_reference"): raise ValueError()
+        if source.get("authorized") is not True or not source.get("authorization_reference") or source.get("artifact_export_authorized") is not True: raise ValueError()
         documents=source["documents"]
         index=defaultdict(list)
         for doc in documents: index[norm(doc.get("title"))].append(doc)
