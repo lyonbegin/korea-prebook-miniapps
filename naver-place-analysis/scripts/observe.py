@@ -72,11 +72,18 @@ def observe(seeds,fixture=False,max_pages=8):
             page=ctx.new_page();cdp=ctx.new_cdp_session(page)
             cdp.send("Network.enable",{"maxTotalBufferSize":8000000,"maxResourceBufferSize":1000000})
             current={};responses={};finished=set();phase="initial"
+            denied=collections.Counter(); page_errors=collections.Counter(); failures=collections.Counter()
+            page.on("pageerror",lambda e:page_errors.update([type(e).__name__]))
+            page.on("requestfailed",lambda req:failures.update([(req.resource_type,req.failure or "unknown")]))
             def route_handler(route):
                 req=route.request
                 # Normal public first-party GET navigation only; never replay or authenticate.
                 if req.method=="GET" and permitted(req.url):route.continue_()
-                else:route.abort()
+                else:
+                    host=urlsplit(req.url).hostname or ""
+                    reason="non_GET" if req.method!="GET" else ("outside_scope" if not candidate_url(req.url,fixture) else "policy_or_unavailable")
+                    denied[(reason,req.resource_type,host)]+=1
+                    route.abort()
             ctx.route("**/*",route_handler)
             def on_request(ev):
                 req=ev["request"];url=req["url"]
@@ -94,9 +101,10 @@ def observe(seeds,fixture=False,max_pages=8):
             report={"page":u,"state":"attempted"}
             try:
                 r=page.goto(u,wait_until="domcontentloaded",timeout=18000)
-                page.wait_for_timeout(1800)
+                page.wait_for_timeout(1800 if fixture else 4500)
                 report.update(status=r.status if r else None,title=page.title(),final_url=endpoint(page.url))
                 report["state"]="observed" if r and 200<=r.status<300 else "http_error"
+                report["document_structure"]=page.evaluate("""()=>({scripts:document.scripts.length,externalScriptHosts:[...new Set([...document.scripts].filter(s=>s.src).map(s=>{try{return new URL(s.src).hostname}catch{return ""}}))],links:document.querySelectorAll("a[href]").length,buttons:document.querySelectorAll("button").length,forms:document.forms.length})""")
                 if report["state"]=="observed":
                     rows=page.locator("a[href],nav button,[role=tab],header button").evaluate_all("""els=>els.slice(0,250).map(e=>({label:(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,140),href:e.getAttribute('href'),role:e.getAttribute('role'),tag:e.tagName}))""")
                     for row in rows:
@@ -119,11 +127,15 @@ def observe(seeds,fixture=False,max_pages=8):
                         if not body.get("base64Encoded") and len(body.get("body",""))<=1000000:rec["schema"]=shape(json.loads(body["body"]))
                     except Exception:rec["schema_status"]="unavailable"
                 events.append(rec)
+            report["denied_resources"]=[{"reason":k[0],"type":k[1],"host":k[2],"count":v} for k,v in denied.most_common(30)]
+            report["request_failures"]=[{"type":k[0],"reason":k[1],"count":v} for k,v in failures.most_common(20)]
+            report["page_errors"]=dict(page_errors)
             reports.append(report);ctx.close()
         browser.close()
     dedup={json.dumps(x,sort_keys=True,ensure_ascii=False):x for x in menus}
+    unique_navigation={(m["label"],m["target"]) for m in dedup.values() if m["target"]}
     apis=[e for e in events if e["type"] in ("XHR","Fetch")]
-    return {"reports":reports,"menus":list(dedup.values()),"events":events,"api_candidates":apis,"pending":[u for u in queue if u not in visited],"paused_origins":sorted(paused),"counts":{"pages_attempted":len(visited),"pages_observed":sum(r["state"]=="observed" for r in reports),"menu_candidates":len(dedup),"xhr_fetch":len(apis),"json_schemas":sum("schema" in e for e in apis)}}
+    return {"reports":reports,"menus":list(dedup.values()),"events":events,"api_candidates":apis,"pending":[u for u in queue if u not in visited],"paused_origins":sorted(paused),"counts":{"pages_attempted":len(visited),"pages_observed":sum(r["state"]=="observed" for r in reports),"menu_candidates":len(dedup),"unique_label_target_pairs":len(unique_navigation),"xhr_fetch":len(apis),"json_schemas":sum("schema" in e for e in apis)}}
 
 def main():
     a=argparse.ArgumentParser();a.add_argument("--mode",choices=["fixture","live"],required=True);args=a.parse_args()
