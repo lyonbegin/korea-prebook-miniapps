@@ -14,7 +14,7 @@ if not manifest_raw:
 else:
     try:
         manifest=json.loads(manifest_raw)
-        if manifest.get("authorized") is not True or not manifest.get("authorization_reference"):
+        if manifest.get("authorized") is not True or not manifest.get("authorization_reference") or manifest.get("artifact_export_authorized") is not True:
             raise ValueError("Authorization reference missing")
         routes=manifest["routes"]
         for route in routes:
