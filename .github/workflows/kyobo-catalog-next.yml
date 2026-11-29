@@ -1,0 +1,114 @@
+name: Kyobo catalog verification and gated ingestion
+on:
+  push:
+    branches: [feature/kyobo-catalog-discovery-20261129]
+    paths: ['.github/workflows/kyobo-catalog-next.yml','scripts/kyobo-pipeline/11_public_catalog_sample.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: kyobo-catalog-discovery
+  cancel-in-progress: false
+jobs:
+  next:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      KYOBO_MAX_CATALOG_ROUTES: '5'
+      KYOBO_MAX_CATALOG_PAGES: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install browser and check syntax
+        run: |
+          pip install requests==2.32.5 playwright==1.52.0 beautifulsoup4==4.13.4
+          playwright install --with-deps chromium
+          python -m compileall -q scripts/kyobo-pipeline
+      - name: Restore menu route inventory
+        uses: actions/download-artifact@v4
+        with:
+          name: kyobo-cdp-diagnostics
+          run-id: 46264100822
+          github-token: ${{ github.token }}
+          path: diagnostics/
+      - name: Restore verified public sort evidence
+        uses: actions/download-artifact@v4
+        with:
+          name: kyobo-sort-verification
+          run-id: 46278030435
+          github-token: ${{ github.token }}
+          path: sort-evidence/
+      - name: Restore category checkpoint
+        uses: actions/download-artifact@v4
+        with:
+          name: kyobo-structure-checkpoint
+          run-id: 46259006091
+          github-token: ${{ github.token }}
+          path: checkpoint/
+      - name: M8 - Public catalog list and bibliographic evidence
+        id: public_sample
+        continue-on-error: true
+        run: python scripts/kyobo-pipeline/11_public_catalog_sample.py
+      - name: M9 - Validate authorized source manifest
+        id: contract
+        env:
+          KYOBO_SOURCE_MANIFEST: ${{ secrets.KYOBO_SOURCE_MANIFEST }}
+        run: |
+          mkdir -p output
+          cp checkpoint/categories.json checkpoint/coverage_summary.json output/
+          python scripts/kyobo-pipeline/02_source_contract.py
+      - name: M10 - Collect from approved source when configured
+        id: collect
+        env:
+          KYOBO_SOURCE_MANIFEST: ${{ secrets.KYOBO_SOURCE_MANIFEST }}
+          KYOBO_FEED_TOKEN: ${{ secrets.KYOBO_FEED_TOKEN }}
+        run: python scripts/kyobo-pipeline/03_ranked_catalog.py
+      - name: M11 - Match against authorized Scribd metadata index
+        id: match
+        env:
+          SCRIBD_AUTHORIZED_INDEX_JSON: ${{ secrets.SCRIBD_AUTHORIZED_INDEX_JSON }}
+        run: python scripts/kyobo-pipeline/04_scribd_match.py
+      - name: M12 - Generate local database and report
+        id: export
+        run: python scripts/kyobo-pipeline/05_export.py
+      - name: Record actual milestone status
+        if: always()
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          d=Path('output')
+          keys=['public_catalog_summary','source_contract','catalog_status','match_status','final_report']
+          result={}
+          for k in keys:
+              p=d/(k+'.json')
+              if p.exists():
+                  a=json.loads(p.read_text())
+                  result[k]={x:a[x] for x in ('status','overall_status','reason','mapped','books','memberships','exact','review','no_result','publishable_books','list_samples','detail_samples','validated_isbn_samples','verified_rankings','production_records','api_sort_verified') if x in a}
+              else:result[k]={'status':'missing'}
+          (d/'next_milestone_summary.json').write_text(json.dumps(result,ensure_ascii=False,indent=2))
+          print(json.dumps(result,ensure_ascii=False))
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+              f.write('## Actual milestone outcomes\n\n')
+              for k,v in result.items():f.write('- '+k+': '+json.dumps(v,ensure_ascii=False)+'\n')
+          PY
+      - name: Preserve all evidence and reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kyobo-catalog-next-evidence
+          path: output/
+          retention-days: 14
+      - name: Final verification gate
+        if: always()
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          d=json.loads(Path('output/next_milestone_summary.json').read_text())
+          if d['final_report'].get('overall_status')!='completed':
+              raise SystemExit('Partial or blocked: evidence preserved; do not mark catalog ingestion complete')
+          PY
