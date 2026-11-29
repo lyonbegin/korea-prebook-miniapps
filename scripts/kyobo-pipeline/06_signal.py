@@ -5,6 +5,13 @@ from urllib.parse import urlsplit
 import requests
 phase=sys.argv[1]; state=sys.argv[2]
 event={"event":"kyobo.milestone","phase":phase,"state":state,"repository":os.getenv("GITHUB_REPOSITORY"),"run_id":os.getenv("GITHUB_RUN_ID"),"commit":os.getenv("GITHUB_SHA")}
+status_files={"structure":"coverage_summary","api_observation":"api_observation_status","source_contract":"source_contract","ranked_catalog":"catalog_status","scribd_match":"match_status","export":"final_report"}
+keys={"structure":["unique_menu_pairs","unique_category_keys","breadcrumb_verified_parents","attempted_public_pages"],"api_observation":["status","observed_responses","blocked_requests"],"source_contract":["status","mapped","coverage_complete"],"ranked_catalog":["status","books","memberships"],"scribd_match":["status","exact","review","no_result"],"export":["overall_status","publishable_books"]}
+p=Path("output")/(status_files.get(phase,"none")+".json")
+if p.exists():
+    d=json.loads(p.read_text())
+    event["metrics"]={k:d[k] for k in keys.get(phase,[]) if k in d}
+    if phase=="structure": event["metrics"]["pending_pages"]=len(d.get("pending_category_pages",[]))
 print(json.dumps(event))
 if os.getenv("GITHUB_STEP_SUMMARY"):
     with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as f: f.write(f"\n- {phase}: {state}\n")
