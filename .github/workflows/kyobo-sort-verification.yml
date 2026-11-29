@@ -1,0 +1,56 @@
+name: Kyobo public sort verification
+on:
+  push:
+    branches: [feature/kyobo-catalog-discovery-20261129]
+    paths: ['.github/workflows/kyobo-sort-verification.yml','scripts/kyobo-pipeline/10_public_sort_verify.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: kyobo-catalog-discovery
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install verified Chromium environment
+        run: |
+          pip install requests==2.32.5 playwright==1.52.0
+          playwright install --with-deps chromium
+          python -m py_compile scripts/kyobo-pipeline/10_public_sort_verify.py
+      - name: Restore CDP diagnostic artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: kyobo-cdp-diagnostics
+          run-id: 46264100822
+          github-token: ${{ github.token }}
+          path: diagnostics/
+      - name: Verify public sales sort and ordered book fingerprints
+        id: verify
+        run: python scripts/kyobo-pipeline/10_public_sort_verify.py
+      - name: Preserve verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kyobo-sort-verification
+          path: output/
+          retention-days: 14
+      - name: Evaluate milestone and report next gate
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          r=json.loads(Path('output/sort_verification_summary.json').read_text())
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+              f.write('## Public UI verification\n\n')
+              f.write('Verified public pages: '+str(r['public_ui_verified'])+' / '+str(r['attempted_pages'])+'\n\n')
+              f.write('API sort: unverified. Authorized source verification is still required for ingestion.\n')
+          if r['status']!='public_ui_verified':
+              raise SystemExit('Public sort verification incomplete; see saved evidence')
+          PY
