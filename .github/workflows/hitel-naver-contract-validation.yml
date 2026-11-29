@@ -1,0 +1,53 @@
+name: HITEL NAVER catalog and deeplink validation
+on:
+  push:
+    branches: [feature/hitel-naver-place-analysis-20261129]
+    paths: ['.github/workflows/hitel-naver-contract-validation.yml','naver-place-analysis/contracts/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: hitel-naver-contract-validation
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate documented app links (M7)
+        run: python naver-place-analysis/contracts/deeplinks.py
+      - name: Restore prior observed web evidence
+        uses: actions/download-artifact@v4
+        with:
+          name: hitel-naver-browser-discovery
+          run-id: 46300481626
+          github-token: ${{ github.token }}
+          path: previous/
+      - name: Validate category routes and deduplicate observations (M2-M3)
+        run: python naver-place-analysis/contracts/catalog_inventory.py
+      - name: Publish milestone summary
+        if: always()
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          out=Path('output');out.mkdir(exist_ok=True)
+          def read(name):
+              p=out/(name+'.json')
+              return json.loads(p.read_text()) if p.exists() else {'state':'NOT_RUN'}
+          event={'event':'hitel.naver.milestone','phase':'M2-M3/M7','state':'PARTIAL','run_id':os.getenv('GITHUB_RUN_ID'),'catalog':read('catalog_status'),'deeplinks':read('deeplink_tests'),'coverage_complete':False}
+          (out/'milestone.json').write_text(json.dumps(event,ensure_ascii=False,indent=2))
+          print(json.dumps(event,ensure_ascii=False))
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:f.write(json.dumps(event,ensure_ascii=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hitel-naver-contract-validation
+          path: output/
+          retention-days: 14
