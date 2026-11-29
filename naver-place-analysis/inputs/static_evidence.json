@@ -1,0 +1,48 @@
+{
+  "package": "com.nhn.android.nmap",
+  "version": "6.13.1.2",
+  "source": "assets/default_app_info.json:setting.webViewSettings.topSafeAreaWhiteList",
+  "static_counts": {
+    "resource_label_candidates": 1521,
+    "layout_candidates": 137,
+    "configured_web_routes": 9
+  },
+  "routes": [
+    {
+      "route": "https://booking.map.naver.com/products/program",
+      "status": "configured_not_runtime_verified"
+    },
+    {
+      "route": "https://booking.map.naver.com/products/leisure",
+      "status": "configured_not_runtime_verified"
+    },
+    {
+      "route": "https://booking.map.naver.com/products/travel",
+      "status": "configured_not_runtime_verified"
+    },
+    {
+      "route": "https://booking.map.naver.com/products/fine-dining",
+      "status": "configured_not_runtime_verified"
+    },
+    {
+      "route": "https://booking.map.naver.com/products/restaurant",
+      "status": "configured_not_runtime_verified"
+    },
+    {
+      "route": "https://booking.map.naver.com/products/magazines",
+      "status": "configured_not_runtime_verified"
+    },
+    {
+      "route": "https://booking.map.naver.com/maps-bridge",
+      "status": "configured_not_runtime_verified"
+    },
+    {
+      "route": "https://booking.map.naver.com/promotions",
+      "status": "configured_not_runtime_verified"
+    },
+    {
+      "route": "https://app.map.naver.com/inapp/popup",
+      "status": "configured_not_runtime_verified"
+    }
+  ]
+}
