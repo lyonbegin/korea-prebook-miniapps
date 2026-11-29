@@ -1,0 +1,61 @@
+name: HITEL NAVER M2 recovery
+on:
+  push:
+    branches: [feature/hitel-naver-place-analysis-20261129]
+    paths: ['.github/workflows/hitel-naver-m2-recovery.yml','naver-place-analysis/inputs/static_evidence.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checkpoint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate extracted APK evidence
+        run: |
+          mkdir -p output
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          src=Path('naver-place-analysis/inputs/static_evidence.json')
+          data=json.loads(src.read_text())
+          assert data['package']=='com.nhn.android.nmap'
+          assert len(data['routes'])==data['static_counts']['configured_web_routes']
+          assert len({x['route'] for x in data['routes']})==len(data['routes'])
+          out=Path('output')
+          (out/'page_candidates.json').write_text(json.dumps(data['routes'],indent=2))
+          status={'phase':'M2','state':'PARTIAL','static_counts':data['static_counts'],'runtime_screens':0,'next_action':'Collect runtime evidence from authorized device; configured URLs are not verified screen routes'}
+          (out/'milestones.json').write_text(json.dumps(status,indent=2))
+          print(json.dumps(status))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hitel-naver-m2-recovery
+          path: output/
+      - name: Milestone signal
+        env:
+          HITEL_MILESTONE_WEBHOOK_URL: ${{ secrets.HITEL_MILESTONE_WEBHOOK_URL }}
+          HITEL_MILESTONE_WEBHOOK_KEY: ${{ secrets.HITEL_MILESTONE_WEBHOOK_KEY }}
+        run: |
+          python - <<'PY'
+          import os,json,hmac,hashlib,urllib.request
+          from urllib.parse import urlsplit
+          from pathlib import Path
+          event=json.loads(Path('output/milestones.json').read_text())
+          event.update(event='hitel.naver.milestone',run_id=os.environ.get('GITHUB_RUN_ID'),repository=os.environ.get('GITHUB_REPOSITORY'),commit=os.environ.get('GITHUB_SHA'))
+          print(json.dumps(event))
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:f.write('M2 PARTIAL: static evidence available; runtime evidence pending.\n')
+          url=os.getenv('HITEL_MILESTONE_WEBHOOK_URL','');key=os.getenv('HITEL_MILESTONE_WEBHOOK_KEY','')
+          if not url or not key:
+              print('Webhook receiver not configured')
+          else:
+              p=urlsplit(url)
+              assert p.scheme=='https' and p.hostname and not p.username and not p.password
+              payload=json.dumps(event,separators=(',',':')).encode()
+              sig=hmac.new(key.encode(),payload,hashlib.sha256).hexdigest()
+              class NoRedirect(urllib.request.HTTPRedirectHandler):
+                  def redirect_request(self,*a,**kw):return None
+              try:
+                  with urllib.request.build_opener(NoRedirect).open(urllib.request.Request(url,data=payload,headers={'Content-Type':'application/json','X-Hitel-Signature':'sha256='+sig}),timeout=10) as r:print('Webhook HTTP',r.status)
+              except Exception as e:print('Webhook delivery not confirmed:',type(e).__name__)
+          PY
