@@ -1,0 +1,47 @@
+name: HITEL NAVER public UI phase verification
+on:
+  push:
+    branches: [feature/hitel-naver-place-analysis-20261129]
+    paths: ['.github/workflows/hitel-naver-ui-verification.yml','naver-place-analysis/scripts/11_public_ui_observe.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: hitel-naver-ui-verification
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install and compile
+        run: |
+          pip install requests==2.32.5 playwright==1.52.0
+          python -m py_compile naver-place-analysis/scripts/11_public_ui_observe.py
+          playwright install --with-deps chromium
+      - name: Observe ordinary public UI and compare action phases
+        run: python naver-place-analysis/scripts/11_public_ui_observe.py
+      - name: Publish evidence status
+        if: always()
+        run: |
+          mkdir -p output
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          p=Path('output/ui_summary.json')
+          d=json.loads(p.read_text()) if p.exists() else {'state':'NOT_RUN'}
+          e={'event':'hitel.naver.milestone','phase':'M4-M5-ui-verify','run_id':os.getenv('GITHUB_RUN_ID'),'commit':os.getenv('GITHUB_SHA'),'evidence':d}
+          print(json.dumps(e,ensure_ascii=False))
+          (Path('output')/'milestone.json').write_text(json.dumps(e,ensure_ascii=False,indent=2))
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:f.write(json.dumps(e,ensure_ascii=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hitel-naver-ui-phase-evidence
+          path: output/
+          retention-days: 14
