@@ -15,18 +15,26 @@ on:
         default: false
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: kyobo-catalog-discovery
   cancel-in-progress: false
 jobs:
   public-structure:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 15
     steps:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: pip install beautifulsoup4==4.13.4 requests==2.32.5
+      - name: Restore third-run public navigation checkpoint
+        uses: actions/download-artifact@v4
+        with:
+          name: kyobo-public-structure
+          run-id: 46254857120
+          github-token: ${{ github.token }}
+          path: previous/
       - name: Inspect public navigation and sitemap metadata
         run: |
           mkdir -p output
@@ -42,11 +50,22 @@ jobs:
           session=requests.Session()
           ua='CatalogStructureResearch/1.0'
           session.headers['User-Agent']=ua
-          menus=[]; categories=[]; sitemaps=[]; reports=[]; visited=set()
+          def load(name,default):
+              p=Path('previous/'+name+'.json')
+              return json.loads(p.read_text()) if p.exists() else default
+          menus=load('menu_candidates',[])
+          categories=load('category_candidates',[])
+          sitemaps=load('site_map_sources',[])
+          reports=load('coverage',[])
+          visited={r['url'] for r in reports if 'url' in r}
+          previous_count=len(visited)
+          parent_evidence=load('parent_evidence',[])
+          suspended=set()
           def allowed(url):
               p=urlsplit(url)
               if p.scheme!='https' or not (p.hostname=='kyobobook.co.kr' or (p.hostname or '').endswith('.kyobobook.co.kr')): return False
               origin=p.scheme+'://'+p.netloc
+              if origin in suspended: return False
               if origin not in policies:
                   try:
                       r=session.get(origin+'/robots.txt',timeout=15)
@@ -65,19 +84,33 @@ jobs:
                   r=session.get(url,timeout=20,allow_redirects=False)
                   time.sleep(2)
                   if not r.is_redirect:
+                      if r.status_code in (403,429): suspended.add(urlsplit(url).scheme+'://'+urlsplit(url).netloc)
                       r.raise_for_status()
                       return r
                   url=urljoin(url,r.headers['Location'])
               raise ValueError('redirect limit reached')
-          queue=list(roots)
-          sort_evidence=[]
-          category_page_limit=24
+          queue=list(dict.fromkeys(load('coverage_summary',{}).get('pending_category_pages',[])))
+          if not queue: queue=list(roots)
+          sort_evidence=load('sort_evidence',[])
+          category_page_limit=previous_count+40
           for root in queue:
               if root in visited: continue
               if len(visited)>=category_page_limit: break
               visited.add(root)
               try:
                   r=get(root); soup=BeautifulSoup(r.text,'html.parser')
+                  current=re.search(r'/category/([^/]+)/([^/]+)',urlsplit(r.url).path)
+                  if current:
+                      for crumb in soup.select('[aria-label="breadcrumb" i], [aria-label="breadcrumbs" i], .breadcrumb, .breadcrumb_wrap, .breadcrumb_list, .breadcrumb_inner'):
+                          chain=[]
+                          for a in crumb.select('a[href]'):
+                              target=urljoin(r.url,a['href'])
+                              m=re.search(r'/category/([^/]+)/([^/]+)',urlsplit(target).path)
+                              if m and m.group(1)==current.group(1):
+                                  pair=(m.group(2),' '.join(a.get_text(' ',strip=True).split()))
+                                  if pair not in chain: chain.append(pair)
+                          if chain:
+                              parent_evidence.append({'source':r.url,'section':current.group(1),'current_code':current.group(2),'breadcrumb_links':[{'code':code,'label':label} for code,label in chain]})
                   for i,a in enumerate(soup.select('a[href]')):
                       label=' '.join(a.get_text(' ',strip=True).split())
                       url=urljoin(r.url,a['href']); p=urlsplit(url)
@@ -97,7 +130,7 @@ jobs:
                           sort_evidence.append({'source':r.url,'label':label,'tag':el.name,'value':el.get('value'),'id':el.get('id'),'href':el.get('href')})
                   reports.append({'url':root,'status':r.status_code,'menu_candidates':sum(x['source']==root for x in menus)})
               except Exception as e: reports.append({'url':root,'error':str(e)})
-          for u in list(dict.fromkeys(sitemaps))[:3]:
+          for u in []: # sitemap evidence retained from previous run
               try:
                   r=get(u); tree=ET.fromstring(r.content)
                   locs=[n.text for n in tree.iter() if n.tag.rsplit('}',1)[-1]=='loc' and n.text]
@@ -121,9 +154,22 @@ jobs:
               parents=[other for (s,other) in cat_index if s==section and other!=code and code.isdigit() and other.isdigit() and code.startswith(other)]
               if parents: item['parent_candidate']=max(parents,key=len)
           pending=[u for u in queue if u not in visited]
-          coverage_summary={'attempted_public_pages':len(visited),'page_budget':category_page_limit,'pending_category_pages':pending,'unique_menu_pairs':len(menu_index),'unique_category_keys':len(cat_index),'hierarchy_status':'prefix candidates only; not verified parent relations','api_mapping_status':'not verified','sort_status':'public UI labels only; API parameter not verified'}
-          print(json.dumps(coverage_summary,ensure_ascii=False))
-          for name,data in [('menu_candidates',menus),('category_candidates',categories),('menus',list(menu_index.values())),('categories',list(cat_index.values())),('sort_evidence',sort_evidence),('coverage_summary',coverage_summary),('site_map_sources',list(dict.fromkeys(sitemaps))),('coverage',reports)]:
+          for e in parent_evidence:
+              key=(e['section'],e['current_code'])
+              codes=[x['code'] for x in e['breadcrumb_links']]
+              if key not in cat_index or key[1] not in codes: continue
+              idx=codes.index(key[1])
+              if idx>0 and (key[0],codes[idx-1]) in cat_index:
+                  item=cat_index[key]
+                  if item['parent_status']=='conflicting_breadcrumbs': continue
+                  if item['parent_code'] and item['parent_code']!=codes[idx-1]:
+                      item['parent_status']='conflicting_breadcrumbs'; item['parent_code']=None
+                  else:
+                      item['parent_code']=codes[idx-1]; item['parent_status']='observed_breadcrumb'
+          confirmed=sum(x['parent_status']=='observed_breadcrumb' for x in cat_index.values())
+          coverage_summary={'attempted_public_pages':len(visited),'previous_pages':previous_count,'new_pages':len(visited)-previous_count,'page_budget':category_page_limit,'breadcrumb_evidence_records':len(parent_evidence),'breadcrumb_verified_parents':confirmed,'sort_evidence_records':len(sort_evidence),'suspended_origins':sorted(suspended),'pending_category_pages':pending,'unique_menu_pairs':len(menu_index),'unique_category_keys':len(cat_index),'hierarchy_status':'observed breadcrumb parents distinguished from unverified prefix candidates','api_mapping_status':'not verified','sort_status':'public UI labels only; API parameter not verified'}
+          print(json.dumps({**coverage_summary,'pending_category_pages':len(pending)},ensure_ascii=False))
+          for name,data in [('menu_candidates',menus),('category_candidates',categories),('menus',list(menu_index.values())),('categories',list(cat_index.values())),('sort_evidence',sort_evidence),('parent_evidence',parent_evidence),('coverage_summary',coverage_summary),('site_map_sources',list(dict.fromkeys(sitemaps))),('coverage',reports)]:
               Path('output/'+name+'.json').write_text(json.dumps(data,ensure_ascii=False,indent=2))
           print(json.dumps({'menus':len(menus),'category_candidates':len(categories),'coverage':reports},ensure_ascii=False))
           if not menus and not categories: raise SystemExit('No navigation evidence collected')
