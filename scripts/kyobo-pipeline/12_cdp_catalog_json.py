@@ -39,7 +39,7 @@ def small(v):
     if isinstance(v,(str,int)):return str(v).strip()[:250]
     return ""
 def array_evidence(obj,path="$",depth=0):
-    if depth>9:return
+    if depth>18:return
     if isinstance(obj,dict):
         for k,v in obj.items():
             if re.search("token|cookie|secret|password|email|phone|session|account|member",str(k),re.I):continue
@@ -59,6 +59,20 @@ def array_evidence(obj,path="$",depth=0):
                     if item["title"] and item["identifier"]:sample.append(item)
             yield {"json_path":path,"array_count":len(obj),"field_names":fields,"bibliographic_candidate":candidate,"samples":sample}
         if obj:yield from array_evidence(obj[0],path+"[]",depth+1)
+def flight_records(raw):
+    """Decode plain JSON records embedded in React Flight without executing JS."""
+    if isinstance(raw,bytes):raw=raw.decode("utf-8",errors="replace")
+    records=[]; errors=0
+    for line in raw.splitlines():
+        m=re.match(r"^([0-9a-fA-F]+):(.*)$",line)
+        if not m:continue
+        value=m.group(2)
+        # Only ordinary JSON object/array records; ignore modules, errors and text chunks.
+        if not value.startswith(("{","[")):continue
+        try:records.append((m.group(1),json.loads(value)))
+        except (ValueError,RecursionError):errors+=1
+    return records,errors
+
 reports=[];observations=[];stop=False
 with sync_playwright() as pw:
     browser=pw.chromium.launch(headless=True)
@@ -92,17 +106,27 @@ with sync_playwright() as pw:
                 record={k:v for k,v in r.items() if k not in ("url","harvested")}
                 observations.append(record)
                 if blocked[0]:record["body_status"]="stop_after_access_error";continue
-                if r["method"]!="GET" or r["http_status"]!=200 or "json" not in r.get("mime","").lower():
-                    record["body_status"]="not_public_json_get";continue
+                mime=r.get("mime","").lower()
+                is_json="json" in mime
+                is_public_flight=("text/x-component" in mime and endpoint(r["url"])==seed)
+                if r["method"]!="GET" or r["http_status"]!=200 or not (is_json or is_public_flight):
+                    record["body_status"]="unsupported_response_type";continue
                 if not allowed(r["url"]):
                     record["body_status"]="source_policy_denied";continue
                 try:
                     body=cdp.send("Network.getResponseBody",{"requestId":rid})
                     raw=base64.b64decode(body["body"]) if body.get("base64Encoded") else body["body"]
                     if len(raw)>4000000:record["body_status"]="size_limit";continue
-                    obj=json.loads(raw)
-                    record["arrays"]=list(array_evidence(obj))[:50]
-                    record["body_status"]="parsed"
+                    if is_public_flight:
+                        chunks,errors=flight_records(raw)
+                        record["flight_json_records"]=len(chunks)
+                        record["flight_decode_errors"]=errors
+                        record["arrays"]=[a for key,obj in chunks for a in array_evidence(obj,"$flight."+key)][:80]
+                        record["body_status"]="parsed_flight" if chunks else "flight_no_plain_json_records"
+                    else:
+                        obj=json.loads(raw)
+                        record["arrays"]=list(array_evidence(obj))[:50]
+                        record["body_status"]="parsed"
                 except Exception as exc:record["body_status"]="parse_or_capture_error:"+type(exc).__name__
         try:
             res=page.goto(seed,wait_until="domcontentloaded",timeout=30000);settle();harvest()
@@ -122,10 +146,12 @@ with sync_playwright() as pw:
         time.sleep(3)
     browser.close()
 samples=[{"page":r["page"],"phase":r["phase"],"endpoint":r["endpoint"],"json_path":a["json_path"],**s} for r in observations if r["phase"]=="popularity" for a in r.get("arrays",[]) for s in a["samples"]]
-summary={"pages":len(reports),"observed_responses":len(observations),"body_status_counts":dict(Counter(r.get("body_status") for r in observations)),"parsed_json":sum(r.get("body_status")=="parsed" for r in observations),"catalog_array_candidates":sum(a["bibliographic_candidate"] for r in observations for a in r.get("arrays",[])),"popularity_samples":len(samples),"production_records":0,"api_sort_verified":False,"reports":reports}
+summary={"pages":len(reports),"observed_responses":len(observations),"body_status_counts":dict(Counter(r.get("body_status") for r in observations)),"parsed_json":sum(r.get("body_status")=="parsed" for r in observations),"parsed_flight":sum(r.get("body_status")=="parsed_flight" for r in observations),"flight_json_records":sum(r.get("flight_json_records",0) for r in observations),"catalog_array_candidates":sum(a["bibliographic_candidate"] for r in observations for a in r.get("arrays",[])),"popularity_samples":len(samples),"production_records":0,"api_sort_verified":False,"reports":reports}
 for n,v in [("network_json_evidence",observations),("bibliographic_samples",samples),("network_json_summary",summary)]:
     (out/(n+".json")).write_text(json.dumps(v,ensure_ascii=False,indent=2))
 print(json.dumps(summary,ensure_ascii=False))
 for r in observations:
-    if r["phase"]=="popularity":print("RESPONSE "+json.dumps({k:v for k,v in r.items() if k!="arrays"},ensure_ascii=False))
+    if r["phase"]=="popularity":
+        print("RESPONSE "+json.dumps({k:v for k,v in r.items() if k!="arrays"},ensure_ascii=False))
+        print("ARRAY_SCHEMA "+json.dumps([{"json_path":a["json_path"],"array_count":a["array_count"],"field_names":a["field_names"],"bibliographic_candidate":a["bibliographic_candidate"]} for a in r.get("arrays",[])],ensure_ascii=False))
 if not samples:raise SystemExit("No permitted bibliographic JSON sample; see response-specific reasons")
