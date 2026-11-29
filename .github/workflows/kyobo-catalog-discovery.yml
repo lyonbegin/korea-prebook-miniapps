@@ -38,7 +38,7 @@ jobs:
           from urllib.robotparser import RobotFileParser
           from pathlib import Path
           import xml.etree.ElementTree as ET
-          roots=['https://www.kyobobook.co.kr/','https://store.kyobobook.co.kr/','https://mobile.kyobobook.co.kr/']
+          roots=['https://www.kyobobook.co.kr/','https://store.kyobobook.co.kr/','https://mobile.kyobobook.co.kr/','https://store.kyobobook.co.kr/category/domestic/01/all','https://store.kyobobook.co.kr/category/domestic/05/all','https://store.kyobobook.co.kr/category/domestic/13/all']
           session=requests.Session()
           ua='CatalogStructureResearch/1.0'
           session.headers['User-Agent']=ua
@@ -60,17 +60,21 @@ jobs:
           policies={}
           def get(url):
               if not allowed(url): raise ValueError('robots unavailable or disallowed')
-              r=session.get(url,timeout=20,allow_redirects=False)
-              time.sleep(2)
-              if r.is_redirect: raise ValueError('redirect not followed: '+str(r.status_code))
-              r.raise_for_status()
-              return r
+              for _ in range(4):
+                  if not allowed(url): raise ValueError('redirect destination disallowed')
+                  r=session.get(url,timeout=20,allow_redirects=False)
+                  time.sleep(2)
+                  if not r.is_redirect:
+                      r.raise_for_status()
+                      return r
+                  url=urljoin(url,r.headers['Location'])
+              raise ValueError('redirect limit reached')
           for root in roots:
               try:
                   r=get(root); soup=BeautifulSoup(r.text,'html.parser')
                   for i,a in enumerate(soup.select('a[href]')):
                       label=' '.join(a.get_text(' ',strip=True).split())
-                      url=urljoin(root,a['href']); p=urlsplit(url)
+                      url=urljoin(r.url,a['href']); p=urlsplit(url)
                       if not label or p.scheme!='https' or not (p.hostname or '').endswith('.kyobobook.co.kr'): continue
                       if re.search(r'/((product|detail)/|login|logout|order|cart|payment)',p.path,re.I): continue
                       row={'label':label[:200],'url':p._replace(query='',fragment='').geturl(),'source':root,'position':i,'navigation_region':bool(a.find_parent(['nav','header','aside']))}
