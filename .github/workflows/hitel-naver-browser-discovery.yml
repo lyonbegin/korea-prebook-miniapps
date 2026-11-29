@@ -1,0 +1,68 @@
+name: HITEL NAVER M2-M5 browser discovery
+on:
+  push:
+    branches: [feature/hitel-naver-place-analysis-20261129]
+    paths: ['.github/workflows/hitel-naver-browser-discovery.yml','naver-place-analysis/scripts/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: hitel-naver-browser-discovery
+  cancel-in-progress: false
+jobs:
+  discovery:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install and compile
+        run: |
+          pip install requests==2.32.5 playwright==1.52.0
+          python -m py_compile naver-place-analysis/scripts/observe.py
+          playwright install --with-deps chromium
+      - name: Validate M2-M5 against deterministic dynamic fixture
+        run: python naver-place-analysis/scripts/observe.py --mode fixture
+      - name: Observe real public navigation
+        run: python naver-place-analysis/scripts/observe.py --mode live
+      - name: Milestone report
+        if: always()
+        env:
+          HITEL_MILESTONE_WEBHOOK_URL: ${{ secrets.HITEL_MILESTONE_WEBHOOK_URL }}
+          HITEL_MILESTONE_WEBHOOK_KEY: ${{ secrets.HITEL_MILESTONE_WEBHOOK_KEY }}
+        run: |
+          mkdir -p output
+          python - <<'PY'
+          import os,json,hmac,hashlib,urllib.request
+          from pathlib import Path
+          from urllib.parse import urlsplit
+          def read(mode):
+              p=Path('output')/(mode+'_observation.json')
+              if not p.exists():return {'state':'NOT_RUN'}
+              d=json.loads(p.read_text())
+              return {k:d.get(k) for k in ('state','counts','reports','paused_origins')}
+          event={'event':'hitel.naver.milestone','phase':'M2-M5','repository':os.environ.get('GITHUB_REPOSITORY'),'run_id':os.environ.get('GITHUB_RUN_ID'),'commit':os.environ.get('GITHUB_SHA'),'fixture':read('fixture'),'live':read('live'),'state':read('live')['state'],'coverage_complete':False}
+          Path('output/milestone.json').write_text(json.dumps(event,ensure_ascii=False,indent=2))
+          print(json.dumps(event,ensure_ascii=False))
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:f.write('Fixture: '+event['fixture']['state']+'; live: '+event['state']+'\n\n'+json.dumps(event,ensure_ascii=False)+'\n')
+          url=os.getenv('HITEL_MILESTONE_WEBHOOK_URL','');key=os.getenv('HITEL_MILESTONE_WEBHOOK_KEY','')
+          if url and key:
+              try:
+                  p=urlsplit(url)
+                  assert p.scheme=='https' and p.hostname and not p.username and not p.password
+                  body=json.dumps(event,separators=(',',':')).encode()
+                  sig=hmac.new(key.encode(),body,hashlib.sha256).hexdigest()
+                  class NoRedirect(urllib.request.HTTPRedirectHandler):
+                      def redirect_request(self,*a,**kw):return None
+                  with urllib.request.build_opener(NoRedirect).open(urllib.request.Request(url,data=body,headers={'Content-Type':'application/json','X-Hitel-Signature':'sha256='+sig}),timeout=10) as r: print('Webhook HTTP',r.status)
+              except Exception as e:print('Webhook delivery not confirmed:',type(e).__name__)
+          else:print('Webhook receiver not configured; milestone artifact saved')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hitel-naver-browser-discovery
+          path: output/
+          retention-days: 14
