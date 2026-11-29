@@ -69,7 +69,13 @@ jobs:
                       return r
                   url=urljoin(url,r.headers['Location'])
               raise ValueError('redirect limit reached')
-          for root in roots:
+          queue=list(roots)
+          sort_evidence=[]
+          category_page_limit=24
+          for root in queue:
+              if root in visited: continue
+              if len(visited)>=category_page_limit: break
+              visited.add(root)
               try:
                   r=get(root); soup=BeautifulSoup(r.text,'html.parser')
                   for i,a in enumerate(soup.select('a[href]')):
@@ -80,7 +86,15 @@ jobs:
                       row={'label':label[:200],'url':p._replace(query='',fragment='').geturl(),'source':root,'position':i,'navigation_region':bool(a.find_parent(['nav','header','aside']))}
                       if row['navigation_region'] or '/category/' in p.path or '/best' in p.path: menus.append(row)
                       m=re.search(r'/category/([^/]+)/([^/]+)',p.path)
-                      if m: categories.append(dict(row,section=m.group(1),category_code=m.group(2),parent_code=None))
+                      if m:
+                          categories.append(dict(row,section=m.group(1),category_code=m.group(2),parent_code=None))
+                          if p.hostname=='store.kyobobook.co.kr' and re.fullmatch(r'[0-9]+',m.group(2)) and re.fullmatch(r'[A-Za-z0-9_-]+',m.group(1)):
+                              candidate=f'https://store.kyobobook.co.kr/category/{m.group(1)}/{m.group(2)}/all'
+                              if candidate not in visited and candidate not in queue: queue.append(candidate)
+                  for el in soup.select('select option, button, [role="option"], a'):
+                      label=' '.join(el.get_text(' ',strip=True).split())
+                      if label in ('판매량순','판매량 순','인기순','인기 순','베스트셀러순','신상품순','최신순','출간일순'):
+                          sort_evidence.append({'source':r.url,'label':label,'tag':el.name,'value':el.get('value'),'id':el.get('id'),'href':el.get('href')})
                   reports.append({'url':root,'status':r.status_code,'menu_candidates':sum(x['source']==root for x in menus)})
               except Exception as e: reports.append({'url':root,'error':str(e)})
           for u in list(dict.fromkeys(sitemaps))[:3]:
@@ -92,7 +106,24 @@ jobs:
                       m=re.search(r'/category/([^/]+)/([^/?]+)',urlsplit(url).path)
                       if m: categories.append({'url':url,'source':u,'section':m.group(1),'category_code':m.group(2),'parent_code':None})
               except Exception as e: reports.append({'sitemap':u,'error':str(e)})
-          for name,data in [('menu_candidates',menus),('category_candidates',categories),('site_map_sources',list(dict.fromkeys(sitemaps))),('coverage',reports)]:
+          menu_index={}
+          for m in menus:
+              key=(m['label'],m['url'])
+              item=menu_index.setdefault(key,{'label':m['label'],'url':m['url'],'occurrences':[]})
+              item['occurrences'].append({'source':m['source'],'position':m['position'],'navigation_region':m['navigation_region']})
+          cat_index={}
+          for m in categories:
+              key=(m['section'],m['category_code'])
+              item=cat_index.setdefault(key,{'section':key[0],'category_code':key[1],'labels':[],'routes':[],'sources':[],'parent_code':None,'parent_candidate':None,'parent_status':'unverified'})
+              for field,value in [('labels',m.get('label')),('routes',m.get('url')),('sources',m.get('source'))]:
+                  if value and value not in item[field]: item[field].append(value)
+          for (section,code),item in cat_index.items():
+              parents=[other for (s,other) in cat_index if s==section and other!=code and code.isdigit() and other.isdigit() and code.startswith(other)]
+              if parents: item['parent_candidate']=max(parents,key=len)
+          pending=[u for u in queue if u not in visited]
+          coverage_summary={'attempted_public_pages':len(visited),'page_budget':category_page_limit,'pending_category_pages':pending,'unique_menu_pairs':len(menu_index),'unique_category_keys':len(cat_index),'hierarchy_status':'prefix candidates only; not verified parent relations','api_mapping_status':'not verified','sort_status':'public UI labels only; API parameter not verified'}
+          print(json.dumps(coverage_summary,ensure_ascii=False))
+          for name,data in [('menu_candidates',menus),('category_candidates',categories),('menus',list(menu_index.values())),('categories',list(cat_index.values())),('sort_evidence',sort_evidence),('coverage_summary',coverage_summary),('site_map_sources',list(dict.fromkeys(sitemaps))),('coverage',reports)]:
               Path('output/'+name+'.json').write_text(json.dumps(data,ensure_ascii=False,indent=2))
           print(json.dumps({'menus':len(menus),'category_candidates':len(categories),'coverage':reports},ensure_ascii=False))
           if not menus and not categories: raise SystemExit('No navigation evidence collected')
