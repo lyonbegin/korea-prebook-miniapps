@@ -1,0 +1,123 @@
+name: HITEL sequential booking evidence pipeline
+on:
+  push:
+    branches: [feature/hitel-naver-place-analysis-20261129]
+    paths: ['naver-place-analysis/scripts/12_booking_form_observe.py','naver-place-analysis/portal/booking-ui-registry.mjs','.github/workflows/hitel-booking-sequential.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: hitel-booking-sequential
+  cancel-in-progress: false
+jobs:
+  observe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare browser
+        run: |
+          python -m py_compile naver-place-analysis/scripts/12_booking_form_observe.py
+          pip install requests==2.32.5 playwright==1.52.0
+          playwright install --with-deps chromium
+      - name: Observe actual public booking pages and linked detail forms
+        run: python naver-place-analysis/scripts/12_booking_form_observe.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: booking-observations
+          path: output/
+          if-no-files-found: error
+          retention-days: 14
+  normalize:
+    needs: observe
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: booking-observations
+          path: captured/
+      - name: Convert observed controls into evidence-linked template registry
+        run: node naver-place-analysis/portal/booking-ui-registry.mjs captured
+      - uses: actions/upload-artifact@v4
+        with:
+          name: booking-ui-registry
+          path: output/
+          if-no-files-found: error
+          retention-days: 14
+  validate:
+    needs: normalize
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: booking-ui-registry
+          path: output/
+      - name: Verify evidence coverage and existing engine compatibility
+        run: |
+          set -o pipefail
+          node naver-place-analysis/portal/engine.test.mjs | tee output/engine-validation.log
+          node naver-place-analysis/portal/provider-ingest.test.mjs | tee output/adapter-validation.log
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path('output')
+          r=json.loads((p/'booking-ui-registry.json').read_text())
+          g=json.loads((p/'booking-ui-gate.json').read_text())
+          assert len(r['templates'])==6
+          assert r['actualVisibleControls']==sum(len(t['fields']) for t in r['templates'])
+          assert not r['bookingSubmissionEnabled'] and not r['fullIndustryCoverage']
+          assert r['completeFormsVerified']==0
+          print(json.dumps(g,ensure_ascii=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: booking-validation
+          path: output/
+          retention-days: 14
+  milestone:
+    needs: [observe, normalize, validate]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: booking-ui-registry
+          path: output/
+      - name: Report precise stage outcomes
+        env:
+          OBSERVE: ${{ needs.observe.result }}
+          NORMALIZE: ${{ needs.normalize.result }}
+          VALIDATE: ${{ needs.validate.result }}
+        run: |
+          mkdir -p output
+          python3 - <<'PY'
+          import json,os
+          from pathlib import Path
+          p=Path('output/booking-ui-gate.json')
+          gate=json.loads(p.read_text()) if p.exists() else {'state':'FAILED_OR_NOT_RUN'}
+          report={'run_id':os.environ['GITHUB_RUN_ID'],'stages':{k:os.environ[k] for k in ['OBSERVE','NORMALIZE','VALIDATE']},'gate':gate,'project_complete':False}
+          Path('output/sequential-milestone.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          print(json.dumps(report,ensure_ascii=False))
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:f.write(json.dumps(report,ensure_ascii=False,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sequential-milestone
+          path: output/sequential-milestone.json
+          retention-days: 14
