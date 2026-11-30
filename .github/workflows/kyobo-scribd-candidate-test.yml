@@ -1,0 +1,55 @@
+name: Scribd candidate pool offline test
+on:
+  push:
+    branches: [feature/kyobo-catalog-discovery-20261129]
+    paths: ['.github/workflows/kyobo-scribd-candidate-test.yml','scripts/kyobo-pipeline/16_scribd_candidate_pool.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  candidate-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: kyobo-catalog-checkpoint
+          run-id: 46531070435
+          github-token: ${{ github.token }}
+          path: prior/
+      - name: Build search queue from actual Kyobo records
+        run: python scripts/kyobo-pipeline/16_scribd_candidate_pool.py --books prior/normalized_catalog.json
+      - name: Test top-ten storage and ordering without network calls
+        run: |
+          python - <<'PY'
+          import json,sqlite3
+          from pathlib import Path
+          from importlib.util import spec_from_file_location,module_from_spec
+          spec=spec_from_file_location('pool','scripts/kyobo-pipeline/16_scribd_candidate_pool.py')
+          m=module_from_spec(spec);spec.loader.exec_module(m)
+          books=json.loads(Path('prior/normalized_catalog.json').read_text())
+          tests=[]
+          for b in books[:3]:
+              title=m.search_title(b['title'])
+              docs=[{'id':1000+i,'title':'Synthetic candidate '+str(i)} for i in range(40)]
+              tests.append({'query':title,'results':{'documents':{'content':{'documents':docs},'tracking_data':{'results_positions':{str(1000+i):i for i in range(40)}}}}})
+          result=m.run(books[:3],tests,Path('test-output'))
+          db=sqlite3.connect('test-output/scribd_candidate_pool.sqlite3')
+          counts=db.execute('SELECT query_key,count(*),min(result_rank),max(result_rank) FROM candidates GROUP BY query_key').fetchall()
+          assert all(n==10 and lo==1 and hi==10 for _,n,lo,hi in counts)
+          assert len(counts)==result['unique_searches'] and result['candidate_count']==10*result['unique_searches']
+          print(json.dumps({'synthetic_test_queries':len(counts),'synthetic_candidates':result['candidate_count'],'top10_pass':True},ensure_ascii=False))
+          PY
+      - name: Save actual search queue and test reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: scribd-candidate-test
+          path: |
+            output/
+            test-output/candidate_summary.json
+          retention-days: 30
