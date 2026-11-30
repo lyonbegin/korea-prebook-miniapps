@@ -1,0 +1,106 @@
+name: MTS APK discovery and analysis
+on:
+  push:
+    branches: [feature/toss-mts-apk-analysis-20261201]
+    paths: ['.github/workflows/mts-apk-analysis.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  collect:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: toss, package: viva.republica.toss}
+          - {name: tradingview, package: com.tradingview.tradingviewapp}
+          - {name: etoro, package: com.etoro.openbook}
+          - {name: tickeron, package: com.tickeron.mobile}
+          - {name: moomoo, package: com.moomoo.trade}
+          - {name: zulutrade, package: zulu.trade.app}
+          - {name: webull, package: org.dayup.stocks}
+          - {name: investing, package: com.fusionmedia.investing}
+          - {name: darwinex, package: ''}
+          - {name: therich, package: ''}
+          - {name: simplywallst, package: ''}
+          - {name: composer, package: ''}
+          - {name: collective2, package: ''}
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install analysis tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y apktool aapt unzip
+          python -m pip install requests beautifulsoup4
+      - name: Discover and retrieve public APK
+        env:
+          APP: ${{ matrix.name }}
+          PACKAGE: ${{ matrix.package }}
+        run: |
+          mkdir -p work report
+          python - <<'PY'
+          import os, requests, json, zipfile, hashlib
+          from bs4 import BeautifulSoup
+          from pathlib import Path
+          from urllib.parse import urljoin
+          app,pkg=os.environ['APP'],os.environ['PACKAGE']
+          s=requests.Session()
+          s.headers['User-Agent']='Mozilla/5.0'
+          attempts=[]
+          candidates=[]
+          if pkg:
+              candidates += ['https://d.apkpure.net/b/APK/'+pkg+'?version=latest','https://d.apkpure.com/b/APK/'+pkg+'?version=latest','https://d.apkpure.net/b/XAPK/'+pkg+'?version=latest']
+          pages=['https://apkpure.net/search?q='+app,'https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s='+app,'https://www.google.com/search?q='+app+'+android+apk+download','https://en.uptodown.com/android/search/'+app]
+          for url in pages:
+              try:
+                  r=s.get(url,timeout=25)
+                  links=[urljoin(r.url,a['href']) for a in BeautifulSoup(r.text,'html.parser').select('a[href]')]
+                  attempts.append({'url':url,'status':r.status_code,'links':links[:150]})
+              except Exception as e: attempts.append({'url':url,'error':str(e)})
+          success=False
+          for url in candidates:
+              try:
+                  with s.get(url,timeout=(20,90),stream=True) as r:
+                      r.raise_for_status()
+                      p=Path('work/download.zip')
+                      with p.open('wb') as f:
+                          for chunk in r.iter_content(1024*1024):
+                              f.write(chunk)
+                              if f.tell()>600*1024*1024: raise ValueError('size limit')
+                      if not zipfile.is_zipfile(p): raise ValueError('not ZIP/APK')
+                      with zipfile.ZipFile(p) as z:
+                          names=z.namelist()
+                          if 'AndroidManifest.xml' in names: p.rename('work/base.apk')
+                          else:
+                              for i,n in enumerate(names):
+                                  if n.endswith('.apk'):
+                                      with z.open(n) as src, open('work/split%d.apk'%i,'wb') as dst:
+                                          import shutil
+                                          shutil.copyfileobj(src,dst)
+                      success=bool(list(Path('work').glob('*.apk')))
+                      attempts.append({'url':url,'status':r.status_code,'apk_found':success})
+                      if success: break
+              except Exception as e: attempts.append({'url':url,'error':str(e)})
+          Path('report/retrieval.json').write_text(json.dumps({'app':app,'package':pkg,'downloaded':success,'attempts':attempts},ensure_ascii=False,indent=2))
+          PY
+      - name: Static APK inventory
+        run: |
+          shopt -s nullglob
+          for apk in work/*.apk; do
+            n=$(basename "$apk" .apk)
+            sha256sum "$apk" >> report/sha256.txt
+            aapt dump badging "$apk" > "report/$n-badging.txt" 2>&1 || true
+            unzip -Z1 "$apk" > "report/$n-files.txt"
+            apktool d -f -s "$apk" -o "work/decoded-$n" > "report/$n-decode.log" 2>&1 || true
+            find "work/decoded-$n" -type f -name '*.xml' > "report/$n-xml-inventory.txt" || true
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mts-${{ matrix.name }}-report
+          path: report/
+      - name: Require actual APK
+        run: test -n "$(find work -maxdepth 1 -name '*.apk' -print -quit)"
