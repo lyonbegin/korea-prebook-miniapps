@@ -31,13 +31,34 @@ def endpoint(url):
     p=urlsplit(url);return p.scheme+"://"+p.hostname+p.path
 def field(k):
     return re.sub(r"[^a-z0-9]","",str(k).lower())
-names={"title","booktitle","bookname","productname","prodname","cmdtname","cmdtnm","salecmdtname","salecmdtnm","goodsname"}
-authors={"author","authors","authorname","authornames","writer","writername","chrcname","chrcnm"}
-publishers={"publisher","publishername","pubname","pbcmname","pbcmnm"}
-identifiers={"isbn","isbn13","isbn10","isbncode","barcode","cmdtid","salecmdtid","productid","bookid"}
+names={"title","booktitle","bookname","productname","prodname","cmdtname","cmdtnm","salecmdtname","salecmdtnm","goodsname","producttitle","cmdttitle","salecmdttitle","korcmdtname","cmdtfullnm","cmdtfullname"}
+authors={"author","authors","authorname","authornames","authornm","writer","writername","writernm","chrcname","chrcnm","athrname","athrnm","authorinfo"}
+publishers={"publisher","publishername","publishernm","pubname","pubnm","pbcmname","pbcmnm","publishingcompanyname"}
+identifiers={"isbn","isbn13","isbn10","isbncode","barcode","cmdtid","salecmdtid","productid","bookid","cmdtcode","salecmdtcode","cmdtbarcode","productcode","prodid","prodcode"}
 def small(v):
-    if isinstance(v,(str,int)):return str(v).strip()[:250]
+    if isinstance(v,(str,int)) and not isinstance(v,bool):return str(v).strip()[:250]
     return ""
+def leaves(obj,path="",depth=0):
+    if depth>8:return
+    if isinstance(obj,dict):
+        for k,v in obj.items():
+            if re.search("token|cookie|secret|password|email|phone|session|account|member",str(k),re.I):continue
+            p=path+"."+str(k) if path else str(k)
+            if isinstance(v,(dict,list)):yield from leaves(v,p,depth+1)
+            else:yield p,small(v)
+    elif isinstance(obj,list):
+        for v in obj[:3]:yield from leaves(v,path+"[]",depth+1)
+def extract_product(row,idx):
+    # The actual response is data.tabContents[].productInfo, not a flat array.
+    product=row.get("productInfo")
+    source=product if isinstance(product,dict) else row
+    pairs=list(leaves(source))
+    def pick(keys):
+        for p,v in pairs:
+            if v and field(p.split(".")[-1]) in keys:return v,p
+        return "",None
+    title,t=pick(names);identifier,i=pick(identifiers);author,a=pick(authors);publisher,p=pick(publishers)
+    return {"response_position":idx,"title":title,"identifier":identifier,"author":author,"publisher":publisher,"field_paths":{k:v for k,v in {"title":t,"identifier":i,"author":a,"publisher":p}.items() if v}}
 def array_evidence(obj,path="$",depth=0):
     if depth>18:return
     if isinstance(obj,dict):
@@ -47,18 +68,17 @@ def array_evidence(obj,path="$",depth=0):
     elif isinstance(obj,list):
         if obj and isinstance(obj[0],dict):
             fields=sorted({str(k)[:80] for row in obj[:5] if isinstance(row,dict) for k in row if not re.search("token|cookie|secret|password|email|phone|session|account|member",str(k),re.I)})
-            fs={field(k) for k in fields}
-            candidate=bool(fs&names and fs&identifiers)
-            sample=[]
-            if candidate:
-                for idx,row in enumerate(obj[:3],1):
-                    if not isinstance(row,dict):continue
-                    r={field(k):v for k,v in row.items()}
-                    def pick(keys):return next((small(r[k]) for k in sorted(keys) if k in r and small(r[k])),"")
-                    item={"response_position":idx,"title":pick(names),"author":pick(authors),"publisher":pick(publishers),"identifier":pick(identifiers)}
-                    if item["title"] and item["identifier"]:sample.append(item)
-            yield {"json_path":path,"array_count":len(obj),"field_names":fields,"bibliographic_candidate":candidate,"samples":sample}
+            nested_fields=sorted({p for row in obj[:3] if isinstance(row,dict) for p,v in leaves(row.get("productInfo",row))})[:180]
+            products=[extract_product(row,idx) for idx,row in enumerate(obj[:3],1) if isinstance(row,dict)]
+            sample=[p for p in products if p["title"] and p["identifier"]]
+            yield {"json_path":path,"array_count":len(obj),"field_names":fields,"nested_product_fields":nested_fields,"bibliographic_candidate":bool(sample),"samples":sample}
         if obj:yield from array_evidence(obj[0],path+"[]",depth+1)
+
+# Regression check for the exact observed nesting (synthetic data).
+fixture={"data":{"tabContents":[{"productInfo":{"saleCmdtName":"fixture title","saleCmdtId":"fixture-id","authorName":"fixture author"}}]}}
+check=next(a for a in array_evidence(fixture) if a["json_path"]=="$.data.tabContents")
+assert check["samples"][0]["title"]=="fixture title" and check["samples"][0]["identifier"]=="fixture-id"
+print("Nested productInfo regression check passed")
 def flight_records(raw):
     """Decode plain JSON records embedded in React Flight without executing JS."""
     if isinstance(raw,bytes):raw=raw.decode("utf-8",errors="replace")
@@ -153,5 +173,5 @@ print(json.dumps(summary,ensure_ascii=False))
 for r in observations:
     if r["phase"]=="popularity":
         print("RESPONSE "+json.dumps({k:v for k,v in r.items() if k!="arrays"},ensure_ascii=False))
-        print("ARRAY_SCHEMA "+json.dumps([{"json_path":a["json_path"],"array_count":a["array_count"],"field_names":a["field_names"],"bibliographic_candidate":a["bibliographic_candidate"]} for a in r.get("arrays",[])],ensure_ascii=False))
+        print("ARRAY_SCHEMA "+json.dumps([{"json_path":a["json_path"],"array_count":a["array_count"],"field_names":a["field_names"],"nested_product_fields":a.get("nested_product_fields",[]),"bibliographic_candidate":a["bibliographic_candidate"]} for a in r.get("arrays",[])],ensure_ascii=False))
 if not samples:raise SystemExit("No permitted bibliographic JSON sample; see response-specific reasons")
