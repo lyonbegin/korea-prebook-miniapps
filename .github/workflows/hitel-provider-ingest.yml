@@ -1,0 +1,40 @@
+name: HITEL provider data ingestion follow-up
+on:
+  push:
+    branches: [feature/hitel-naver-place-analysis-20261129]
+    paths: ['naver-place-analysis/portal/provider-ingest*.mjs','.github/workflows/hitel-provider-ingest.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate nested provider response contracts
+        run: |
+          mkdir -p output
+          set -o pipefail
+          node naver-place-analysis/portal/provider-ingest.test.mjs | tee output/provider-ingest-tests.log
+      - name: Record remaining live data gaps
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import json,os
+          from pathlib import Path
+          p=Path("output/provider-ingest-summary.json")
+          s=json.loads(p.read_text()) if p.exists() else {}
+          event={"phase":"S6-S7-provider-ingest","run_id":os.getenv("GITHUB_RUN_ID"),"state":s.get("state","NOT_TESTED"),"fixture_tests":s.get("passed",0),"actual_provider_records":0,"actual_forms_verified":0,"coverage_complete":False,"remaining":["authorized source exports","actual category hierarchy","industry booking form definitions","source UI comparison"]}
+          print(json.dumps(event,ensure_ascii=False))
+          Path("output/provider-milestone.json").write_text(json.dumps(event,ensure_ascii=False,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hitel-provider-ingest-evidence
+          path: output/
+          retention-days: 14
