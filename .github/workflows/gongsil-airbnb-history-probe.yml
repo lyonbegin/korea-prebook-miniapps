@@ -1,0 +1,61 @@
+name: Gongsil historical calendar probe
+on:
+  push:
+    branches: [feature/gongsil-airbnb-calendar-smoke-20261130]
+    paths: ['.github/workflows/gongsil-airbnb-history-probe.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pyairbnb==2.2.9
+      - name: Test past month parameters without interpreting unavailable as reserved
+        run: |
+          python - <<'PY'
+          import json, inspect, time
+          from datetime import date
+          from pathlib import Path
+          import pyairbnb
+          from pyairbnb import calendarinfo
+          out=Path("history-results")
+          out.mkdir(exist_ok=True)
+          key=pyairbnb.get_api_key("",timeout=20)
+          results=[]
+          for year,month in [(2025,12),(2026,10),(2026,11)]:
+              r={"requested_month":f"{year}-{month:02}","room_id":"3925342"}
+              try:
+                  data=calendarinfo.get(key,"3925342",month,year,"",timeout=25)
+                  (out/f"{year}-{month:02}.json").write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding="utf-8")
+                  days={}
+                  fields=set()
+                  def visit(x):
+                      if isinstance(x,dict):
+                          d=x.get("calendarDate",x.get("date"))
+                          if isinstance(d,str) and isinstance(x.get("available"),bool):
+                              days[d]=x["available"]
+                              fields.update(x.keys())
+                          for v in x.values():visit(v)
+                      elif isinstance(x,list):
+                          for v in x:visit(v)
+                  visit(data)
+                  past={d:a for d,a in days.items() if d<date.today().isoformat()}
+                  requested={d:a for d,a in days.items() if d.startswith(r["requested_month"])}
+                  r.update(month_count=len(data),first_date=min(days,default=None),last_date=max(days,default=None),past_days=len(past),past_available=sum(past.values()),requested_days=len(requested),requested_available=sum(requested.values()),day_fields=sorted(fields),status="response" if days else "empty")
+              except Exception as e:
+                  r.update(status="error",error_type=type(e).__name__,error=str(e).split("?")[0][:300])
+              results.append(r)
+              print(json.dumps(r),flush=True)
+              time.sleep(2)
+          (out/"summary.json").write_text(json.dumps(results,indent=2),encoding="utf-8")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gongsil-history-probe
+          path: history-results/
