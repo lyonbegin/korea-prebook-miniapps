@@ -8,6 +8,10 @@ try{
  await p.goto("http://127.0.0.1:8765/naver-place-analysis/portal/");
  await p.locator("#categories button").first().waitFor();
  assert.equal(await p.locator("#categories button").count(),5);
+ assert.equal(await p.locator("#apk-categories .card").count(),15);
+ assert.equal(await p.locator("#apk-filters span").count(),9);
+ assert.equal(await p.locator("#apk-routes a").count(),6);
+ assert.equal(await p.locator("#apk-routes a").first().getAttribute("href"),"https://booking.map.naver.com/products/program");
  await p.getByRole("button",{name:"음식점",exact:true}).last().click();
  assert.equal(await p.locator("#places article").count(),1);
  await p.getByRole("button",{name:"상세 · 예약"}).click();
@@ -23,5 +27,5 @@ try{
  await p.getByRole("button",{name:"초기화"}).click();
  await p.screenshot({path:"output/portal.png",fullPage:true});
  assert.deepEqual(errors,[]);
- console.log(JSON.stringify({browser:"chromium",viewport:"390x844",category:true,search:true,detail:true,formValidation:true,submitDisabled:true,pageErrors:errors.length,providerRuntimeVerified:false}));
+ console.log(JSON.stringify({browser:"chromium",viewport:"390x844",category:true,apkRegistry:true,search:true,detail:true,formValidation:true,submitDisabled:true,pageErrors:errors.length,providerRuntimeVerified:false}));
 }finally{await b.close()}
