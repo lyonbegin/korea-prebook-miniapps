@@ -1,0 +1,64 @@
+name: HITEL portal engine v0.4 validation
+on:
+  push:
+    branches: [feature/hitel-naver-place-analysis-20261129]
+    paths: ['naver-place-analysis/portal/**','.github/workflows/hitel-portal-engine.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: hitel-portal-engine
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify category layout card search and form engines
+        run: |
+          mkdir -p output
+          set -o pipefail
+          node naver-place-analysis/portal/engine.test.mjs | tee output/unit-tests.log
+      - name: Install Chromium
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.52.0
+          npx playwright install --with-deps chromium
+      - name: Verify mobile portal interaction
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/hitel-http.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8765/naver-place-analysis/portal/ >/dev/null && break; sleep 1; done
+          set -o pipefail
+          node naver-place-analysis/portal/browser.test.mjs | tee output/browser-tests.log
+      - name: Milestone evidence
+        if: always()
+        run: |
+          mkdir -p output
+          python3 - <<'PY'
+          import json,os
+          from pathlib import Path
+          out=Path('output')
+          def read(file):
+              p=out/file
+              if p.exists():
+                  for line in reversed(p.read_text().splitlines()):
+                      try:return json.loads(line)
+                      except ValueError:pass
+              return {}
+          u=read('unit-tests.log');b=read('browser-tests.log')
+          event={'phase':'S7-S8-prototype','run_id':os.getenv('GITHUB_RUN_ID'),'state':'PROTOTYPE_TESTED' if u.get('passed')==15 and b.get('formValidation') else 'PARTIAL','unit':u,'browser':b,'provider_runtime_verified':False,'full_category_coverage':False,'booking_submission_verified':False}
+          (out/'milestone.json').write_text(json.dumps(event,ensure_ascii=False,indent=2))
+          print(json.dumps(event,ensure_ascii=False))
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:f.write(json.dumps(event,ensure_ascii=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hitel-portal-engine-evidence
+          path: |
+            output/
+            naver-place-analysis/portal/
+          retention-days: 14
