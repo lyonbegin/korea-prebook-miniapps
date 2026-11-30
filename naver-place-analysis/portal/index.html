@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HITEL Portal · 구조 검증</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f7;color:#172334;font-family:system-ui,sans-serif}main{max-width:920px;margin:auto;padding:20px}header{display:flex;align-items:center;justify-content:space-between}h1{font-size:26px;letter-spacing:-1px}h2{font-size:19px}h3{font-size:16px}small,.muted{color:#596579}section{background:white;border:1px solid #e3e6ea;padding:18px;border-radius:16px;margin:14px 0}button,input,select{font:inherit;border:1px solid #ccd4dd;border-radius:9px;padding:10px;background:white;color:inherit}button{cursor:pointer}button:hover,button[aria-pressed=true]{background:#e4efff;border-color:#5987be}button:disabled{opacity:.5;cursor:not-allowed}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.card{border:1px solid #e3e6ea;border-radius:12px;padding:12px;min-height:92px}.search{flex:1;min-width:160px}.notice{padding:12px;background:#fff5df;border-radius:10px;color:#6b460c}label{display:block;margin:8px 0}.title{font-weight:650}.tile{padding:16px 10px}.actions{margin-top:12px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}a{color:#245f99}#form-status{color:#8d4a10}footer{font-size:12px;color:#596579;padding-bottom:24px}dialog{max-width:92%;width:530px;border:1px solid #ddd;border-radius:16px}dialog::backdrop{background:#0005}@media(max-width:500px){main{padding:12px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style></head><body><main>
+<header><h1>HITEL</h1><small>생활 서비스 포털 · v0.4</small></header>
+<div class="notice" id="mode"></div>
+<section><div class="row"><input class="search" id="query" placeholder="장소·서비스 검색" aria-label="장소 검색"><button id="clear">초기화</button></div><p class="muted">현재 입력 데이터 내부 검색 · 실시간 공급자 검색 미연결</p><div id="shortcuts" class="row"></div><div id="filters" class="row"></div></section>
+<section><h2>서비스 카테고리</h2><div id="categories" class="grid"></div><div id="groups"></div></section>
+<section id="sections"><h2>콘텐츠</h2><div id="content"></div></section>
+<section><h2>검색 결과</h2><div id="places" class="grid"></div></section>
+<section><h2>업종별 확장 모델</h2><div id="industries" class="grid"></div></section>
+<section><h2>원본 지도 연결</h2><p class="muted">지도 및 교통은 원본 앱으로 연결합니다. 실제 실행 검증 전에는 자동 실행하지 않습니다.</p><div class="row"><button id="map-preview">지도 딥링크 확인</button></div><p id="map-result"></p></section>
+<section><h2>데이터 입력</h2><label>정규화된 JSON 입력 (fixture 또는 authorized_input)<input id="import" type="file" accept=".json,application/json"></label><div id="import-status" role="status"></div><details><summary>확보된 요청 정의 13개 및 출처</summary><pre id="contracts"></pre></details></section>
+<footer>독립 HITEL UI 시제품. 네이버 서버 실시간 데이터, 전체 카테고리, 예약 확정 기능은 검증되지 않았습니다.</footer>
+</main><dialog id="detail"><div class="row"><h2 id="detail-title"></h2><button id="close">닫기</button></div><div id="detail-content"></div></dialog>
+<script type="module">
+import {evidence,operations,industries,normalize,search,validateReservation,mapHandoff} from "./engine.mjs";
+import {fixture} from "./fixture.mjs";
+const $=id=>document.getElementById(id),el=(tag,txt,cls)=>{const x=document.createElement(tag);if(txt!=null)x.textContent=txt;if(cls)x.className=cls;return x};
+let model=normalize(fixture),selected="";
+function button(t,fn){const b=el("button",t);b.addEventListener("click",fn);return b}
+function paint(){ $("mode").textContent=model.mode==="fixture"?"테스트 데이터 표시 중 · 실제 업체·가격·예약 가능 시간을 의미하지 않습니다.":"사용자가 제공한 데이터 · 공급자 응답 및 실시간 예약 상태 미검증";
+$("categories").replaceChildren();for(const c of model.category.index){const b=button(c.label,()=>{selected=selected===c.label?"":c.label;paint()});b.className="tile";b.setAttribute("aria-pressed",String(selected===c.label));$("categories").append(b)}
+$("groups").replaceChildren(...model.category.groups.map(g=>el("p",g.label+" · "+g.items.map(x=>x.label).join(" / "),"muted")));
+$("shortcuts").replaceChildren(...model.searchShortcuts.map(c=>button(c.label,()=>{selected=c.label;paint()})));
+$("filters").replaceChildren(...model.filterShortcuts.map(c=>el("small",c.label+" (동작 미검증)")));
+$("content").replaceChildren();for(const s of model.sections){const wrap=el("div");wrap.append(el("h3",s.label||s.key),el("small","레이아웃: "+s.template));const grid=el("div",null,"grid");for(const c of s.cards){const d=el("article",null,"card");d.append(el("small",c.type),el("p",c.title,"title"));if(c.address)d.append(el("p",c.address));if(c.price!==null)d.append(el("p",c.price.toLocaleString("ko-KR")+"원"));const p=model.places.find(p=>p.id===c.id);if(p)d.append(button("상세",()=>openDetail(p)));grid.append(d)}if(s.contentMissing)grid.append(el("p","콘텐츠 입력 없음"));wrap.append(grid);$("content").append(wrap)}
+renderPlaces();}
+function renderPlaces(){const rows=search(model.places,$("query").value,selected);$("places").replaceChildren();if(!rows.length)$("places").append(el("p","조건에 맞는 입력 데이터 없음"));for(const p of rows){const d=el("article",null,"card");d.append(el("small",p.category),el("p",p.name||"이름 미제공","title"),el("p",p.address,"muted"),button("상세 · 예약",()=>openDetail(p)));$("places").append(d)}}
+function openDetail(p){$("detail-title").textContent=p.name;$("detail-content").replaceChildren(el("p",p.category+" · "+p.address));const root=$("detail-content");if(p.popularMenus.length){root.append(el("h3","메뉴"));for(const menu of p.popularMenus)root.append(el("p",String(menu.name??"메뉴")+" · "+String(menu.price??"가격 미제공")))}
+const f=p.booking;root.append(el("h3","예약 입력 구조"),el("p",f.itemName||"예약상품 정보 없음","muted"));if(!f.slots.length){root.append(el("p","예약 시간 데이터 미확보"));$("detail").showModal();return}
+const time=el("select");time.setAttribute("aria-label","예약 시간");for(const t of f.slots){const op=el("option",t.date+" "+t.time+(t.available?"":" · 선택 불가"));op.value=t.date+"|"+t.time;op.disabled=!t.available;time.append(op)}
+const people=el("input");people.type="number";people.setAttribute("aria-label","예약 인원");if(f.people){people.min=f.people.min;people.max=f.people.max;people.value=f.people.min}else people.disabled=true;
+const a=el("label","날짜 · 시간 ");a.append(time);const b=el("label","인원 ");b.append(people);const status=el("p");status.id="form-status";const submit=button("예약 확정 (미연결)",()=>{});submit.disabled=true;
+const check=()=>{const [date,t]=time.value.split("|");const result=validateReservation(f,{date,time:t,people:Number(people.value)});status.textContent=result.valid?"입력 조건 충족 · 실제 예약은 미연결":result.errors.join(" / ")};time.onchange=check;people.oninput=check;root.append(a,b,status,submit);check();$("detail").showModal();}
+$("industries").replaceChildren(...industries.map(i=>{const d=el("div",null,"card");d.append(el("p",i.label,"title"),el("small",i.detailFields.join(", ")),el("p","예약 미확인: "+i.unverifiedFields.join(" · "),"muted"));return d}));
+$("query").oninput=renderPlaces;$("clear").onclick=()=>{$("query").value="";selected="";paint()};$("close").onclick=()=>$("detail").close();
+$("map-preview").onclick=()=>{$("map-result").textContent=mapHandoff("map","hitel-preview")};
+$("import").onchange=async()=>{try{const f=$("import").files[0];if(!f||f.size>2000000)throw Error("파일 크기 제한");const data=normalize(JSON.parse(await f.text()));model=data;selected="";$("query").value="";paint();$("import-status").textContent="입력 데이터 렌더링 완료"}catch(e){$("import-status").textContent="입력 오류: "+e.message}};
+$("contracts").textContent=JSON.stringify({evidence,operations},null,2);paint();
+</script></body></html>
