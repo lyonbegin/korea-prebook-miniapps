@@ -11,12 +11,13 @@
 <section><h2>검색 결과</h2><div id="places" class="grid"></div></section>
 <section><h2>원본 APK 업종 분류 근거</h2><p class="muted">원본 방문·이용 이력의 업종 필터입니다. 전체 예약 업종 계층으로 확정된 목록은 아닙니다.</p><div id="apk-categories" class="grid"></div><h3>원본 예약 검색 필터</h3><div id="apk-filters" class="row"></div><h3>원본 설정에서 확인된 예약 페이지</h3><div id="apk-routes" class="grid"></div><p class="muted">예약 양식과 필터 옵션은 미검증입니다. 페이지 이동은 사용자가 선택합니다.</p></section><section><h2>업종별 확장 모델</h2><div id="industries" class="grid"></div></section>
 <section><h2>원본 지도 연결</h2><p class="muted">지도 및 교통은 원본 앱으로 연결합니다. 실제 실행 검증 전에는 자동 실행하지 않습니다.</p><div class="row"><button id="map-preview">지도 딥링크 확인</button></div><p id="map-result"></p></section>
-<section><h2>데이터 입력</h2><label>정규화된 JSON 입력 (fixture 또는 authorized_input)<input id="import" type="file" accept=".json,application/json"></label><div id="import-status" role="status"></div><details><summary>확보된 요청 정의 13개 및 출처</summary><pre id="contracts"></pre></details></section>
+<section><h2>데이터 입력</h2><label>정규화된 JSON 또는 허가된 GraphQL 응답 내보내기 파일 (fixture 또는 authorized_input)<input id="import" type="file" accept=".json,application/json"></label><div id="import-status" role="status"></div><details><summary>확보된 요청 정의 13개 및 출처</summary><pre id="contracts"></pre></details></section>
 <footer>독립 HITEL UI 시제품. 네이버 서버 실시간 데이터, 전체 카테고리, 예약 확정 기능은 검증되지 않았습니다.</footer>
 </main><dialog id="detail"><div class="row"><h2 id="detail-title"></h2><button id="close">닫기</button></div><div id="detail-content"></div></dialog>
 <script type="module">
 import {evidence,operations,industries,normalize,search,validateReservation,mapHandoff} from "./engine.mjs";
 import {fixture} from "./fixture.mjs";
+import {ingest,readiness} from "./provider-ingest.mjs";
 import {resourceCategories,bookingFilters,bookingRoutes,reservationLabels,evidenceCoverage} from "./apk-registry.mjs";
 const $=id=>document.getElementById(id),el=(tag,txt,cls)=>{const x=document.createElement(tag);if(txt!=null)x.textContent=txt;if(cls)x.className=cls;return x};
 let model=normalize(fixture),selected="";
@@ -38,7 +39,7 @@ const check=()=>{const [date,t]=time.value.split("|");const result=validateReser
 $("industries").replaceChildren(...industries.map(i=>{const d=el("div",null,"card");d.append(el("p",i.label,"title"),el("small",i.detailFields.join(", ")),el("p","예약 미확인: "+i.unverifiedFields.join(" · "),"muted"));return d}));
 $("query").oninput=renderPlaces;$("clear").onclick=()=>{$("query").value="";selected="";paint()};$("close").onclick=()=>$("detail").close();
 $("map-preview").onclick=()=>{$("map-result").textContent=mapHandoff("map","hitel-preview")};
-$("import").onchange=async()=>{try{const f=$("import").files[0];if(!f||f.size>2000000)throw Error("파일 크기 제한");const data=normalize(JSON.parse(await f.text()));model=data;selected="";$("query").value="";paint();$("import-status").textContent="입력 데이터 렌더링 완료"}catch(e){$("import-status").textContent="입력 오류: "+e.message}};
+$("import").onchange=async()=>{try{const f=$("import").files[0];if(!f||f.size>2000000)throw Error("파일 크기 제한");const raw=JSON.parse(await f.text());const converted=Array.isArray(raw.responses)?ingest(raw):raw;const data=normalize(converted);model=data;selected="";$("query").value="";paint();$("import-status").textContent=Array.isArray(raw.responses)?"응답 입력 렌더링 완료 · "+readiness(converted).state+" · 수락된 요청 정의 "+converted.coverage.operationsAccepted+"개 · 실제 예약 폼 검증 0건":"입력 데이터 렌더링 완료"}catch(e){$("import-status").textContent="입력 오류: "+e.message}};
 $("apk-categories").replaceChildren(...resourceCategories.map(c=>{const d=el("div",null,"card");d.append(el("p",c.label,"title"),el("small",c.resourceId));return d}));
 $("apk-filters").replaceChildren(...bookingFilters.map(c=>el("span",c.label+" · ","muted")));
 $("apk-routes").replaceChildren(...bookingRoutes.map(r=>{const d=el("div",null,"card");const a=el("a",r.displayLabel+" 페이지 열기");a.href=r.url;a.target="_blank";a.rel="noopener noreferrer";d.append(a,el("p","원본 페이지 · 양식 미검증","muted"));return d}));
