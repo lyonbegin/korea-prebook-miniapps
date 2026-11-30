@@ -1,0 +1,69 @@
+name: Gongsil Airbnb calendar smoke test
+on:
+  push:
+    branches: [feature/gongsil-airbnb-calendar-smoke-20261130]
+    paths: ['.github/workflows/gongsil-airbnb-calendar-smoke.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned pyairbnb
+        run: |
+          python -m pip install pyairbnb==2.2.9
+          python -m pip show pyairbnb
+      - name: Query public sample calendars
+        run: |
+          python - <<'PY'
+          import json, inspect, time, traceback
+          from pathlib import Path
+          from datetime import date, timedelta
+          import pyairbnb
+          out = Path("smoke-results")
+          out.mkdir(exist_ok=True)
+          print("get_calendar signature:", inspect.signature(pyairbnb.get_calendar))
+          summary = []
+          for room_id in ["3925342", "4397405", "44590727"]:
+              row = {"room_id": room_id}
+              try:
+                  data = pyairbnb.get_calendar(room_id=room_id, return_dataclass=False, timeout=25)
+                  if not isinstance(data, list) or not data:
+                      raise ValueError("Empty or unexpected calendar response")
+                  (out / f"{room_id}.json").write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+                  today = date.today()
+                  end = today + timedelta(days=30)
+                  days = {}
+                  def visit(x):
+                      if isinstance(x, dict):
+                          if isinstance(x.get("calendarDate"), str) and isinstance(x.get("available"), bool):
+                              days[x["calendarDate"]] = x["available"]
+                          elif isinstance(x.get("date"), str) and isinstance(x.get("available"), bool):
+                              days[x["date"]] = x["available"]
+                          for v in x.values(): visit(v)
+                      elif isinstance(x, list):
+                          for v in x: visit(v)
+                  visit(data)
+                  window = {k:v for k,v in days.items() if today.isoformat() <= k < end.isoformat()}
+                  row.update(response_months=len(data), day_count=len(days), next_30_observed_days=len(window), next_30_available=sum(window.values()), next_30_unavailable=len(window)-sum(window.values()), status="ok" if days else "unrecognized_schema")
+              except Exception as e:
+                  row.update(status="error", error_type=type(e).__name__, error=str(e)[:500])
+                  traceback.print_exc()
+              summary.append(row)
+              print(json.dumps(row, ensure_ascii=False), flush=True)
+              time.sleep(2)
+          (out / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+          if not any(x["status"] == "ok" for x in summary):
+              raise SystemExit("No validated calendar data")
+          PY
+      - name: Upload test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gongsil-calendar-smoke-results
+          path: smoke-results/
