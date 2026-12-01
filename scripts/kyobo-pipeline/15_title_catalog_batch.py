@@ -60,7 +60,7 @@ def next_page(u):
 with sync_playwright() as pw:
     browser=pw.chromium.launch(headless=True)
     ctx=browser.new_context()
-    for seed in sorted(routes,key=lambda u:(next_page(u),urlsplit(u).path.count("/"),u)):
+    for seed in sorted(routes,key=lambda u:(u in errors,next_page(u),urlsplit(u).path.count("/"),u)):
         if len(attempted)>=budget or stop:break
         if seed in exhausted:continue
         n=next_page(seed);url=seed+"?"+urlencode({"page":n,"sort":"sel"})
@@ -81,6 +81,15 @@ with sync_playwright() as pw:
             for _ in range(10):
                 if matches or blocked[0]:break
                 page.wait_for_timeout(500)
+            if blocked[0]:stop=True;raise RuntimeError("access_or_rate_limit")
+            if not matches and n==1 and allowed(seed):
+                page.goto(seed,wait_until="domcontentloaded",timeout=25000)
+                loc=page.get_by_text("판매량순",exact=True)
+                if not blocked[0] and loc.count() and loc.first.is_visible():
+                    loc.first.click(timeout=4000)
+                    for _ in range(12):
+                        if matches or blocked[0]:break
+                        page.wait_for_timeout(500)
             if blocked[0]:stop=True;raise RuntimeError("access_or_rate_limit")
             if not matches:raise RuntimeError("verified_catalog_response_missing")
             resp,q=matches[-1]
