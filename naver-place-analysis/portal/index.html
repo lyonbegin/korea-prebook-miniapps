@@ -3,13 +3,13 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f5f7;color:#172334;font-family:system-ui,sans-serif}main{max-width:920px;margin:auto;padding:20px}header{display:flex;align-items:center;justify-content:space-between}h1{font-size:26px;letter-spacing:-1px}h2{font-size:19px}h3{font-size:16px}small,.muted{color:#596579}section{background:white;border:1px solid #e3e6ea;padding:18px;border-radius:16px;margin:14px 0}button,input,select{font:inherit;border:1px solid #ccd4dd;border-radius:9px;padding:10px;background:white;color:inherit}button{cursor:pointer}button:hover,button[aria-pressed=true]{background:#e4efff;border-color:#5987be}button:disabled{opacity:.5;cursor:not-allowed}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.card{border:1px solid #e3e6ea;border-radius:12px;padding:12px;min-height:92px}.search{flex:1;min-width:160px}.notice{padding:12px;background:#fff5df;border-radius:10px;color:#6b460c}label{display:block;margin:8px 0}.title{font-weight:650}.tile{padding:16px 10px}.actions{margin-top:12px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}a{color:#245f99}#form-status{color:#8d4a10}footer{font-size:12px;color:#596579;padding-bottom:24px}dialog{max-width:92%;width:530px;border:1px solid #ddd;border-radius:16px}dialog::backdrop{background:#0005}@media(max-width:500px){main{padding:12px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .layout-CAROUSEL,.layout-CIRCLE,.layout-BIG_SHORTCUT,.layout-GALLERY{display:flex;overflow-x:auto;gap:10px;scroll-snap-type:x proximity}.layout-CAROUSEL>.card,.layout-GALLERY>.card{flex:0 0 185px;scroll-snap-align:start}.layout-BIG_SHORTCUT>.card,.layout-CIRCLE>.card{flex:0 0 120px;text-align:center;scroll-snap-align:start}.layout-CIRCLE .card{border-radius:30px}.layout-TWO_COL{grid-template-columns:repeat(2,minmax(0,1fr))}.layout-LIST,.layout-RANKLIST,.layout-HERO,.layout-NUDGE_BANNER{grid-template-columns:minmax(0,1fr)}.layout-HERO>.card{min-height:150px}.layout-NUDGE_BANNER>.card{background:#eef4ff}.layout-RANKLIST{counter-reset:rank}.layout-RANKLIST>.card:before{counter-increment:rank;content:counter(rank);font-weight:bold;color:#245f99}.layout-FALLBACK{outline:1px dashed #ccd4dd}.schema-preview{margin-top:12px}</style></head><body><main>
-<header><h1>HITEL</h1><small>생활 서비스 포털 · v0.5</small></header>
+<header><h1>HITEL</h1><small>생활 서비스 포털 · v0.6</small></header>
 <div class="notice" id="mode"></div>
 <section><div class="row"><input class="search" id="query" placeholder="장소·서비스 검색" aria-label="장소 검색"><button id="clear">초기화</button></div><p class="muted">현재 입력 데이터 내부 검색 · 실시간 공급자 검색 미연결</p><div id="shortcuts" class="row"></div><div id="filters" class="row"></div></section>
 <section><h2>서비스 카테고리</h2><div id="categories" class="grid"></div><div id="groups"></div></section>
 <section id="sections"><h2>콘텐츠</h2><div id="content"></div></section>
 <section><h2>검색 결과</h2><div id="places" class="grid"></div></section>
-<section><h2>원본 APK 업종 분류 근거</h2><p class="muted">원본 방문·이용 이력의 업종 필터입니다. 전체 예약 업종 계층으로 확정된 목록은 아닙니다.</p><div id="apk-categories" class="grid"></div><h3>원본 예약 검색 필터</h3><div id="apk-filters" class="row"></div><h3>원본 설정에서 확인된 예약 페이지</h3><div id="apk-routes" class="grid"></div><p class="muted">예약 양식과 필터 옵션은 미검증입니다. 페이지 이동은 사용자가 선택합니다.</p></section><section><h2>APK 기반 UI 템플릿 엔진</h2><p class="muted">원본 Enum 25종의 독립 구현 미리보기 · 카드 내용은 예시이며 픽셀 일치 검증 전입니다.</p><label>템플릿 선택 <select id="template-picker" aria-label="UI 템플릿"></select></label><div id="template-preview" class="grid schema-preview"></div><h3>예약상품 유형</h3><div id="product-types" class="row"></div><p class="muted">유형별 예약 입력 항목의 대응 관계는 아직 확인되지 않았습니다.</p></section><section><h2>업종별 확장 모델</h2><div id="industries" class="grid"></div></section>
+<section><h2>원본 APK 업종 분류 근거</h2><p class="muted">원본 방문·이용 이력의 업종 필터입니다. 전체 예약 업종 계층으로 확정된 목록은 아닙니다.</p><div id="apk-categories" class="grid"></div><h3>원본 예약 검색 필터</h3><div id="apk-filters" class="row"></div><h3>원본 설정에서 확인된 예약 페이지</h3><div id="apk-routes" class="grid"></div><p class="muted">예약 양식과 필터 옵션은 미검증입니다. 페이지 이동은 사용자가 선택합니다.</p></section><section><h2>APK 기반 UI 템플릿 엔진</h2><p class="muted">원본 Enum 25종의 독립 구현 미리보기 · 카드 내용은 예시이며 픽셀 일치 검증 전입니다.</p><label>템플릿 선택 <select id="template-picker" aria-label="UI 템플릿"></select></label><div id="template-preview" class="grid schema-preview"></div><h3>예약상품 유형</h3><div id="product-types" class="row"></div><p class="muted">유형별 예약 입력 항목의 대응 관계는 아직 확인되지 않았습니다.</p></section><section id="industry-workspace"><h2>업종별 서비스·예약 구성</h2><p class="muted">APK 업종명 15종 기반 HITEL 자체 양식 설계 · 네이버 실제 양식 또는 실시간 예약이 아닙니다.</p><label>업종 <select id="industry-select" aria-label="업종 선택"></select></label><label>예약·주문 유형 <select id="product-select" aria-label="상품 유형 선택"></select></label><p id="industry-layout"></p><div id="industry-list" class="grid"></div><h3 id="draft-title"></h3><div id="draft-fields"></div><button id="draft-check">입력 검증</button><p id="draft-status" role="status"></p><p class="muted">예약·주문 전송 미연결</p></section><section><h2>업종별 확장 모델</h2><div id="industries" class="grid"></div></section>
 <section><h2>원본 지도 연결</h2><p class="muted">지도 및 교통은 원본 앱으로 연결합니다. 실제 실행 검증 전에는 자동 실행하지 않습니다.</p><div class="row"><button id="map-preview">지도 딥링크 확인</button></div><p id="map-result"></p></section>
 <section><h2>데이터 입력</h2><label>정규화된 JSON 또는 허가된 GraphQL 응답 내보내기 파일 (fixture 또는 authorized_input)<input id="import" type="file" accept=".json,application/json"></label><div id="import-status" role="status"></div><details><summary>확보된 요청 정의 13개 및 출처</summary><pre id="contracts"></pre></details></section>
 <footer>독립 HITEL UI 시제품. 네이버 서버 실시간 데이터, 전체 카테고리, 예약 확정 기능은 검증되지 않았습니다.</footer>
@@ -17,11 +17,12 @@
 <script type="module">
 import {evidence,operations,industries,normalize,search,validateReservation,mapHandoff} from "./engine.mjs";
 import {fixture} from "./fixture.mjs";
+import {industryRegistry,getIndustry,buildForm,validateDraft,coverage as industryCoverage} from "./industry-engine.mjs";
 import {nativeTemplates,resolveTemplate,bizItemTypes,historyKinds,bookingContract,staticCoverage,sourceClasses} from "./native-schema.mjs";
 import {ingest,readiness} from "./provider-ingest.mjs";
 import {resourceCategories,bookingFilters,bookingRoutes,reservationLabels,evidenceCoverage} from "./apk-registry.mjs";
 const $=id=>document.getElementById(id),el=(tag,txt,cls)=>{const x=document.createElement(tag);if(txt!=null)x.textContent=txt;if(cls)x.className=cls;return x};
-let model=normalize(fixture),selected="";
+let model=normalize(fixture),selected="",draftForm=null;
 function button(t,fn){const b=el("button",t);b.addEventListener("click",fn);return b}
 function paint(){ $("mode").textContent=model.mode==="fixture"?"테스트 데이터 표시 중 · 실제 업체·가격·예약 가능 시간을 의미하지 않습니다.":"사용자가 제공한 데이터 · 공급자 응답 및 실시간 예약 상태 미검증";
 $("categories").replaceChildren();for(const c of model.category.index){const b=button(c.label,()=>{selected=selected===c.label?"":c.label;paint()});b.className="tile";b.setAttribute("aria-pressed",String(selected===c.label));$("categories").append(b)}
@@ -29,8 +30,22 @@ $("groups").replaceChildren(...model.category.groups.map(g=>el("p",g.label+" · 
 $("shortcuts").replaceChildren(...model.searchShortcuts.map(c=>button(c.label,()=>{selected=c.label;paint()})));
 $("filters").replaceChildren(...model.filterShortcuts.map(c=>el("small",c.label+" (동작 미검증)")));
 $("content").replaceChildren();for(const s of model.sections){const wrap=el("div");wrap.append(el("h3",s.label||s.key),el("small","레이아웃: "+s.template));const spec=resolveTemplate(s.template);const grid=el("div",null,"grid layout-"+spec.kind);grid.dataset.template=s.template;for(const c of s.cards){const d=el("article",null,"card");d.append(el("small",c.type),el("p",c.title,"title"));if(c.address)d.append(el("p",c.address));if(c.price!==null)d.append(el("p",c.price.toLocaleString("ko-KR")+"원"));const p=model.places.find(p=>p.id===c.id);if(p)d.append(button("상세",()=>openDetail(p)));grid.append(d)}if(s.contentMissing)grid.append(el("p","콘텐츠 입력 없음"));wrap.append(grid);$("content").append(wrap)}
-renderPlaces();}
+renderPlaces();renderIndustry();}
 function renderPlaces(){const rows=search(model.places,$("query").value,selected);$("places").replaceChildren();if(!rows.length)$("places").append(el("p","조건에 맞는 입력 데이터 없음"));for(const p of rows){const d=el("article",null,"card");d.append(el("small",p.category),el("p",p.name||"이름 미제공","title"),el("p",p.address,"muted"),button("상세 · 예약",()=>openDetail(p)));$("places").append(d)}}
+function renderIndustry(){
+ const selector=$("industry-select"),productSelector=$("product-select");
+ if(!selector.value||!productSelector.value)return;
+ const ind=getIndustry(selector.value);draftForm=buildForm(ind.key,productSelector.value);
+ $("industry-layout").textContent="UI 템플릿: "+ind.template+" · HITEL 설계";
+ const list=$("industry-list");list.className="grid layout-"+ind.renderer;
+ const aliases={beauty:["미용"],health:["병원"],lodging:["숙박"],activities:["레저·체험"]};
+ const records=model.places.filter(p=>p.category===ind.label||(aliases[ind.key]||[]).includes(p.category));
+ list.replaceChildren(...records.map(p=>{const d=el("article",null,"card");d.append(el("p",p.name,"title"),el("p",p.address,"muted"),button("상세 보기",()=>openDetail(p)));return d}));
+ if(!records.length)list.append(el("p","현재 입력 데이터에 해당 업종 업체 없음","muted"));
+ $("draft-title").textContent=draftForm.title+" · 입력 초안";
+ $("draft-fields").replaceChildren(...draftForm.fields.map(f=>{const l=el("label",f.label+(f.required?" *":" (선택)"));const input=el("input");input.type=f.type==="integer"?"number":f.type;input.dataset.field=f.key;input.setAttribute("aria-label","초안 "+f.label);if(f.type==="integer"){input.min="1";input.step="1"}l.append(input);return l}));
+ $("draft-status").textContent=draftForm.fields.length?"":"예약 양식 미정의";
+}
 function openDetail(p){$("detail-title").textContent=p.name;$("detail-content").replaceChildren(el("p",p.category+" · "+p.address));const root=$("detail-content");if(p.popularMenus.length){root.append(el("h3","메뉴"));for(const menu of p.popularMenus)root.append(el("p",String(menu.name??"메뉴")+" · "+String(menu.price??"가격 미제공")))}
 const f=p.booking;root.append(el("h3","예약 입력 구조"),el("p",f.itemName||"예약상품 정보 없음","muted"));if(!f.slots.length){root.append(el("p","예약 시간 데이터 미확보"));$("detail").showModal();return}
 const time=el("select");time.setAttribute("aria-label","예약 시간");for(const t of f.slots){const op=el("option",t.date+" "+t.time+(t.available?"":" · 선택 불가"));op.value=t.date+"|"+t.time;op.disabled=!t.available;time.append(op)}
@@ -47,6 +62,7 @@ $("apk-routes").replaceChildren(...bookingRoutes.map(r=>{const d=el("div",null,"
 const picker=$("template-picker");for(const t of nativeTemplates){const o=el("option",t);o.value=t;picker.append(o)}
 function preview(){const spec=resolveTemplate(picker.value),p=$("template-preview");p.className="grid schema-preview layout-"+spec.kind;p.dataset.kind=spec.kind;p.replaceChildren(...[1,2,3,4].map(i=>{const d=el("article",null,"card");d.append(el("small",spec.source||"배너"),el("p","예시 카드 "+i,"title"));return d}))}
 picker.onchange=preview;preview();
+const isel=$("industry-select"),psel=$("product-select");for(const i of industryRegistry){const o=el("option",i.label);o.value=i.key;isel.append(o)}for(const t of bizItemTypes){const o=el("option",t);o.value=t;psel.append(o)}isel.onchange=renderIndustry;psel.onchange=renderIndustry;$("draft-check").onclick=()=>{if(!draftForm)return;const values=Object.fromEntries([...$("draft-fields").querySelectorAll("input")].map(e=>[e.dataset.field,e.value]));const v=validateDraft(draftForm,values);$("draft-status").textContent=draftForm.fields.length?(v.valid?"초안 입력 검증 성공 · 전송 미연결":Object.entries(v.errors).map(([k,e])=>k+": "+e).join(" / ")):"예약 양식 미정의"};
 $("product-types").replaceChildren(...bizItemTypes.map(t=>el("span",t,"muted")));
-$("contracts").textContent=JSON.stringify({evidence,operations,evidenceCoverage,reservationLabels,staticCoverage,sourceClasses,historyKinds,bookingContract},null,2);paint();
+$("contracts").textContent=JSON.stringify({evidence,operations,evidenceCoverage,reservationLabels,staticCoverage,sourceClasses,historyKinds,bookingContract,industryCoverage},null,2);paint();
 </script></body></html>
