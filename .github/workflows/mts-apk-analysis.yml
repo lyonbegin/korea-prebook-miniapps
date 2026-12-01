@@ -2,13 +2,14 @@ name: MTS APK discovery and analysis
 on:
   push:
     branches: [feature/toss-mts-apk-analysis-20261201]
-    paths: ['.github/workflows/mts-apk-analysis.yml']
+    paths: ['.github/workflows/mts-apk-analysis.yml', 'mts-analysis/hub_contract_scan.py']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   collect:
     runs-on: ubuntu-24.04
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -131,6 +132,55 @@ jobs:
       - name: Discover feature module candidates
         if: success()
         run: python mts-analysis/module_scan.py --output report/module-candidates.json work/*.apk
+      - name: Verify hub contract scanner against known call graph
+        run: |
+          mkdir -p work/contract-fixture/smali
+          cat > work/contract-fixture/smali/Chart.smali <<'SMALI'
+          .class public Lfixture/ChartScreen;
+          .super Ljava/lang/Object;
+          .method public onCreate()V
+              .locals 1
+              invoke-static {}, Lfixture/Feed;->load()V
+              sget v0, Lfixture/R$layout;->chart:I
+              return-void
+          .end method
+          SMALI
+          python mts-analysis/hub_contract_scan.py --db work/fixture.sqlite --report work/fixture.json work/contract-fixture
+          python - <<'PY'
+          import sqlite3
+          db=sqlite3.connect('work/fixture.sqlite')
+          assert db.execute("SELECT target_owner,target_name,target_signature FROM calls").fetchall()==[('Lfixture/Feed;','load','()V')]
+          assert db.execute("SELECT name,signature FROM methods").fetchall()==[('onCreate','()V')]
+          assert db.execute("SELECT field_name FROM field_refs").fetchall()==[('chart',)]
+          assert db.execute("SELECT module FROM module_candidates WHERE module='chart'").fetchone()
+          PY
+      - name: Disassemble DEX for hub-first structural analysis
+        run: |
+          set -euo pipefail
+          mkdir -p work/hub-smali
+          for apk in work/*.apk; do
+            n=$(basename "$apk" .apk)
+            if unzip -Z1 "$apk" | grep -E '^classes[0-9]*\.dex
+        with:
+          name: mts-${{ matrix.name }}-report
+          path: report/
+          retention-days: 30
+ > /dev/null; then
+              apktool d -f -r "$apk" -o "work/hub-smali/$n" > "report/$n-smali.log" 2>&1
+            fi
+          done
+          python mts-analysis/hub_contract_scan.py --db report/hub-graph.sqlite --report report/hub-contract-candidates.json work/hub-smali/*
+      - name: Compare DEX and disassembly class counts
+        run: |
+          python - <<'PY'
+          import json,pathlib
+          a=json.loads(pathlib.Path('report/static-inventory.json').read_text())
+          b=json.loads(pathlib.Path('report/hub-contract-candidates.json').read_text())
+          expected=sum(part['class_definitions'] for entry in a for part in entry['parts'].values())
+          actual=b['counts']['classes']
+          if expected!=actual: raise SystemExit(f'class coverage mismatch: {actual}/{expected}')
+          print(f'Class coverage: {actual}/{expected}; module boundaries remain candidates')
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
