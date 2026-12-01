@@ -1,4 +1,4 @@
-name: HITEL portal APK-static v0.5 validation
+name: HITEL portal industry v0.6 validation
 on:
   push:
     branches: [feature/hitel-naver-place-analysis-20261129]
@@ -24,6 +24,7 @@ jobs:
           set -o pipefail
           node naver-place-analysis/portal/engine.test.mjs | tee output/unit-tests.log
           node naver-place-analysis/portal/provider-ingest.test.mjs | tee output/adapter-tests.log
+          node naver-place-analysis/portal/industry-engine.test.mjs | tee output/industry-tests.log
       - name: Install Chromium
         run: |
           npm install --no-save --ignore-scripts playwright@1.52.0
@@ -49,8 +50,8 @@ jobs:
                       try:return json.loads(line)
                       except ValueError:pass
               return {}
-          u=read('unit-tests.log');b=read('browser-tests.log');a=read('adapter-tests.log')
-          event={'phase':'S7-S8-APK-static-template','run_id':os.getenv('GITHUB_RUN_ID'),'state':'STATIC_TEMPLATE_TESTED' if u.get('passed')==15 and a.get('passed')==13 and b.get('formValidation') and b.get('nativeTemplatesTested')==25 and b.get('layoutKindsTested')==9 else 'PARTIAL','unit':u,'adapter':a,'browser':b,'provider_runtime_verified':False,'full_category_coverage':False,'booking_submission_verified':False}
+          u=read('unit-tests.log');b=read('browser-tests.log');a=read('adapter-tests.log');i=read('industry-tests.log')
+          event={'phase':'S7-S8-industry-integration','run_id':os.getenv('GITHUB_RUN_ID'),'state':'INDUSTRY_DRAFT_TESTED' if u.get('passed')==15 and a.get('passed')==13 and b.get('formValidation') and b.get('nativeTemplatesTested')==25 and b.get('layoutKindsTested')==9 and i.get('passed')==14 and i.get('combinations')==90 and b.get('industryDraftValidation') else 'PARTIAL','unit':u,'adapter':a,'industry':i,'browser':b,'provider_runtime_verified':False,'full_category_coverage':False,'booking_submission_verified':False}
           (out/'milestone.json').write_text(json.dumps(event,ensure_ascii=False,indent=2))
           print(json.dumps(event,ensure_ascii=False))
           with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:f.write(json.dumps(event,ensure_ascii=False))
