@@ -15,17 +15,10 @@ jobs:
         include:
           - {name: toss, package: viva.republica.toss}
           - {name: tradingview, package: com.tradingview.tradingviewapp}
-          - {name: etoro, package: com.etoro.openbook}
           - {name: tickeron, package: com.tickeron.mobile}
-          - {name: moomoo, package: com.moomoo.trade}
           - {name: zulutrade, package: zulu.trade.app}
-          - {name: webull, package: org.dayup.stocks}
           - {name: investing, package: com.fusionmedia.investing}
-          - {name: darwinex, package: ''}
-          - {name: therich, package: ''}
-          - {name: simplywallst, package: ''}
-          - {name: composer, package: ''}
-          - {name: collective2, package: ''}
+          - {name: therich, package: io.therich.app}
     steps:
       - uses: actions/setup-python@v5
         with:
@@ -102,5 +95,16 @@ jobs:
         with:
           name: mts-${{ matrix.name }}-report
           path: report/
-      - name: Require actual APK
-        run: test -n "$(find work -maxdepth 1 -name '*.apk' -print -quit)"
+      - name: Require matching package and decoded manifest
+        env:
+          PACKAGE: ${{ matrix.package }}
+        run: |
+          python - <<'PY'
+          import pathlib, re
+          files=list(pathlib.Path('report').glob('*-badging.txt'))
+          valid=[p for p in files if "package: name='"+__import__('os').environ['PACKAGE']+"'" in p.read_text(errors='replace')]
+          if not valid: raise SystemExit('Expected package not confirmed')
+          decoded=list(pathlib.Path('work').glob('decoded-*/AndroidManifest.xml'))
+          if not decoded: raise SystemExit('No decoded manifest')
+          print('Verified package and decoded manifest')
+          PY
