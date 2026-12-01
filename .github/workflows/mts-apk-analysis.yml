@@ -160,12 +160,7 @@ jobs:
           mkdir -p work/hub-smali
           for apk in work/*.apk; do
             n=$(basename "$apk" .apk)
-            if unzip -Z1 "$apk" | grep -E '^classes[0-9]*\.dex
-        with:
-          name: mts-${{ matrix.name }}-report
-          path: report/
-          retention-days: 30
- > /dev/null; then
+            if unzip -Z1 "$apk" | grep -E '^classes[0-9]*\.dex$' > /dev/null; then
               apktool d -f -r "$apk" -o "work/hub-smali/$n" > "report/$n-smali.log" 2>&1
             fi
           done
