@@ -1,0 +1,51 @@
+name: HITEL NAVER M0 CDP XHR discovery
+on:
+  push:
+    branches: [feature/hitel-naver-place-analysis-20261129]
+    paths: ['naver-place-analysis/cdp_probe/**','.github/workflows/hitel-naver-cdp-probe.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: hitel-naver-cdp-probe
+  cancel-in-progress: false
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Chrome-compatible Chromium and CDP client
+        run: |
+          pip install requests==2.32.5 playwright==1.52.0
+          playwright install --with-deps chromium
+          python -m py_compile naver-place-analysis/cdp_probe/probe.py
+      - name: Validate actual CDP GET and POST response capture against local fixture
+        run: python naver-place-analysis/cdp_probe/probe.py --mode fixture
+      - name: Observe real NAVER public page XHR and Fetch only
+        run: python naver-place-analysis/cdp_probe/probe.py --mode live
+      - name: Record investigation gate
+        if: always()
+        run: |
+          mkdir -p output/cdp-probe
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          p=Path("output/cdp-probe")
+          def read(mode):
+              f=p/(mode+"-summary.json")
+              return json.loads(f.read_text()) if f.exists() else {"state":"NOT_RUN"}
+          fixture,live=read("fixture"),read("live")
+          report={"phase":"M0-CDP-observation","run_id":os.environ["GITHUB_RUN_ID"],"fixture":fixture,"live":live,"next_milestones_started":False,"state":"REVIEW_LIVE_SCHEMAS" if live.get("json_schemas",0)>0 else "REVIEW_CAPTURE_BLOCKERS"}
+          (p/"milestone.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          print("MILESTONE "+json.dumps(report,ensure_ascii=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hitel-naver-cdp-probe-evidence
+          path: output/cdp-probe/
+          retention-days: 14
