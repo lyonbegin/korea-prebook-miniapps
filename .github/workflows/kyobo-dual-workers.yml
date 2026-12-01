@@ -1,0 +1,126 @@
+name: Kyobo and Scribd parallel catalog workers
+on:
+  push:
+    branches: [feature/kyobo-catalog-discovery-20261129]
+    paths: ['.github/workflows/kyobo-dual-workers.yml','scripts/kyobo-pipeline/15_title_catalog_batch.py','scripts/kyobo-pipeline/17_scribd_search_worker.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: kyobo-dual-workers
+  cancel-in-progress: false
+jobs:
+  catalog:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+      CATALOG_PAGE_BUDGET: '30'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Restore discovered route inventory
+        uses: actions/download-artifact@v4
+        with:
+          name: kyobo-cdp-diagnostics
+          run-id: 46264100822
+          github-token: ${{ github.token }}
+          path: diagnostics/
+      - name: Restore latest catalog checkpoint
+        shell: bash
+        run: |
+          mkdir -p prior
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=kyobo-live-catalog&per_page=50" --jq '[.artifacts[] | select(.expired == false and .workflow_run.head_branch == "feature/kyobo-catalog-discovery-20261129")][0].workflow_run.id // empty')
+          if [ -n "$id" ]; then
+            gh run download "$id" --name kyobo-live-catalog --dir prior
+          else
+            gh run download 46531070435 --name kyobo-catalog-checkpoint --dir prior
+          fi
+      - name: Install browser and validate code
+        run: |
+          pip install requests==2.32.5 playwright==1.52.0
+          playwright install --with-deps chromium
+          python -m py_compile scripts/kyobo-pipeline/15_title_catalog_batch.py
+      - name: Expand category catalog in consecutive batches
+        shell: bash
+        run: |
+          for round in 1 2 3; do
+            echo "CATALOG ROUND $round"
+            python scripts/kyobo-pipeline/15_title_catalog_batch.py
+            cp catalog-out/catalog_records.json catalog-out/catalog_state.json prior/
+            python -c 'import json; s=json.load(open("catalog-out/catalog_summary.json")); raise SystemExit(1 if s["access_stopped"] or not s["pages_saved_this_run"] or not s["remaining_routes"] else 0)' || break
+          done
+      - name: Persist title catalog and resume state
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kyobo-live-catalog
+          path: catalog-out/
+          retention-days: 30
+  scribd:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SCRIBD_SEARCH_SOURCE: ${{ secrets.SCRIBD_SEARCH_SOURCE }}
+      SCRIBD_SEARCH_TOKEN: ${{ secrets.SCRIBD_SEARCH_TOKEN }}
+      SCRIBD_QUERY_BUDGET: '100'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Restore existing catalog and search checkpoint independently
+        shell: bash
+        run: |
+          mkdir -p prior scribd-prior
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=kyobo-live-catalog&per_page=50" --jq '[.artifacts[] | select(.expired == false and .workflow_run.head_branch == "feature/kyobo-catalog-discovery-20261129")][0].workflow_run.id // empty')
+          if [ -n "$id" ]; then
+            gh run download "$id" --name kyobo-live-catalog --dir prior
+          else
+            gh run download 46531070435 --name kyobo-catalog-checkpoint --dir prior
+          fi
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=scribd-live-pool&per_page=50" --jq '[.artifacts[] | select(.expired == false and .workflow_run.head_branch == "feature/kyobo-catalog-discovery-20261129")][0].workflow_run.id // empty')
+          if [ -n "$id" ]; then gh run download "$id" --name scribd-live-pool --dir scribd-prior; fi
+      - name: Process pending title searches from existing database
+        run: |
+          pip install requests==2.32.5
+          python scripts/kyobo-pipeline/17_scribd_search_worker.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scribd-initial-pool
+          path: scribd-out/
+          retention-days: 30
+  catchup:
+    needs: [catalog, scribd]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      SCRIBD_SEARCH_SOURCE: ${{ secrets.SCRIBD_SEARCH_SOURCE }}
+      SCRIBD_SEARCH_TOKEN: ${{ secrets.SCRIBD_SEARCH_TOKEN }}
+      SCRIBD_QUERY_BUDGET: '100'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: kyobo-live-catalog
+          path: prior/
+      - uses: actions/download-artifact@v4
+        with:
+          name: scribd-initial-pool
+          path: scribd-prior/
+      - name: Add newly acquired titles to persistent candidate queue
+        run: |
+          pip install requests==2.32.5
+          python scripts/kyobo-pipeline/17_scribd_search_worker.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scribd-live-pool
+          path: scribd-out/
+          retention-days: 30
