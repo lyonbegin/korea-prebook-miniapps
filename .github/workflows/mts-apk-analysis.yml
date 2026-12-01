@@ -111,16 +111,26 @@ jobs:
       - name: Inspect decoded component and resource counts
         run: |
           python - <<'PY'
-          import json, pathlib, xml.etree.ElementTree as ET
+          import json, pathlib, subprocess, xml.etree.ElementTree as ET
           result={}
           for root in pathlib.Path('work').glob('decoded-*'):
               manifest=root/'AndroidManifest.xml'
               if not manifest.exists(): continue
-              tree=ET.parse(manifest).getroot()
+              try:
+                  tree=ET.parse(manifest).getroot()
+              except ET.ParseError as exc:
+                  apk=pathlib.Path('work')/(root.name.removeprefix('decoded-')+'.apk')
+                  p=subprocess.run(['aapt','dump','xmltree',str(apk),'AndroidManifest.xml'],capture_output=True,text=True)
+                  if p.returncode or 'E: manifest' not in p.stdout: raise RuntimeError('Binary manifest fallback failed') from exc
+                  result[root.name]={'source':'aapt binary manifest','decoded_xml_error':str(exc),'components':{tag:sum(line.strip().startswith('E: '+tag+' ') for line in p.stdout.splitlines()) for tag in ('activity','activity-alias','service','receiver','provider')},'layout_xml':len(list(root.glob('res/layout*/*.xml'))),'resource_xml':len(list(root.glob('res/**/*.xml')))}
+                  continue
               result[root.name]={'package':tree.attrib.get('package'),'components':{tag:len(tree.findall('.//'+tag)) for tag in ('activity','activity-alias','service','receiver','provider')},'layout_xml':len(list(root.glob('res/layout*/*.xml'))),'resource_xml':len(list(root.glob('res/**/*.xml')))}
           pathlib.Path('report/components.json').write_text(json.dumps(result,indent=2))
           if not result: raise SystemExit('No decoded manifest')
           PY
+      - name: Discover feature module candidates
+        if: success()
+        run: python mts-analysis/module_scan.py --output report/module-candidates.json work/*.apk
       - uses: actions/upload-artifact@v4
         if: always()
         with:
