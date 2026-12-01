@@ -13,11 +13,13 @@ from playwright.sync_api import sync_playwright
 SENSITIVE=re.compile(r"token|cookie|secret|password|email|phone|session|user|account|authorization|credential|address|name",re.I)
 OP=re.compile(r"^[A-Za-z][A-Za-z0-9_]{0,100}$")
 OUT=Path("output/cdp-probe")
+QUERIES=["마곡동 음식점","마곡동 미용실","등촌동 음식점"]
 KNOWN={"searchPlace","searchNearByPlace","placeList","GetPlace","PlaceDetail","MenuSheetPlaceDetail","BookingTabShortCutGroup","BookingTabShortCutLayout","BookingTabComponentLayout","BookingTabComponent","BookingTabHomeBanner","BookingTabSearchPageShortCut","BookingTabSearchFilterShortCut"}
 def endpoint(url):
     p=urlsplit(url)
     # Suppress path segments likely to be identifiers or tokens.
     path="/".join(":id" if re.fullmatch(r"\d{5,}|[a-fA-F0-9-]{20,}",s) or len(s)>100 else s for s in p.path.split("/"))
+    if p.hostname=="webview-sdk-api.map.naver.com" and path.startswith("/v2/init/"):path="/v2/init/:id"
     return p.scheme+"://"+p.netloc+path
 def shape(v,depth=0):
     if depth>=9:return type(v).__name__
@@ -39,7 +41,7 @@ class Fixture(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path=="/robots.txt":self.send(b"User-agent: *\nAllow: /\n","text/plain")
         elif self.path.startswith("/api"):self.send(b'{"data":{"placeList":{"businesses":{"items":[{"id":"fixture","category":"fixture"}]}}}}',"application/json")
-        else:self.send(b"""<html><script>fetch('/api?category=food');fetch('/graphql',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({operationName:'placeList',variables:{category:'food'}})})</script></html>""","text/html")
+        else:self.send("""<html><meta charset="utf-8"><input type="search" aria-label="장소 검색" id="q"><script>const q=document.querySelector('#q');q.addEventListener('input',()=>fetch('/api?query='+encodeURIComponent(q.value)));q.addEventListener('keydown',e=>{if(e.key==='Enter')fetch('/graphql',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({operationName:'placeList',variables:{query:q.value}})})});fetch('/api?category=food');fetch('/graphql',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({operationName:'placeList',variables:{category:'food'}})})</script></html>""".encode(),"text/html; charset=utf-8")
     def do_POST(self):
         self.rfile.read(int(self.headers.get("Content-Length",0)))
         self.send(b'{"data":{"placeList":{"businesses":{"items":[{"id":"fixture","price":100}]}}}}',"application/json")
@@ -54,7 +56,7 @@ def run(mode):
     else:
         source=json.loads(Path("naver-place-analysis/inputs/static_evidence.json").read_text())
         seeds=["https://map.naver.com/","https://m.map.naver.com/"]+[x["route"] for x in source["routes"] if "/products/" in x["route"]]
-    pages=[];rows=[];policy={};policies={};blocked=False;pending={};finished=[];current="";ua=""
+    pages=[];rows=[];policy={};policies={};blocked=False;pending={};finished=[];current="";phase="initial";actions=[];search_done=False
     def permit(url):
         p=urlsplit(url);origin=p.scheme+"://"+p.netloc
         if not first_party(url,fixture):return False
@@ -85,7 +87,7 @@ def run(mode):
                 rid=ev["requestId"]
                 if rid in pending:
                     pending[rid]["body_state"]="redirected";pending.pop(rid,None)
-                rec={"request_id":rid,"page":current,"endpoint":endpoint(u),"method":raw["method"],"type":typ,"query_keys":sorted({k for k,v in parse_qsl(urlsplit(u).query) if not SENSITIVE.search(k)}),"request_seen":True,"response_seen":False,"loading_finished":False,"body_state":"not_received"}
+                rec={"request_id":rid,"page":current,"phase":phase,"endpoint":endpoint(u),"method":raw["method"],"type":typ,"query_keys":sorted({k for k,v in parse_qsl(urlsplit(u).query) if not SENSITIVE.search(k)}),"request_seen":True,"response_seen":False,"loading_finished":False,"body_state":"not_received"}
                 try:
                     v=json.loads(raw.get("postData",""));rec["request_shape"]=shape(v)
                     n=operation(v)
@@ -131,10 +133,62 @@ def run(mode):
                         rec["body_state"]="json_schema_saved";rec["response_shape"]=shape(v)
                         rec["graphql_data_keys"]=[k for k in v.get("data",{}) if isinstance(k,str) and OP.fullmatch(k)] if isinstance(v,dict) and isinstance(v.get("data"),dict) else []
                     except Exception as e:rec["body_state"]="get_response_body_failed";rec["error_type"]=type(e).__name__
+            def settle(seconds):
+                end=time.monotonic()+seconds
+                while time.monotonic()<end and not blocked:
+                    page.wait_for_timeout(250);drain()
+                drain()
+            def find_search():
+                selectors=['input[type="search"]','[role="searchbox"]','input[aria-label*="검색"]','input[placeholder*="검색"]','input[title*="검색"]']
+                for frame in page.frames:
+                    if not permit(frame.url):continue
+                    for selector in selectors:
+                        loc=frame.locator(selector)
+                        for i in range(min(loc.count(),5)):
+                            node=loc.nth(i)
+                            if node.is_visible() and node.is_enabled() and node.is_editable():return node
+                return None
+            def open_search():
+                for frame in page.frames:
+                    if not permit(frame.url):continue
+                    for label in ("검색","장소 검색","장소검색","검색하기"):
+                        loc=frame.get_by_role("button",name=label,exact=True)
+                        for i in range(min(loc.count(),3)):
+                            node=loc.nth(i)
+                            if node.is_visible() and node.is_enabled():
+                                node.click(timeout=3000);settle(2);return True
+                return False
+            def search_ui(report):
+                nonlocal phase,search_done
+                node=find_search()
+                if node is None and not blocked:
+                    phase="open_search"
+                    try:
+                        if open_search():node=find_search()
+                    except Exception as e:report["search_open_error"]=type(e).__name__
+                if node is None:
+                    report["search_state"]="no_visible_search_control";return
+                report["search_state"]="search_control_found"
+                for idx,q in enumerate(QUERIES):
+                    if blocked:break
+                    entry={"page":current,"query":q,"query_index":idx,"state":"attempted"};actions.append(entry)
+                    try:
+                        node=find_search()
+                        if node is None:entry["state"]="search_control_not_available";break
+                        phase="input:"+str(idx)
+                        node.fill(q,timeout=3000);settle(2)
+                        if blocked:entry["state"]="access_restriction";break
+                        phase="search:"+str(idx)
+                        node.press("Enter",timeout=4000);entry["state"]="search_submitted";settle(6 if not fixture else 1)
+                        entry["query_requests"]=sum(x["page"]==current and x["phase"] in ("input:"+str(idx),"search:"+str(idx)) for x in rows)
+                        entry["query_json_schemas"]=sum(x["page"]==current and x["phase"] in ("input:"+str(idx),"search:"+str(idx)) and x["body_state"]=="json_schema_saved" for x in rows)
+                        search_done=True
+                    except Exception as e:entry.update(state="search_action_error",error_type=type(e).__name__);break
+                report["search_state"]="submitted" if search_done else report["search_state"]
             for u in seeds:
                 if blocked:break
-                current=endpoint(u);report={"page":current};pages.append(report)
-                if not permit(u):report["state"]="navigation_policy_unavailable_or_disallowed";continue
+                current=endpoint(u);phase="initial";report={"page":current};pages.append(report)
+                if not permit(u):report["state"]="navigation_policy_unavailable_or_disallowed";report["search_state"]="not_attempted_policy";continue
                 try:
                     nav=page.goto(u,wait_until="domcontentloaded",timeout=18000);report["status"]=nav.status if nav else None
                     # bounded observation, drain completed bodies while the same tab is alive
@@ -142,6 +196,7 @@ def run(mode):
                     while time.monotonic()<end and not blocked:
                         page.wait_for_timeout(250);drain()
                     drain();report["state"]="observed" if nav and 200<=nav.status<300 else "http_error"
+                    if report["state"]=="observed" and not blocked and not search_done:search_ui(report)
                 except Exception as e:report.update(state="navigation_error",error_type=type(e).__name__)
                 report["xhr_fetch_requests"]=sum(x["page"]==current for x in rows)
             for r in rows:r.pop("_url",None)
@@ -152,13 +207,18 @@ def run(mode):
                 g["request_count"]+=1;g["json_count"]+=r["body_state"]=="json_schema_saved"
                 for dest,k in [(g["status_counts"],str(r.get("status","none"))),(g["body_states"],r["body_state"])]:dest[k]=dest.get(k,0)+1
             summary={"mode":mode,"cdp_port":9555,"browser":version.get("product"),"protocol":version.get("protocolVersion"),"tabs_used":1,"pages_attempted":len(pages),"pages_observed":sum(x["state"]=="observed" for x in pages),"xhr_fetch_requests":len(rows),"xhr_fetch_responses":sum(x["response_seen"] for x in rows),"loading_finished":sum(x["loading_finished"] for x in rows),"json_schemas":sum(x["body_state"]=="json_schema_saved" for x in rows),"unique_endpoints":len(inventory),"body_states":dict(collections.Counter(x["body_state"] for x in rows)),"access_restriction":blocked,"policy_status":policy}
-            summary["state"]="JSON_OBSERVED" if summary["json_schemas"] else "NO_JSON_OBSERVED"
-            for name,data in [("summary",summary),("pages",pages),("xhr-events",rows),("endpoint-inventory",list(inventory.values()))]:
+            summary["searches_submitted"]=sum(a["state"]=="search_submitted" for a in actions)
+            summary["search_phase_requests"]=sum(r["phase"].startswith(("input:","search:")) for r in rows)
+            summary["search_phase_json_schemas"]=sum(r["phase"].startswith(("input:","search:")) and r["body_state"]=="json_schema_saved" for r in rows)
+            summary["search_phase_operations"]=sorted({r["operation_name"] for r in rows if r["phase"].startswith(("input:","search:")) and r.get("operation_name")})
+            summary["state"]="SEARCH_JSON_OBSERVED" if summary["search_phase_json_schemas"] else "NO_SEARCH_JSON_OBSERVED"
+            for name,data in [("summary",summary),("pages",pages),("xhr-events",rows),("endpoint-inventory",list(inventory.values())),("search-actions",actions)]:
                 (OUT/(mode+"-"+name+".json")).write_text(json.dumps(data,ensure_ascii=False,indent=2))
             print("SUMMARY "+json.dumps(summary,ensure_ascii=False))
             for g in inventory.values():print("ENDPOINT "+json.dumps(g,ensure_ascii=False))
             for p in pages:print("PAGE "+json.dumps(p,ensure_ascii=False))
-            if fixture and not (summary["json_schemas"]>=2 and {r["method"] for r in rows if r["body_state"]=="json_schema_saved"}=={"GET","POST"}):raise RuntimeError("fixture GET/POST capture incomplete")
+            for a in actions:print("SEARCH "+json.dumps(a,ensure_ascii=False))
+            if fixture and not (summary["searches_submitted"]==3 and summary["search_phase_json_schemas"]>=6 and summary["json_schemas"]>=2 and {r["method"] for r in rows if r["body_state"]=="json_schema_saved"}=={"GET","POST"}):raise RuntimeError("fixture GET/POST capture incomplete")
         finally:
             proc.terminate()
             try:proc.wait(timeout=5)
