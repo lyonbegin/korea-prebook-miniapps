@@ -1,4 +1,4 @@
-name: HITEL NAVER M0 CDP XHR discovery
+name: HITEL NAVER M0 CDP search discovery
 on:
   push:
     branches: [feature/hitel-naver-place-analysis-20261129]
@@ -25,7 +25,7 @@ jobs:
           python -m py_compile naver-place-analysis/cdp_probe/probe.py
       - name: Validate actual CDP GET and POST response capture against local fixture
         run: python naver-place-analysis/cdp_probe/probe.py --mode fixture
-      - name: Observe real NAVER public page XHR and Fetch only
+      - name: Observe actual search input and search-phase XHR on permitted NAVER pages
         run: python naver-place-analysis/cdp_probe/probe.py --mode live
       - name: Record investigation gate
         if: always()
@@ -39,7 +39,7 @@ jobs:
               f=p/(mode+"-summary.json")
               return json.loads(f.read_text()) if f.exists() else {"state":"NOT_RUN"}
           fixture,live=read("fixture"),read("live")
-          report={"phase":"M0-CDP-observation","run_id":os.environ["GITHUB_RUN_ID"],"fixture":fixture,"live":live,"next_milestones_started":False,"state":"REVIEW_LIVE_SCHEMAS" if live.get("json_schemas",0)>0 else "REVIEW_CAPTURE_BLOCKERS"}
+          report={"phase":"M0-CDP-observation","run_id":os.environ["GITHUB_RUN_ID"],"fixture":fixture,"live":live,"next_milestones_started":False,"state":"REVIEW_SEARCH_SCHEMAS" if live.get("searches_submitted",0)>0 and live.get("search_phase_json_schemas",0)>0 else "REVIEW_SEARCH_ACCESS_OR_CAPTURE_BLOCKERS"}
           (p/"milestone.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
           print("MILESTONE "+json.dumps(report,ensure_ascii=False))
           PY
