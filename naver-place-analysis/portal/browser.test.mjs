@@ -40,7 +40,27 @@ try{
  assert.equal(kinds.size,layoutKinds.length);
  await p.getByLabel("UI 템플릿").selectOption("GALLERY_POI");
  await p.locator("#template-preview").screenshot({path:"output/template-gallery.png"});
+ assert.equal(await p.locator("#industry-select option").count(),15);
+ assert.equal(await p.locator("#product-select option").count(),6);
+ await p.getByLabel("업종 선택").selectOption("lodging");
+ await p.getByLabel("초안 체크인",{exact:true}).fill("2026-12-03");
+ await p.getByLabel("초안 체크아웃",{exact:true}).fill("2026-12-02");
+ await p.getByLabel("초안 인원",{exact:true}).fill("2");
+ await p.getByLabel("초안 객실",{exact:true}).fill("예시 객실");
+ await p.getByRole("button",{name:"입력 검증",exact:true}).click();
+ assert.match(await p.locator("#draft-status").innerText(),/체크인 이후/);
+ await p.getByLabel("초안 체크아웃",{exact:true}).fill("2026-12-04");
+ await p.getByRole("button",{name:"입력 검증",exact:true}).click();
+ assert.match(await p.locator("#draft-status").innerText(),/검증 성공/);
+ await p.locator("#industry-workspace").screenshot({path:"output/industry-lodging.png"});
+ await p.getByLabel("업종 선택").selectOption("food");
+ await p.getByLabel("상품 유형 선택").selectOption("DELIVERY");
+ assert.equal(await p.locator("#draft-fields input").count(),3);
+ assert.equal(await p.getByLabel("초안 배송 주소",{exact:true}).count(),1);
+ assert.equal(await p.getByLabel("초안 이용 날짜",{exact:true}).count(),0);
+ await p.locator("#industry-workspace").screenshot({path:"output/industry-delivery.png"});
+ await p.getByLabel("상품 유형 선택").selectOption("STANDARD");
  await p.screenshot({path:"output/portal.png",fullPage:true});
  assert.deepEqual(errors,[]);
- console.log(JSON.stringify({browser:"chromium",viewport:"390x844",category:true,nativeTemplatesTested:25,layoutKindsTested:9,apkRegistry:true,search:true,detail:true,formValidation:true,submitDisabled:true,pageErrors:errors.length,providerRuntimeVerified:false}));
+ console.log(JSON.stringify({browser:"chromium",viewport:"390x844",category:true,nativeTemplatesTested:25,layoutKindsTested:9,industryProfiles:15,productTypes:6,industryDraftValidation:true,apkRegistry:true,search:true,detail:true,formValidation:true,submitDisabled:true,pageErrors:errors.length,providerRuntimeVerified:false}));
 }finally{await b.close()}
