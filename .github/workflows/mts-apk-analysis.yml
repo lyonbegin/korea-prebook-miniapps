@@ -20,6 +20,7 @@ jobs:
           - {name: investing, package: com.fusionmedia.investing}
           - {name: therich, package: io.therich.app}
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -90,11 +91,6 @@ jobs:
             apktool d -f -s "$apk" -o "work/decoded-$n" > "report/$n-decode.log" 2>&1 || true
             find "work/decoded-$n" -type f -name '*.xml' > "report/$n-xml-inventory.txt" || true
           done
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: mts-${{ matrix.name }}-report
-          path: report/
       - name: Require matching package and decoded manifest
         env:
           PACKAGE: ${{ matrix.package }}
@@ -108,3 +104,26 @@ jobs:
           if not decoded: raise SystemExit('No decoded manifest')
           print('Verified package and decoded manifest')
           PY
+      - name: DEX and framework inventory
+        env:
+          PACKAGE: ${{ matrix.package }}
+        run: python mts-analysis/static_inventory.py --package "$PACKAGE" --output report/static-inventory.json work/*.apk
+      - name: Inspect decoded component and resource counts
+        run: |
+          python - <<'PY'
+          import json, pathlib, xml.etree.ElementTree as ET
+          result={}
+          for root in pathlib.Path('work').glob('decoded-*'):
+              manifest=root/'AndroidManifest.xml'
+              if not manifest.exists(): continue
+              tree=ET.parse(manifest).getroot()
+              result[root.name]={'package':tree.attrib.get('package'),'components':{tag:len(tree.findall('.//'+tag)) for tag in ('activity','activity-alias','service','receiver','provider')},'layout_xml':len(list(root.glob('res/layout*/*.xml'))),'resource_xml':len(list(root.glob('res/**/*.xml')))}
+          pathlib.Path('report/components.json').write_text(json.dumps(result,indent=2))
+          if not result: raise SystemExit('No decoded manifest')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mts-${{ matrix.name }}-report
+          path: report/
+          retention-days: 30
