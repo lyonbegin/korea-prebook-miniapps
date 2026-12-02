@@ -1,0 +1,31 @@
+name: Remove discontinued public catalog artifact
+on:
+  push:
+    branches: [feature/hitel-naver-place-analysis-20261129]
+    paths: ['.github/workflows/hitel-remove-public-catalog-artifact.yml']
+  workflow_dispatch:
+permissions:
+  actions: write
+  contents: read
+jobs:
+  cleanup:
+    if: github.repository == 'lyonbegin/korea-prebook-miniapps'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Delete only the discontinued public catalog artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          run_id=46829716449
+          artifact_id=15579343849
+          name=hitel-public-catalog-seoul-separate-source
+          artifacts="$(gh api "repos/$GH_REPO/actions/runs/$run_id/artifacts")"
+          if jq -e --argjson id "$artifact_id" --arg name "$name" '.artifacts[] | select(.id == $id and .name == $name)' <<<"$artifacts" >/dev/null; then
+            gh api --method DELETE "repos/$GH_REPO/actions/artifacts/$artifact_id" --silent
+          fi
+          gh api "repos/$GH_REPO/actions/runs/$run_id/artifacts" | jq -e --argjson id "$artifact_id" 'all(.artifacts[]; .id != $id)'
+          echo "Discontinued public catalog artifact absent. NAVER artifacts untouched."
