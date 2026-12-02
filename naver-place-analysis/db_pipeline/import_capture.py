@@ -40,6 +40,8 @@ def init(db):
     CREATE TABLE IF NOT EXISTS booking_items(business_id TEXT,item_id TEXT,payload TEXT NOT NULL,source TEXT NOT NULL,PRIMARY KEY(business_id,item_id));
     CREATE TABLE IF NOT EXISTS supplemental(source TEXT,root TEXT,item_count INTEGER,metadata TEXT,PRIMARY KEY(source,root));
     CREATE TABLE IF NOT EXISTS regions(code TEXT PRIMARY KEY,name TEXT,source TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS region_metadata(code TEXT PRIMARY KEY,code_type TEXT,mapping_id TEXT,area_names TEXT);
+    CREATE TABLE IF NOT EXISTS supplemental_items(source TEXT,root TEXT,item_index INTEGER,payload TEXT NOT NULL,PRIMARY KEY(source,root,item_index));
     """)
 def run(path,dbpath,stage,mode):
     digest=hashlib.sha256(path.read_bytes()).hexdigest()
@@ -49,8 +51,11 @@ def run(path,dbpath,stage,mode):
             src=digest+":"+str(line)
             if stage=="catalog" and r.get("url","").endswith("/p/api/location/geocode"):
                 for g in arr(obj(r.get("body")).get("results")):
-                    code=sid(obj(g).get("code"))
-                    if code:db.execute("INSERT OR REPLACE INTO regions VALUES(?,?,?)",(code,obj(g).get("name") if isinstance(obj(g).get("name"),str) else None,src))
+                    g=obj(g);code_obj=obj(g.get("code"));code=sid(code_obj.get("id")) or sid(g.get("code"))
+                    if code:
+                        db.execute("INSERT OR REPLACE INTO regions VALUES(?,?,?)",(code,g.get("name") if isinstance(g.get("name"),str) else None,src))
+                        area_names={k:obj(v).get("name") for k,v in obj(g.get("region")).items() if k in {"area0","area1","area2","area3","area4"} and isinstance(obj(v).get("name"),str)}
+                        db.execute("INSERT OR REPLACE INTO region_metadata VALUES(?,?,?,?)",(code,sid(code_obj.get("type")),sid(code_obj.get("mappingId")),dump(area_names)))
             for root,v in roots(r):
                 d=obj(v)
                 if stage=="list" and root=="placeList":
@@ -59,7 +64,7 @@ def run(path,dbpath,stage,mode):
                     for i in items:
                         i=obj(i);pid=sid(i.get("id"))
                         if not pid:continue
-                        data=pick(i,["id","name","roadAddress","address","commonAddress","x","y","hasBooking","visitorReviewCount","visitorReviewScore","blogCafeReviewCount","imageUrl","imageUrls"])
+                        data=pick(i,["id","name","roadAddress","address","commonAddress","x","y","hasBooking","visitorReviewCount","visitorReviewScore","blogCafeReviewCount"])
                         data["representativePrice"]=pick(obj(i.get("representativePrice")),["price","priceName","isFiltered"])
                         db.execute("INSERT OR REPLACE INTO places VALUES(?,?,?)",(pid,dump(data),src))
                         db.execute("INSERT OR IGNORE INTO detail_jobs VALUES(?,'pending_source')",(pid,))
@@ -90,7 +95,10 @@ def run(path,dbpath,stage,mode):
                         meta={"fields":sorted(d),"linked_place_id":None}
                         if root=="bookableSchedules":meta["bookable_count"]=sum(obj(i).get("isBookable") is True for i in items)
                         db.execute("INSERT OR REPLACE INTO supplemental VALUES(?,?,?,?)",(src,root,len(items),dump(meta)))
-    counts={t:db.execute("SELECT COUNT(*) FROM "+t).fetchone()[0] for t in ("places","categories","place_categories","search_observations","filters","details","detail_jobs","booking_items","supplemental","regions")}
+                        safe_keys={"bookableSchedules":["unitStartTime","isBookable","isScheduled"],"styleImagesAndReviews":["id","sid","styleNum","title","gender","isPopular"],"accommodationBookingDetails":["id","name","roomName","price"]}.get(root,[])
+                        for ix,i in enumerate(items):
+                            if safe_keys:db.execute("INSERT OR REPLACE INTO supplemental_items VALUES(?,?,?,?)",(src,root,ix,dump(pick(obj(i),safe_keys))))
+    counts={t:db.execute("SELECT COUNT(*) FROM "+t).fetchone()[0] for t in ("places","categories","place_categories","search_observations","filters","details","detail_jobs","booking_items","supplemental","regions","supplemental_items","region_metadata")}
     counts["matched_details"]=db.execute("SELECT COUNT(*) FROM places JOIN details ON places.id=details.place_id").fetchone()[0]
     counts["pending_details"]=db.execute("SELECT COUNT(*) FROM detail_jobs WHERE state='pending_source'").fetchone()[0]
     counts["filter_options"]=db.execute("SELECT COALESCE(SUM(option_count),0) FROM filters").fetchone()[0]
