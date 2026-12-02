@@ -5,7 +5,7 @@ No crawler preflight; stop on actual access restrictions. Persist structural met
 import argparse, base64, collections, json, re, subprocess, tempfile, threading, time
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import urlsplit, parse_qsl
+from urllib.parse import urlsplit, parse_qsl, quote
 from playwright.sync_api import sync_playwright
 from response_contract import inspect_body,operation_names
 
@@ -39,7 +39,7 @@ class Fixture(BaseHTTPRequestHandler):
         self.send_response(200);self.send_header("Content-Type",mime);self.end_headers();self.wfile.write(body)
     def do_GET(self):
         if self.path.startswith("/api"):self.send(b'{"data":{"placeList":{"businesses":{"items":[{"id":"fixture","category":"fixture"}]}}}}',"application/json")
-        else:self.send("""<html><meta charset="utf-8"><input type="search" aria-label="장소 검색" id="q"><script>const q=document.querySelector('#q');q.addEventListener('input',()=>fetch('/api?query='+encodeURIComponent(q.value)));q.addEventListener('keydown',e=>{if(e.key==='Enter')fetch('/graphql',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({operationName:'placeList',variables:{query:q.value}})})});fetch('/api?category=food');fetch('/graphql',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({operationName:'placeList',variables:{category:'food'}})})</script></html>""".encode(),"text/html; charset=utf-8")
+        else:self.send("""<html><meta charset="utf-8"><script>const q=new URLSearchParams(location.search).get('query');if(q){fetch('/api?query='+encodeURIComponent(q));fetch('/graphql',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({operationName:'placeList',variables:{query:q}})})}else{fetch('/api?category=food');fetch('/graphql',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({operationName:'placeList',variables:{category:'food'}})})}</script></html>""".encode(),"text/html; charset=utf-8")
     def do_POST(self):
         self.rfile.read(int(self.headers.get("Content-Length",0)))
         self.send(b'{"data":{"placeList":{"businesses":{"items":[{"id":"fixture","price":100}]}}}}',"application/json")
@@ -124,53 +124,32 @@ def run(mode):
                 while time.monotonic()<end and not blocked:
                     page.wait_for_timeout(250);drain()
                 drain()
-            def find_search():
-                selectors=['input[type="search"]','[role="searchbox"]','input[aria-label*="검색"]','input[placeholder*="검색"]','input[title*="검색"]']
-                for frame in page.frames:
-                    if not first_party(frame.url,fixture):continue
-                    for selector in selectors:
-                        loc=frame.locator(selector)
-                        for i in range(min(loc.count(),5)):
-                            node=loc.nth(i)
-                            if node.is_visible() and node.is_enabled() and node.is_editable():return node
-                return None
-            def open_search():
-                for frame in page.frames:
-                    if not first_party(frame.url,fixture):continue
-                    for label in ("검색","장소 검색","장소검색","검색하기"):
-                        loc=frame.get_by_role("button",name=label,exact=True)
-                        for i in range(min(loc.count(),3)):
-                            node=loc.nth(i)
-                            if node.is_visible() and node.is_enabled():
-                                node.click(timeout=3000);settle(2);return True
-                return False
             def search_ui(report):
-                nonlocal phase,search_done
-                node=find_search()
-                if node is None and not blocked:
-                    phase="open_search"
-                    try:
-                        if open_search():node=find_search()
-                    except Exception as e:report["search_open_error"]=type(e).__name__
-                if node is None:
-                    report["search_state"]="no_visible_search_control";return
-                report["search_state"]="search_control_found"
+                nonlocal phase,search_done,blocked
                 for idx,q in enumerate(QUERIES if fixture else ["마곡동 미용실"]):
                     if blocked:break
-                    entry={"page":current,"query":q,"query_index":idx,"state":"attempted"};actions.append(entry)
+                    phase="search:"+str(idx)
+                    entry={"page":current,"query":q,"query_index":idx,"state":"attempted","method":"direct_url"};actions.append(entry)
+                    target=seeds[0]+"?query="+quote(q,safe="") if fixture else "https://map.naver.com/p/search/"+quote(q,safe="")
                     try:
-                        node=find_search()
-                        if node is None:entry["state"]="search_control_not_available";break
-                        phase="input:"+str(idx)
-                        node.fill(q,timeout=3000);settle(2)
-                        if blocked:entry["state"]="access_restriction";break
-                        phase="search:"+str(idx)
-                        node.press("Enter",timeout=4000);entry["state"]="search_submitted";settle(6 if not fixture else 1)
-                        entry["query_requests"]=sum(x["page"]==current and x["phase"] in ("input:"+str(idx),"search:"+str(idx)) for x in rows)
-                        entry["query_json_schemas"]=sum(x["page"]==current and x["phase"] in ("input:"+str(idx),"search:"+str(idx)) and x["body_state"]=="json_schema_saved" for x in rows)
+                        nav=page.goto(target,wait_until="domcontentloaded",timeout=30000)
+                        entry["status"]=nav.status if nav else None
+                        if entry["status"] in (401,403,429):
+                            blocked=True
+                        if blocked or not first_party(page.url,fixture):
+                            entry["state"]="access_restriction" if blocked else "redirect_outside_scope";break
+                        challenge=page.locator('input[name*="captcha" i], iframe[src*="captcha" i], [id*="captcha" i]')
+                        if any(challenge.nth(i).is_visible() for i in range(min(challenge.count(),5))):
+                            blocked=True;restriction.append({"type":"visible_challenge","endpoint":endpoint(page.url)})
+                            entry["state"]="access_restriction";break
+                        if not nav or not 200<=nav.status<300:
+                            entry["state"]="http_error";break
+                        entry["state"]="search_submitted";settle(6 if not fixture else 1)
+                        entry["query_requests"]=sum(x["phase"]==phase for x in rows)
+                        entry["query_json_schemas"]=sum(x["phase"]==phase and x["body_state"]=="json_schema_saved" for x in rows)
                         search_done=True
                     except Exception as e:entry.update(state="search_action_error",error_type=type(e).__name__);break
-                report["search_state"]="submitted" if search_done else report["search_state"]
+                report["search_state"]="submitted" if search_done else "direct_navigation_failed"
             for u in seeds:
                 if blocked:break
                 current=endpoint(u);phase="initial";report={"page":current};pages.append(report)
