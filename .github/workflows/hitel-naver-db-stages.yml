@@ -1,0 +1,75 @@
+name: HITEL NAVER DB M1-M6 staged import
+on:
+  push:
+    branches: [feature/hitel-naver-place-analysis-20261129]
+    paths: ['naver-place-analysis/db_pipeline/**','naver-place-analysis/inputs/pc-capture-evidence.json','.github/workflows/hitel-naver-db-stages.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: hitel-naver-db-stages
+  cancel-in-progress: false
+jobs:
+  database:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: M1 - Verify PC evidence and distinguish actual capture from fixture
+        run: |
+          mkdir -p output/db
+          python -m py_compile naver-place-analysis/db_pipeline/import_capture.py
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path('naver-place-analysis/inputs/pc-capture-evidence.json')
+          d=json.loads(p.read_text())
+          assert d['graphql']['placeList']['items_observed']==70
+          assert not d['raw_uploaded']
+          print(json.dumps({'pc_observed_places':70,'runner_source':'synthetic fixture only','request_parameters_verified':False}))
+          PY
+      - name: M2 - List import and category hierarchy
+        run: |
+          set -o pipefail
+          python naver-place-analysis/db_pipeline/import_capture.py --mode fixture --make-fixture --input output/db/fixture.jsonl --db output/db/fixture.sqlite --stage list | tee output/db/M2-list.json
+      - name: M3 - Detail matching and pending queue
+        run: |
+          set -o pipefail
+          python naver-place-analysis/db_pipeline/import_capture.py --mode fixture --input output/db/fixture.jsonl --db output/db/fixture.sqlite --stage detail | tee output/db/M3-detail.json
+      - name: M4 - Separate booking, region and supplemental schemas
+        run: |
+          set -o pipefail
+          python naver-place-analysis/db_pipeline/import_capture.py --mode fixture --input output/db/fixture.jsonl --db output/db/fixture.sqlite --stage catalog | tee output/db/M4-catalog.json
+      - name: M5 - Repeat stages and check idempotence
+        run: |
+          set -o pipefail
+          python naver-place-analysis/db_pipeline/import_capture.py --mode fixture --input output/db/fixture.jsonl --db output/db/fixture.sqlite --stage verify > output/db/before.json
+          for stage in list detail catalog; do
+            python naver-place-analysis/db_pipeline/import_capture.py --mode fixture --input output/db/fixture.jsonl --db output/db/fixture.sqlite --stage "$stage"
+          done
+          python naver-place-analysis/db_pipeline/import_capture.py --mode fixture --input output/db/fixture.jsonl --db output/db/fixture.sqlite --stage verify | tee output/db/M5-verify.json
+          cmp output/db/before.json output/db/M5-verify.json
+      - name: M6 - Publish gate and next acquisition prerequisites
+        if: always()
+        run: |
+          mkdir -p output/db
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          p=Path('output/db/M5-verify.json')
+          r=json.loads(p.read_text()) if p.exists() else {}
+          summary={'run_id':os.environ['GITHUB_RUN_ID'],'fixture_validation':r,'actual_data_source':'PC capture only; not uploaded','live_runner_reproduced':False,'pagination_verified':False,'full_db_complete':False,'next_gates':['authorized search page access or permitted provider feed','query parameters and pagination evidence','ID-matched detail export','catalog-to-place mapping']}
+          Path('output/db/milestone.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2))
+          print(json.dumps(summary,ensure_ascii=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hitel-naver-db-stages
+          path: |
+            output/db/
+            naver-place-analysis/db_pipeline/
+          retention-days: 14
