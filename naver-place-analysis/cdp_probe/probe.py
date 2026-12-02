@@ -9,6 +9,7 @@ from urllib.parse import urlsplit, parse_qsl
 from urllib.robotparser import RobotFileParser
 import requests
 from playwright.sync_api import sync_playwright
+from response_contract import inspect_body,operation_names
 
 SENSITIVE=re.compile(r"token|cookie|secret|password|email|phone|session|user|account|authorization|credential|address|name",re.I)
 OP=re.compile(r"^[A-Za-z][A-Za-z0-9_]{0,100}$")
@@ -34,7 +35,7 @@ def operation(v):
     return None
 def first_party(u,fixture):
     p=urlsplit(u);h=p.hostname or ""
-    return (fixture and h=="127.0.0.1" and p.scheme=="http") or (not fixture and p.scheme=="https" and (h=="naver.com" or h.endswith(".naver.com")))
+    return (fixture and h=="127.0.0.1" and p.scheme=="http") or (not fixture and p.scheme=="https" and (h in {"map.naver.com","place.naver.com","booking.naver.com","instantsearch.naver.com"} or h.endswith((".map.naver.com",".place.naver.com",".booking.naver.com"))))
 class Fixture(BaseHTTPRequestHandler):
     def send(self,body,mime):
         self.send_response(200);self.send_header("Content-Type",mime);self.end_headers();self.wfile.write(body)
@@ -55,7 +56,7 @@ def run(mode):
         seeds=["http://127.0.0.1:"+str(server.server_port)+"/"]
     else:
         source=json.loads(Path("naver-place-analysis/inputs/static_evidence.json").read_text())
-        seeds=["https://map.naver.com/","https://m.map.naver.com/"]+[x["route"] for x in source["routes"] if "/products/" in x["route"]]
+        seeds=["https://map.naver.com/p/","https://m.map.naver.com/"]+[x["route"] for x in source["routes"] if "/products/" in x["route"]]
     pages=[];rows=[];policy={};policies={};blocked=False;pending={};finished=[];current="";phase="initial";actions=[];search_done=False
     def permit(url):
         p=urlsplit(url);origin=p.scheme+"://"+p.netloc
@@ -90,8 +91,10 @@ def run(mode):
                 rec={"request_id":rid,"page":current,"phase":phase,"endpoint":endpoint(u),"method":raw["method"],"type":typ,"query_keys":sorted({k for k,v in parse_qsl(urlsplit(u).query) if not SENSITIVE.search(k)}),"request_seen":True,"response_seen":False,"loading_finished":False,"body_state":"not_received"}
                 try:
                     v=json.loads(raw.get("postData",""));rec["request_shape"]=shape(v)
-                    n=operation(v)
-                    if n:rec["operation_name"]=n;rec["apk_operation_match"]=n in KNOWN
+                    names=operation_names(v)
+                    rec["operation_names"]=names
+                    if len(names)==1:rec["operation_name"]=names[0]
+                    rec["apk_operation_matches"]=[n for n in names if n in KNOWN]
                 except (ValueError,TypeError):pass
                 pending[rid]=rec;rows.append(rec)
             def response(ev):
@@ -130,8 +133,11 @@ def run(mode):
                         if len(body)>2000000:rec["body_state"]="size_limit";continue
                         try:v=json.loads(body)
                         except (ValueError,UnicodeError):rec["body_state"]="non_json";continue
-                        rec["body_state"]="json_schema_saved";rec["response_shape"]=shape(v)
-                        rec["graphql_data_keys"]=[k for k in v.get("data",{}) if isinstance(k,str) and OP.fullmatch(k)] if isinstance(v,dict) and isinstance(v.get("data"),dict) else []
+                        rec["body_state"]="json_schema_saved"
+                        contract=inspect_body(rec.get("_url",""),v)
+                        rec["graphql_data_keys"]=contract["roots"]
+                        rec["contract"]=contract
+                        if not contract["roots"] and not contract["public_contracts"]:rec["response_shape"]=shape(v)
                     except Exception as e:rec["body_state"]="get_response_body_failed";rec["error_type"]=type(e).__name__
             def settle(seconds):
                 end=time.monotonic()+seconds
@@ -211,7 +217,10 @@ def run(mode):
             summary["search_phase_requests"]=sum(r["phase"].startswith(("input:","search:")) for r in rows)
             summary["search_phase_json_schemas"]=sum(r["phase"].startswith(("input:","search:")) and r["body_state"]=="json_schema_saved" for r in rows)
             summary["search_phase_operations"]=sorted({r["operation_name"] for r in rows if r["phase"].startswith(("input:","search:")) and r.get("operation_name")})
-            summary["state"]="SEARCH_JSON_OBSERVED" if summary["search_phase_json_schemas"] else "NO_SEARCH_JSON_OBSERVED"
+            summary["observed_graphql_roots"]=sorted({k for r in rows for k in r.get("graphql_data_keys",[])})
+            summary["public_contract_counts"]=dict(collections.Counter(c["kind"] for r in rows for c in r.get("contract",{}).get("public_contracts",[])))
+            summary["place_list_records"]=sum(c["item_count"] for r in rows for c in r.get("contract",{}).get("public_contracts",[]) if c["kind"]=="placeList")
+            summary["state"]="PLACE_LIST_OBSERVED" if summary["place_list_records"] else "NO_PLACE_LIST_OBSERVED"
             for name,data in [("summary",summary),("pages",pages),("xhr-events",rows),("endpoint-inventory",list(inventory.values())),("search-actions",actions)]:
                 (OUT/(mode+"-"+name+".json")).write_text(json.dumps(data,ensure_ascii=False,indent=2))
             print("SUMMARY "+json.dumps(summary,ensure_ascii=False))
