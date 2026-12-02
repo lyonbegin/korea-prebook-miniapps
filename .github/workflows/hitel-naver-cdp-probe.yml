@@ -1,4 +1,4 @@
-name: HITEL NAVER M0 CDP search discovery
+name: HITEL NAVER M0 PC-evidence CDP validation
 on:
   push:
     branches: [feature/hitel-naver-place-analysis-20261129]
@@ -22,7 +22,8 @@ jobs:
         run: |
           pip install requests==2.32.5 playwright==1.52.0
           playwright install --with-deps chromium
-          python -m py_compile naver-place-analysis/cdp_probe/probe.py
+          python -m py_compile naver-place-analysis/cdp_probe/probe.py naver-place-analysis/cdp_probe/response_contract.py
+          python -m unittest discover -s naver-place-analysis/cdp_probe -p 'test_response_contract.py' -v
       - name: Validate actual CDP GET and POST response capture against local fixture
         run: python naver-place-analysis/cdp_probe/probe.py --mode fixture
       - name: Observe actual search input and search-phase XHR on permitted NAVER pages
@@ -39,7 +40,8 @@ jobs:
               f=p/(mode+"-summary.json")
               return json.loads(f.read_text()) if f.exists() else {"state":"NOT_RUN"}
           fixture,live=read("fixture"),read("live")
-          report={"phase":"M0-CDP-observation","run_id":os.environ["GITHUB_RUN_ID"],"fixture":fixture,"live":live,"next_milestones_started":False,"state":"REVIEW_SEARCH_SCHEMAS" if live.get("searches_submitted",0)>0 and live.get("search_phase_json_schemas",0)>0 else "REVIEW_SEARCH_ACCESS_OR_CAPTURE_BLOCKERS"}
+          pc=json.loads(Path("naver-place-analysis/inputs/pc-capture-evidence.json").read_text())
+          report={"phase":"M0-PC-evidence-CDP-observation","run_id":os.environ["GITHUB_RUN_ID"],"fixture":fixture,"live":live,"pc_evidence":pc,"next_milestones_started":False,"state":"RUNNER_PLACE_LIST_OBSERVED" if live.get("place_list_records",0)>0 else "PC_CONFIRMED_RUNNER_NOT_REPRODUCED"}
           (p/"milestone.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
           print("MILESTONE "+json.dumps(report,ensure_ascii=False))
           PY
