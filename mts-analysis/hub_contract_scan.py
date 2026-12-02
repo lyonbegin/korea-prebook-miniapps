@@ -2,7 +2,7 @@
 import argparse, collections, json, pathlib, re, sqlite3
 from module_scan import idx, camel, words
 
-CLASS=re.compile(r'^\.class\s+(?:(.*?)\s+)?(L[^;]+;)\s*(?:#.*)?
+CLASS=re.compile(r'^\.class\s+(?:(.*?)\s+)?(L[^;]+;)\s*(?:#.*)?$')
 METHOD=re.compile(r'^\.method\s+(?:(.*?)\s+)?([^\s(]+)(\([^)]*\)\S+)\s*$')
 CALL=re.compile(r'^\s*(invoke-[\w/-]+)\s+.*?,\s*(L[^;]+;)->([^\s(]+)(\([^)]*\)[^\s,]+)')
 FIELD=re.compile(r'^\s*[is](?:get|put)[\w/-]*\s+.*?,\s*(L[^;]+;)->([^:\s]+):(\S+)')
