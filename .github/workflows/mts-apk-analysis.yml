@@ -4,12 +4,15 @@ on:
     branches: [feature/toss-mts-apk-analysis-20261201]
     paths: ['.github/workflows/mts-apk-analysis.yml', 'mts-analysis/hub_contract_scan.py']
   workflow_dispatch:
+concurrency:
+  group: mts-hub-analysis-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
   collect:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 100
     strategy:
       fail-fast: false
       matrix:
@@ -145,12 +148,21 @@ jobs:
               return-void
           .end method
           SMALI
+          cat > work/contract-fixture/smali/PackagePrivate.smali <<'SMALI'
+          .class Lfixture/ChartInternal;
+          .super Ljava/lang/Object;
+          .method static load()V
+              .locals 0
+              return-void
+          .end method
+          SMALI
           python mts-analysis/hub_contract_scan.py --db work/fixture.sqlite --report work/fixture.json work/contract-fixture
           python - <<'PY'
           import sqlite3
           db=sqlite3.connect('work/fixture.sqlite')
           assert db.execute("SELECT target_owner,target_name,target_signature FROM calls").fetchall()==[('Lfixture/Feed;','load','()V')]
-          assert db.execute("SELECT name,signature FROM methods").fetchall()==[('onCreate','()V')]
+          assert sorted(db.execute("SELECT name,signature FROM methods").fetchall())==[('load','()V'),('onCreate','()V')]
+          assert db.execute("SELECT flags FROM classes WHERE owner='Lfixture/ChartInternal;'").fetchone()==('',)
           assert db.execute("SELECT field_name FROM field_refs").fetchall()==[('chart',)]
           assert db.execute("SELECT module FROM module_candidates WHERE module='chart'").fetchone()
           PY
