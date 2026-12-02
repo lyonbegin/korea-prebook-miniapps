@@ -25,9 +25,9 @@ for x in records:
 routes=[]
 for x in targets:
     u=x["url"];p=urlsplit(u)
-    if p.scheme=="https" and p.netloc=="store.kyobobook.co.kr" and re.fullmatch(r"/category/(domestic|foreign|ebook)/[0-9A-Za-z]+(?:/[0-9A-Za-z]+)*",p.path):
+    if p.scheme=="https" and p.netloc=="store.kyobobook.co.kr" and re.fullmatch(r"/category/(domestic|foreign|ebook)/[0-9A-Za-z]+/all",p.path):
         routes.append(u)
-routes=sorted(set(routes),key=lambda u:(urlsplit(u).path.count("/"),len(u),u))
+routes=sorted(set(routes),key=lambda u:(len(urlsplit(u).path.split("/")[-2]),u))
 ua="CatalogStructureResearch/1.0"
 policy=RobotFileParser(); rr=requests.get(origin+"/robots.txt",headers={"User-Agent":ua},timeout=15,allow_redirects=False)
 if rr.status_code==200:policy.parse(rr.text.splitlines())
@@ -60,7 +60,7 @@ def next_page(u):
 with sync_playwright() as pw:
     browser=pw.chromium.launch(headless=True)
     ctx=browser.new_context()
-    for seed in sorted(routes,key=lambda u:(u in errors,next_page(u),urlsplit(u).path.count("/"),u)):
+    for seed in sorted(routes,key=lambda u:(u in errors,next_page(u),len(urlsplit(u).path.split("/")[-2]),u)):
         if len(attempted)>=budget or stop:break
         if seed in exhausted:continue
         n=next_page(seed);url=seed+"?"+urlencode({"page":n,"sort":"sel"})
@@ -119,6 +119,6 @@ for x in records:
     db.execute("INSERT OR REPLACE INTO books VALUES (?,?,?)",(ident,x["title"],json.dumps(x,ensure_ascii=False)))
     if x.get("rank_verified"):db.execute("INSERT OR REPLACE INTO rankings VALUES (?,?,?)",(x["category_url"],x["rank"],ident))
 db.commit()
-summary={"eligible_routes":len(routes),"all_discovered_urls":len(targets),"pages_saved_this_run":sum(a["status"]=="saved" for a in attempted),"new_rows":sum(a.get("rows",0) for a in attempted),"catalog_rows":len(records),"unique_books":db.execute("SELECT COUNT(*) FROM books").fetchone()[0],"categories_with_pages":len(pages),"categories_exhausted":len(exhausted),"remaining_routes":len(set(routes)-exhausted),"access_stopped":stop,"attempted":len(attempted),"errors":sum(a["status"]!="saved" for a in attempted)}
+summary={"eligible_routes":len(routes),"all_discovered_urls":len(targets),"pages_saved_this_run":sum(a["status"]=="saved" for a in attempted),"new_rows":sum(a.get("rows",0) for a in attempted),"catalog_rows":len(records),"unique_books":db.execute("SELECT COUNT(*) FROM books").fetchone()[0],"categories_with_pages":len(pages),"categories_exhausted":len(exhausted),"remaining_routes":len(set(routes)-exhausted),"access_stopped":stop,"attempted":len(attempted),"errors":sum(a["status"]!="saved" for a in attempted),"excluded_non_catalog_tabs":len(targets)-len(routes)}
 db.close()
 (out/"catalog_summary.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2));print(json.dumps(summary,ensure_ascii=False))
