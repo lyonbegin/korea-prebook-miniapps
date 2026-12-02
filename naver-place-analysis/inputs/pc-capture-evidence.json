@@ -1,0 +1,104 @@
+{
+  "source": "user supplied PC Chrome CDP capture, 2026-12-02",
+  "raw_uploaded": false,
+  "request_values_captured": false,
+  "ajax_requests": 112,
+  "json_bodies": 102,
+  "failed_requests": 10,
+  "all_body_http_status": 200,
+  "graphql": {
+    "endpoint": "https://pcmap-api.place.naver.com/graphql",
+    "responses": 29,
+    "array_responses": 28,
+    "distinct_roots": 30,
+    "root_occurrences": 83,
+    "placeList": {
+      "responses": 1,
+      "total_reported": 901,
+      "items_observed": 70,
+      "unique_ids": 70,
+      "filters": 14,
+      "filter_options": 144,
+      "price_nonnull": 64,
+      "category_fields": [
+        "c0",
+        "c1",
+        "c2",
+        "c3"
+      ],
+      "price_fields": [
+        "isFiltered",
+        "priceName",
+        "price"
+      ],
+      "coordinate_fields": [
+        "x",
+        "y"
+      ],
+      "hasBooking_true": 70,
+      "query_type": "hairshop"
+    },
+    "bookingItems": {
+      "responses": 2,
+      "rows": 16,
+      "unique_items": 10,
+      "distinct_businesses": 1,
+      "observed_type": "stylist"
+    },
+    "bookableSchedules": {
+      "responses": 1,
+      "slots": 48,
+      "bookable": 16,
+      "fields": [
+        "isBookable",
+        "isScheduled",
+        "unitStartTime"
+      ]
+    },
+    "styleImagesAndReviews": {
+      "responses": 1,
+      "styles": 402
+    },
+    "other_roots": [
+      "visitorReviewStats",
+      "hotelPriceComparisonSummary",
+      "hotelRoomPackages",
+      "accommodationBookingDetails",
+      "reverseGeocodingAddr"
+    ]
+  },
+  "rest": [
+    {
+      "path": "/p/api/search/query-analyze",
+      "responses": 9
+    },
+    {
+      "path": "/p/api/place/summary/:id",
+      "responses": 3
+    },
+    {
+      "path": "/p/api/place/type/:id",
+      "responses": 6
+    },
+    {
+      "path": "/p/api/place/marker/:id",
+      "responses": 6
+    },
+    {
+      "path": "/p/api/location/geocode",
+      "responses": 15
+    }
+  ],
+  "porta_graphql": {
+    "requests": 3,
+    "bodies": 0,
+    "failed": 3
+  },
+  "limits": [
+    "no original query parameter values or GraphQL request payload in uploaded log",
+    "only one observed placeList search response",
+    "pagination and exact request operation names unverified",
+    "PC observation is not GitHub runner reproduction",
+    "no raw business records or reviewer data committed"
+  ]
+}
