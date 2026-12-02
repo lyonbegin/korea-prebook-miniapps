@@ -1,4 +1,4 @@
-name: HITEL NAVER DB M1-M7 staged import
+name: HITEL NAVER DB M1-M8 evidence pipeline
 on:
   push:
     branches: [feature/hitel-naver-place-analysis-20261129]
@@ -56,6 +56,10 @@ jobs:
         run: |
           python -m unittest discover -s naver-place-analysis/db_pipeline -p 'test_search_evidence.py' -v
           python naver-place-analysis/db_pipeline/search_evidence.py --input output/db/fixture.jsonl --output output/db/M7-search-evidence.json
+      - name: M8 - Validate pending detail checkpoint and PC observer syntax
+        run: |
+          python -m py_compile naver-place-analysis/db_pipeline/pc_request_observer.py
+          python naver-place-analysis/db_pipeline/queue_status.py --db output/db/fixture.sqlite --output output/db/M8-queue.json
       - name: Publish gate and next acquisition prerequisites
         if: always()
         run: |
@@ -65,7 +69,7 @@ jobs:
           from pathlib import Path
           p=Path('output/db/M5-verify.json')
           r=json.loads(p.read_text()) if p.exists() else {}
-          summary={'run_id':os.environ['GITHUB_RUN_ID'],'fixture_validation':r,'M7_fixture':json.loads(Path('output/db/M7-search-evidence.json').read_text()) if Path('output/db/M7-search-evidence.json').exists() else {},'actual_data_source':'PC capture only; not uploaded','live_runner_reproduced':False,'pagination_verified':False,'full_db_complete':False,'next_gates':['authorized search page access or permitted provider feed','query parameters and pagination evidence','ID-matched detail export','catalog-to-place mapping']}
+          summary={'run_id':os.environ['GITHUB_RUN_ID'],'fixture_validation':r,'M7_fixture':json.loads(Path('output/db/M7-search-evidence.json').read_text()) if Path('output/db/M7-search-evidence.json').exists() else {},'actual_data_source':'PC capture only; not uploaded','M8_fixture':json.loads(Path('output/db/M8-queue.json').read_text()) if Path('output/db/M8-queue.json').exists() else {},'live_runner_reproduced':False,'pagination_verified':False,'full_db_complete':False,'next_gates':['authorized search page access or permitted provider feed','query parameters and pagination evidence','ID-matched detail export','catalog-to-place mapping']}
           Path('output/db/milestone.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2))
           print(json.dumps(summary,ensure_ascii=False))
           PY
