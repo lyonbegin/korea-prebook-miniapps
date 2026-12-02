@@ -1,0 +1,51 @@
+name: HITEL supplementary public business catalog
+on:
+  push:
+    branches: [feature/hitel-naver-place-analysis-20261129]
+    paths: ['.github/workflows/hitel-public-business-catalog.yml','naver-place-analysis/db_pipeline/import_open_business.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: hitel-public-business-catalog
+  cancel-in-progress: false
+jobs:
+  catalog:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      SOURCE_URL: 'https://huggingface.co/datasets/ginipick/market/resolve/main/%EC%86%8C%EC%83%81%EA%B3%B5%EC%9D%B8%EC%8B%9C%EC%9E%A5%EC%A7%84%ED%9D%A5%EA%B3%B5%EB%8B%A8_%EC%83%81%EA%B0%80(%EC%83%81%EA%B6%8C)%EC%A0%95%EB%B3%B4_%EC%84%9C%EC%9A%B8_202506.csv'
+      EXPECTED_SHA: '0034ad777bf254168baa42998b925f60798cbd38649da184ea2ef8864e067521'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: A1 - Download public-data mirror and verify published checksum
+        run: |
+          mkdir -p output/public-catalog
+          curl --fail --location --max-time 360 --retry 1 "$SOURCE_URL" -o "$RUNNER_TEMP/seoul.csv"
+          printf '%s  %s\n' "$EXPECTED_SHA" "$RUNNER_TEMP/seoul.csv" | sha256sum -c -
+      - name: A2 - Import actual Seoul public records into separate database
+        run: |
+          python naver-place-analysis/db_pipeline/import_open_business.py --input "$RUNNER_TEMP/seoul.csv" --db output/public-catalog/semas-seoul.sqlite --report output/public-catalog/report.json --source-url "$SOURCE_URL" --reference-date 2025-06 --sha256 "$EXPECTED_SHA"
+      - name: A3 - Publish source-separated acquisition result
+        if: always()
+        run: |
+          mkdir -p output/public-catalog
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          p=Path("output/public-catalog")
+          r=p/"report.json"
+          d=json.loads(r.read_text()) if r.exists() else {}
+          state={"run_id":os.environ["GITHUB_RUN_ID"],"public_catalog_state":"IMPORTED" if d.get("unique_businesses",0)>0 else "NOT_IMPORTED","public_catalog":d,"naver_records_added":0,"naver_runner_search_verified":False,"not_a_replacement_for_naver":True}
+          (p/"milestone.json").write_text(json.dumps(state,ensure_ascii=False,indent=2))
+          print("MILESTONE "+json.dumps(state,ensure_ascii=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hitel-public-catalog-seoul-separate-source
+          path: output/public-catalog/
+          retention-days: 7
