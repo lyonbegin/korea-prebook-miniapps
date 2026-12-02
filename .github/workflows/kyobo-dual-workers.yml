@@ -89,6 +89,12 @@ jobs:
         run: |
           pip install requests==2.32.5
           python scripts/kyobo-pipeline/17_scribd_search_worker.py
+      - name: One live search through the ordinary public browser interface
+        run: |
+          pip install playwright==1.52.0
+          playwright install --with-deps chromium
+          python -m py_compile scripts/kyobo-pipeline/18_scribd_ui_pilot.py
+          python scripts/kyobo-pipeline/18_scribd_ui_pilot.py
       - uses: actions/upload-artifact@v4
         with:
           name: scribd-initial-pool
@@ -119,6 +125,7 @@ jobs:
         run: |
           pip install requests==2.32.5
           python scripts/kyobo-pipeline/17_scribd_search_worker.py
+          if [ -f scribd-prior/scribd_ui_pilot.json ]; then cp scribd-prior/scribd_ui_pilot.json scribd-out/; fi
       - uses: actions/upload-artifact@v4
         with:
           name: scribd-live-pool
