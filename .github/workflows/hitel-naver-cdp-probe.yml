@@ -1,8 +1,5 @@
-name: HITEL NAVER M0 PC-evidence CDP validation
+name: HITEL NAVER M0 offline fixture validation only
 on:
-  push:
-    branches: [feature/hitel-naver-place-analysis-20261129]
-    paths: ['naver-place-analysis/cdp_probe/**','.github/workflows/hitel-naver-cdp-probe.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -26,8 +23,6 @@ jobs:
           python -m unittest discover -s naver-place-analysis/cdp_probe -p 'test_response_contract.py' -v
       - name: Validate actual CDP GET and POST response capture against local fixture
         run: python naver-place-analysis/cdp_probe/probe.py --mode fixture
-      - name: Observe actual search input and search-phase XHR on permitted NAVER pages
-        run: python naver-place-analysis/cdp_probe/probe.py --mode live
       - name: Record investigation gate
         if: always()
         run: |
@@ -39,7 +34,7 @@ jobs:
           def read(mode):
               f=p/(mode+"-summary.json")
               return json.loads(f.read_text()) if f.exists() else {"state":"NOT_RUN"}
-          fixture,live=read("fixture"),read("live")
+          fixture,live=read("fixture"),{"state":"DISABLED_HOSTED_LIVE_MAC_ONLY"}
           pc=json.loads(Path("naver-place-analysis/inputs/pc-capture-evidence.json").read_text())
           report={"phase":"M0-PC-evidence-CDP-observation","run_id":os.environ["GITHUB_RUN_ID"],"fixture":fixture,"live":live,"pc_evidence":pc,"next_milestones_started":False,"state":"RUNNER_PLACE_LIST_OBSERVED" if live.get("place_list_records",0)>0 else "PC_CONFIRMED_RUNNER_NOT_REPRODUCED"}
           (p/"milestone.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
