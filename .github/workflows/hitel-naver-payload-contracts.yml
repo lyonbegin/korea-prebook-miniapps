@@ -1,0 +1,42 @@
+name: HITEL NAVER M10-M14 payload contract validation
+on:
+  push:
+    branches: [feature/hitel-naver-place-analysis-20261129]
+    paths: ['naver-place-analysis/db_pipeline/validate_payload.py','naver-place-analysis/inputs/payload-capture-evidence.json','.github/workflows/hitel-naver-payload-contracts.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: M11-M14 test request-response pairing and namespace checks
+        run: |
+          python -m py_compile naver-place-analysis/db_pipeline/validate_payload.py
+          python naver-place-analysis/db_pipeline/validate_payload.py output/contracts/fixture.jsonl --out output/contracts/fixture-report.json --fixture
+      - name: Verify actual PC evidence gates
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          d=json.loads(Path('naver-place-analysis/inputs/payload-capture-evidence.json').read_text())
+          c=d['observed_counts']
+          assert c['list_ids']==c['hairshop_ids']+c['gas_ids']
+          assert c['pending_details']==c['list_ids']-c['matched_detail_ids']
+          assert c['distinct_menu_id_values']<=c['menu_rows']
+          assert d['contracts'][0]['group']=='gas'
+          assert not d['raw_uploaded'] and not d['live_replay_verified']
+          report={'pc_capture_evidence':d,'fixture_contract_test':'passed','live_replay_verified':False,'state':'PC_PAYLOAD_OBSERVED_LIVE_NOT_VERIFIED'}
+          Path('output/contracts/milestone.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          print('MILESTONE '+json.dumps(report,ensure_ascii=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hitel-naver-payload-contracts
+          path: output/contracts/
+          retention-days: 14
