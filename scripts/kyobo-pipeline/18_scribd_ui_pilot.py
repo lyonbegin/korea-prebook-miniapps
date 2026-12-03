@@ -72,6 +72,12 @@ if row:
                     except Exception:continue
                 if payload is not None:break
                 page.wait_for_timeout(500)
+            try:
+                page.screenshot(path=str(out/"scribd_search_screen.png"),full_page=True,timeout=10000)
+                (out/"scribd_search_page.html").write_text(page.content(),encoding="utf-8")
+                report["diagnostic_capture"]="saved"
+            except Exception as capture_error:
+                report["diagnostic_capture"]=type(capture_error).__name__
             if blocked:raise RuntimeError("access_restricted")
             if payload is None:
                 report["final_path"]=urlsplit(page.url).path
