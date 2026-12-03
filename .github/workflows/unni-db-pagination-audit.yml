@@ -1,0 +1,70 @@
+name: UNNI public pagination and review scope audit
+on:
+  push:
+    branches: [feature/unni-db-first-20261204]
+    paths: ['.github/workflows/unni-db-pagination-audit.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    container: mcr.microsoft.com/playwright:v1.51.1-noble
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save --no-audit --no-fund playwright@1.51.1
+      - name: Check current SQL and observe anonymous source pagination
+        run: |
+          mkdir -p pagination-evidence
+          node <<'JS'
+          const {chromium}=require('playwright'),fs=require('fs');
+          (async()=>{
+            const b=await chromium.launch({headless:true,args:['--no-sandbox']});
+            try{
+              const ctx=await b.newContext({locale:'en-US'});
+              const api='https://unni-mobile-api-production.up.railway.app';
+              const status=await ctx.request.get(api+'/catalog/status');
+              console.log('CURRENT_SQL',status.status(),await status.text());
+              const results=[];
+              for(const kind of ['events','hospitals','contents']){
+                const src='https://unni.app/us/'+kind;
+                const p=await ctx.newPage();
+                const network=[];
+                const summaryUrl=value=>{
+                  try{const u=new URL(value);return {host:u.hostname,path:u.pathname,keys:[...u.searchParams.keys()].filter(k=>!/token|secret|auth|cookie|email|phone|user|key|signature/i.test(k)),paging:[...u.searchParams].filter(([k,v])=>/^(page|pageNumber|offset|limit|size|cursor|nextCursor)$/i.test(k)&&/^\d{1,8}$/.test(v))}}catch{return null}
+                };
+                p.on('response',r=>{if(['xhr','fetch'].includes(r.request().resourceType())){const x=summaryUrl(r.url());if(x&&/unni\.app|gangnamunni\.com|gnsister\.com$/.test(x.host))network.push({...x,status:r.status()})}});
+                try{
+                  const response=await p.goto(src,{waitUntil:'domcontentloaded',timeout:25000});
+                  const code=response?.status();
+                  const ids=()=>p.locator('a[href]').evaluateAll((as,k)=>[...new Set(as.map(a=>a.getAttribute('href')).filter(h=>h&&new RegExp('/us/'+k+'/[^/?#]+').test(h)).map(h=>h.split('?')[0]))],kind);
+                  let first=await ids();
+                  const controls=await p.locator('button,a').evaluateAll(xs=>xs.map(x=>({text:(x.innerText||'').trim().slice(0,80),aria:x.getAttribute('aria-label'),rel:x.getAttribute('rel')})).filter(x=>/next|load more|show more|view more|pagination/i.test([x.text,x.aria,x.rel].join(' '))).slice(0,20));
+                  if(code===200){
+                    await p.evaluate(()=>scrollTo(0,document.body.scrollHeight));
+                    await p.waitForTimeout(1500);
+                    await p.evaluate(()=>scrollTo(0,document.body.scrollHeight));
+                    await p.waitForTimeout(1500);
+                    const more=p.getByRole('button',{name:/^(load more|show more|next)$/i}).first();
+                    if(await more.count()&&await more.isVisible()){await more.click({timeout:4000}).catch(()=>{});await p.waitForTimeout(1200);}
+                  }
+                  const last=await ids();
+                  const record={kind,http:code,first:first.length,after:last.length,newIds:last.filter(x=>!first.includes(x)).length,controls,network};
+                  console.log('PUBLIC_BROWSER_PAGINATION',JSON.stringify(record));results.push(record);
+                  await p.screenshot({path:'pagination-evidence/'+kind+'.png',fullPage:false});
+                }catch(e){console.log('PUBLIC_BROWSER_ERROR',kind,e.message)}
+                await p.close();
+              }
+              const r=await ctx.request.get(api+'/gateway/public-web/us/events/163294',{headers:{Accept:'text/html','Accept-Language':'en'}});
+              const html=await r.text();
+              console.log('PUBLIC_REVIEW_SCOPE',JSON.stringify({http:r.status(),reviewHeading:/Reviews/i.test(html),loginMarker:/Log in|Sign up|Sign-up/i.test(html),reviewLinkCount:(html.match(/href="[^"]*\/reviews[^"]*"/g)||[]).length,onlyAggregateMetadata:true}));
+              fs.writeFileSync('pagination-evidence/network-shape.json',JSON.stringify(results,null,2));
+            }finally{await b.close()}
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-pagination-evidence
+          path: pagination-evidence/
