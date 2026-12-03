@@ -35,7 +35,10 @@ jobs:
             cp -a /tmp/unni-prev-pages/unni/snapshot/. public/snapshot/
             echo "REUSING_PERSISTED_STATIC_CATALOG"
           else
-            UNNI_MIGRATION_GATEWAY=https://unni-mobile-api-production.up.railway.app node scripts/capture-snapshot.mjs
+            if ! node scripts/capture-snapshot.mjs; then
+              rm -rf public/snapshot
+              UNNI_MIGRATION_GATEWAY=https://unni-mobile-api-production.up.railway.app node scripts/capture-snapshot.mjs
+            fi
           fi
           test -s public/snapshot/catalog.json
           npm run build
@@ -70,15 +73,17 @@ jobs:
           path: unni-global-clone/frontend/offline-qa/
           if-no-files-found: warn
       - name: Publish UNNI only, preserve MyDoctor
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git clone --branch gh-pages --single-branch "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" /tmp/shared-pages
+          git clone --depth=1 --branch gh-pages --single-branch "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" /tmp/shared-pages
+          rm -rf /tmp/shared-pages/unni
           mkdir -p /tmp/shared-pages/unni
-          rsync -a --delete unni-global-clone/frontend/dist/ /tmp/shared-pages/unni/
+          cp -a unni-global-clone/frontend/dist/. /tmp/shared-pages/unni/
           touch /tmp/shared-pages/.nojekyll
           cd /tmp/shared-pages
           git add -A
