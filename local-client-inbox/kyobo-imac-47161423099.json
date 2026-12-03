@@ -1,0 +1,217 @@
+{
+  "version": 1,
+  "results": [
+    {
+      "kind": "kyobo",
+      "task_id": "kyobo-7b038c768bcbf1a675a51b1ddfe79dd2697634ef188b22b57a773efda4041f63",
+      "category_url": "https://store.kyobobook.co.kr/category/domestic/2613/all",
+      "page": 1,
+      "sort": "sel",
+      "per": 20,
+      "category_code": "2613",
+      "response_count": 20,
+      "rows": [
+        {
+          "position": 1,
+          "title": "2027 이패스 임재기의 공조냉동기계기사 필기(이론편+기출문제편)",
+          "contributor_display": "임재기",
+          "publisher": "이패스코리아",
+          "isbn": "",
+          "sale_product_id": "S000221942787",
+          "product_code": "9791172095970",
+          "release_date": "20261110"
+        },
+        {
+          "position": 2,
+          "title": "2027 공조냉동기계산업기사 필기+무료동영상",
+          "contributor_display": "강진규",
+          "publisher": "구민사",
+          "isbn": "",
+          "sale_product_id": "S000220716881",
+          "product_code": "9791168757295",
+          "release_date": "20270105"
+        },
+        {
+          "position": 3,
+          "title": "일반기계기사 필기대비",
+          "contributor_display": "위을복",
+          "publisher": "학진북스",
+          "isbn": "",
+          "sale_product_id": "S000209577622",
+          "product_code": "9788968780516",
+          "release_date": "20270107"
+        },
+        {
+          "position": 4,
+          "title": "2027 공조냉동기계기능사 필기+무료동영상",
+          "contributor_display": "강진규",
+          "publisher": "구민사",
+          "isbn": "",
+          "sale_product_id": "S000220716889",
+          "product_code": "9791168757301",
+          "release_date": "20270105"
+        },
+        {
+          "position": 5,
+          "title": "2027 드론조종자격시험(무인동력비행장치 조종자격 대비)",
+          "contributor_display": "BTB P&D연구소",
+          "publisher": "책과상상",
+          "isbn": "",
+          "sale_product_id": "S000221352356",
+          "product_code": "9791169673983",
+          "release_date": "20270120"
+        },
+        {
+          "position": 6,
+          "title": "2027 에듀윌 공조냉동기계기사 필기 한권끝장+무료특강",
+          "contributor_display": "손익희",
+          "publisher": "에듀윌",
+          "isbn": "",
+          "sale_product_id": "S000221509427",
+          "product_code": "9791136043221",
+          "release_date": "20261006"
+        },
+        {
+          "position": 7,
+          "title": "2027 해커스 일반기계기사 필기 한권합격+무료특강(이론+최신기출+핵심노트)",
+          "contributor_display": "이선형",
+          "publisher": "해커스자격증",
+          "isbn": "",
+          "sale_product_id": "S000221729312",
+          "product_code": "9788969658005",
+          "release_date": "20261023"
+        },
+        {
+          "position": 8,
+          "title": "정밀측정공학",
+          "contributor_display": "이종대",
+          "publisher": "기전연구사",
+          "isbn": "",
+          "sale_product_id": "S000000587560",
+          "product_code": "9788933608999",
+          "release_date": "20250228"
+        },
+        {
+          "position": 9,
+          "title": "정밀측정실습",
+          "contributor_display": "정현석 외",
+          "publisher": "대가",
+          "isbn": "",
+          "sale_product_id": "S000000976022",
+          "product_code": "9788962852479",
+          "release_date": "20200910"
+        },
+        {
+          "position": 10,
+          "title": "2027 에듀윌 설비보전기사 필기 2주끝장+무료특강",
+          "contributor_display": "에듀윌공학수험연구소",
+          "publisher": "에듀윌",
+          "isbn": "",
+          "sale_product_id": "S000220448097",
+          "product_code": "9791136043030",
+          "release_date": "20260710"
+        },
+        {
+          "position": 11,
+          "title": "2027 드론 교관 과정",
+          "contributor_display": "김재윤 외",
+          "publisher": "구민사",
+          "isbn": "",
+          "sale_product_id": "S000220716875",
+          "product_code": "9791168757271",
+          "release_date": "20270105"
+        },
+        {
+          "position": 12,
+          "title": "2027 모아 공조냉동기계기사 필기 핵심이론+과년도 7개년",
+          "contributor_display": "이지원",
+          "publisher": "모아교육그룹",
+          "isbn": "",
+          "sale_product_id": "S000221074837",
+          "product_code": "9791168046856",
+          "release_date": "20261001"
+        },
+        {
+          "position": 13,
+          "title": "2027 에듀윌 승강기기능사 필기 한권끝장+무료특강",
+          "contributor_display": "에듀윌 승강기연구소",
+          "publisher": "에듀윌",
+          "isbn": "",
+          "sale_product_id": "S000221063275",
+          "product_code": "9791136043818",
+          "release_date": "20260828"
+        },
+        {
+          "position": 14,
+          "title": "2027 나합격 나합격 설비보전기사 필기+실기",
+          "contributor_display": "나합격 콘텐츠 연구소",
+          "publisher": "삼원북스",
+          "isbn": "",
+          "sale_product_id": "S000220860641",
+          "product_code": "9791176400176",
+          "release_date": "20270105"
+        },
+        {
+          "position": 15,
+          "title": "2027 기계설계산업기사 필기+전 과목 무료동영상",
+          "contributor_display": "다솔유캠퍼스",
+          "publisher": "예문사",
+          "isbn": "",
+          "sale_product_id": "S000220350463",
+          "product_code": "9788927462675",
+          "release_date": "20270120"
+        },
+        {
+          "position": 16,
+          "title": "KS규격집 기계설계",
+          "contributor_display": "다솔유캠퍼스",
+          "publisher": "예문사",
+          "isbn": "",
+          "sale_product_id": "S000217335952",
+          "product_code": "9788927458159",
+          "release_date": "20250430"
+        },
+        {
+          "position": 17,
+          "title": "2027 에듀윌 공조냉동기계산업기사 필기 한권끝장+무료특강",
+          "contributor_display": "손익희",
+          "publisher": "에듀윌",
+          "isbn": "",
+          "sale_product_id": "S000221807015",
+          "product_code": "9791136044570",
+          "release_date": "20261029"
+        },
+        {
+          "position": 18,
+          "title": "2027 공조냉동기계기사 필기 과년도 7주완성",
+          "contributor_display": "공조기술자격연구회",
+          "publisher": "엔플북스",
+          "isbn": "",
+          "sale_product_id": "S000221806045",
+          "product_code": "9788968133176",
+          "release_date": "20270105"
+        },
+        {
+          "position": 19,
+          "title": "2027 시대에듀 Win-Q 설비보전기능사 필기+실기 단기합격",
+          "contributor_display": "박창학",
+          "publisher": "시대고시기획",
+          "isbn": "",
+          "sale_product_id": "S000221846766",
+          "product_code": "9791143423719",
+          "release_date": "20270105"
+        },
+        {
+          "position": 20,
+          "title": "2027 시대에듀 Win-Q 자동화설비산업기사 필기 단기합격",
+          "contributor_display": "신원장",
+          "publisher": "시대고시기획",
+          "isbn": "",
+          "sale_product_id": "S000221635960",
+          "product_code": "9791143421302",
+          "release_date": "20270105"
+        }
+      ]
+    }
+  ]
+}
