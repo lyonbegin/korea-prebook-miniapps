@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
 import {chromium} from "playwright";
-const origin="https://unni.app",out=path.resolve(process.env.SNAPSHOT_OUT||"public/snapshot");
+const origin="https://unni.app",migration=(process.env.UNNI_MIGRATION_GATEWAY||"").replace(/\/$/,""),out=path.resolve(process.env.SNAPSHOT_OUT||"public/snapshot");
 const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
 const ctx=await browser.newContext({locale:"en-US",userAgent:"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"});
 const page=await ctx.newPage();
@@ -13,7 +13,7 @@ const unique=(arr)=>[...new Map(arr.filter(x=>x?.path).map(x=>[bare(x.path),x]))
 function collect(d){for(const k of ["events","hospitals","doctors","articles"]){for(const item of d[k]||[]){const key=bare(item.path);if(!seen.has(key))seen.set(key,item);}}for(const s of d.homeSections||[])for(const item of s.events||[]){const key=bare(item.path);if(!seen.has(key))seen.set(key,item);}}
 async function load(route){
  const src=route==="/"?"/us":"/us"+route;
- const r=await ctx.request.get(origin+src,{headers:{Accept:"text/html","Accept-Language":"en"},timeout:18000,maxRedirects:3});
+ const r=await ctx.request.get((migration?migration+"/gateway/public-web":origin)+src,{headers:{Accept:"text/html","Accept-Language":"en"},timeout:18000,maxRedirects:3});
  if(!r.ok())throw Error("HTTP "+r.status()+" "+route);
  const html=await r.text();
  const data=await page.evaluate(async({html,route})=>{const mod=await import("/src/lib/sourceModel.js");return mod.parseSource(html,route)},{html,route});
