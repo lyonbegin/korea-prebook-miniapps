@@ -108,6 +108,20 @@ for r in records:
 catalog.commit()
 summary={"catalog_rows":len(records),"unique_books":catalog.execute("SELECT count(*) FROM books").fetchone()[0],"categories_with_pages":len(pages),"categories_exhausted":len(exhausted),"search_status":dict(db.execute("SELECT status,count(*) FROM jobs GROUP BY status")),"candidates":db.execute("SELECT count(*) FROM candidates").fetchone()[0],"accepted_kyobo_pages":accepted_k,"accepted_scribd_queries":accepted_s,"duplicate_results":duplicates,"invalid_results":invalid,"next_kyobo_jobs":len(kyobo),"next_scribd_jobs":len(scribd),"provider_requests_on_actions":0}
 catalog.close();db.close()
+# Preserve the real search sample separately; it must never be treated as a
+# successful search for an unrelated catalog title.
+evidence_path=Path(__file__).with_name("scribd-search-evidence.json")
+if evidence_path.exists():
+    evidence=json.loads(evidence_path.read_text(encoding="utf-8"))
+    observed=evidence["rows"]
+    assert len(observed)==10 and [r["result_rank"] for r in observed]==list(range(1,11))
+    (out/"scribd_reference_search.json").write_text(json.dumps(evidence,ensure_ascii=False,indent=2),encoding="utf-8")
+    summary["reference_search_query"]=evidence["query"]
+    summary["reference_search_candidates"]=len(observed)
+    summary["reference_search_excluded_from_catalog_match_count"]=True
+    summary["pc_search_status"]=evidence["pc_search_status"]
+    summary["github_browser_diagnostic"]=evidence["github_browser_test"]
+summary["pc_result_ingestion_status"]="results_received" if accepted_k or accepted_s else "no_new_accepted_pc_results"
 for n,v in [("jobs",jobs),("catalog_records",records),("catalog_state",state),("catalog_routes",sorted(routes)),("summary",summary)]:
     (out/(n+".json")).write_text(json.dumps(v,ensure_ascii=False,indent=2),encoding="utf-8")
 print(json.dumps(summary,ensure_ascii=False))
