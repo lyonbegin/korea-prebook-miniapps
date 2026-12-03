@@ -14,7 +14,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [tradingview, tickeron, zulutrade, investing]
+        include:
+          - {app: toss, source: 47218450302}
+          - {app: therich, source: 47218450302}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -25,7 +27,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 47000609009
+          run-id: ${{ matrix.source }}
           name: mts-${{ matrix.app }}-report
           path: verified
       - name: Verify input graph counts and prior DEX coverage
@@ -35,7 +37,10 @@ jobs:
           p=pathlib.Path('verified')
           a=json.loads((p/'static-inventory.json').read_text())
           b=json.loads((p/'hub-contract-candidates.json').read_text())
-          expected=sum(part['class_definitions'] for entry in a for part in entry['parts'].values())
+          root=sum(part['class_definitions'] for entry in a for part in entry['parts'].values())
+          scope=json.loads((p/'dex-scope.json').read_text())
+          assert scope['passed'] and not scope['errors'] and scope['root_classes']==root
+          expected=root+scope['embedded_classes']
           assert not b['error_count'] and expected==b['counts']['classes']
           db=sqlite3.connect(p/'hub-graph.sqlite')
           assert db.execute('select count(*) from classes').fetchone()[0]==expected
@@ -44,7 +49,7 @@ jobs:
         run: |
           mkdir -p review
           python mts-analysis/module_boundary_review.py --app ${{ matrix.app }} --db verified/hub-graph.sqlite --output review/boundaries.json
-          echo 47000609009 > review/source-run.txt
+          echo ${{ matrix.source }} > review/source-run.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
