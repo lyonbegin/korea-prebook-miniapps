@@ -1,0 +1,95 @@
+{
+  "sources": [
+    {
+      "name": "naver_network_payload_9555.jsonl",
+      "sha256": "0ccbe43743f30b8140d5033786ff607f50f89be50dc4ac276a140043a910f1b8"
+    },
+    {
+      "name": "naver_map_ajax_9555.jsonl",
+      "sha256": "4e0d80d2cd5872ad4a288a4f76f05e46797d6a07008a901c555ae9374c852f2f"
+    }
+  ],
+  "observed_counts": {
+    "list_ids": 76,
+    "hairshop_ids": 70,
+    "gas_ids": 6,
+    "phone_present": 6,
+    "detail_ids": 6,
+    "matched_detail_ids": 0,
+    "pending_details": 76,
+    "menu_rows": 99,
+    "distinct_menu_id_values": 27,
+    "booking_item_keys": 10
+  },
+  "contracts": [
+    {
+      "operation": "getPlaceListGases",
+      "endpoint": "https://pcmap-api.place.naver.com/graphql",
+      "request_line": 223,
+      "response_line": 228,
+      "batch_index": 0,
+      "root": "placeList",
+      "request": "query_and_variables",
+      "response": "values",
+      "group": "gas",
+      "item_count": 6
+    },
+    {
+      "operation": "getRestaurantsPcmap",
+      "endpoint": "https://pcmap-api.place.naver.com/graphql",
+      "request_line": 161,
+      "response_line": 167,
+      "batch_index": 0,
+      "root": "restaurants",
+      "request": "query_and_variables",
+      "response": "shape_only"
+    },
+    {
+      "operation": "getBookingItems",
+      "endpoint": "https://pcmap-api.place.naver.com/graphql",
+      "request_line": 168,
+      "response_line": 171,
+      "batch_index": 1,
+      "root": "bookingItems",
+      "request": "query_and_variables",
+      "response": "values",
+      "item_count": 0
+    },
+    {
+      "operation": "fineDiningSkin",
+      "endpoint": "https://porta.place.naver.com/graphql",
+      "request_line": 675,
+      "response_line": 699,
+      "batch_index": 0,
+      "root": "placeDetail",
+      "request": "query_and_variables",
+      "response": "values",
+      "fields": [
+        "id",
+        "fineDining",
+        "__typename"
+      ]
+    },
+    {
+      "operation": "menu",
+      "endpoint": "https://m.booking.naver.com/graphql",
+      "request_line": 330,
+      "response_line": 359,
+      "batch_index": 0,
+      "root": "menu",
+      "request": "shape_only",
+      "response": "values",
+      "item_count": 27
+    }
+  ],
+  "raw_uploaded": false,
+  "live_replay_verified": false,
+  "limits": [
+    "gas operation is not generic search",
+    "restaurant list values not retained",
+    "bookingItems in new capture is empty; ten keys from older capture",
+    "distinct menu IDs are not verified global business/item composite keys",
+    "No same-ID detail matches; no invented links",
+    "Original capture stored locally only"
+  ]
+}
