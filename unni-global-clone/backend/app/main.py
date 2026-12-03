@@ -24,6 +24,7 @@ from starlette.background import BackgroundTask
 from .catalog_schema import CATALOG_SCHEMA
 from .subcategories import SUBCATEGORY_ROWS
 from .metadata_ingest import ingest_public_metadata
+from .catalog_refs import SCHEMA as REFERENCE_SCHEMA, allowed_path as reference_path, persist as persist_refs
 from .inquiries import router as inquiry_router, INQUIRY_SCHEMA
 
 log = logging.getLogger("unni.cache")
@@ -156,6 +157,7 @@ async def lifespan(app: FastAPI):
                 # Keep raw-response proxy available if catalog migration fails.
                 try:
                     await conn.execute(CATALOG_SCHEMA)
+                    await conn.execute(REFERENCE_SCHEMA)
                     await conn.executemany("INSERT INTO unni_clone.categories(category_id,parent_category_id,name_en,source_path) VALUES ($1,$2,$3,$4) ON CONFLICT(category_id) DO NOTHING", SUBCATEGORY_ROWS)
                 except Exception:
                     log.exception("UNNI catalog migration failed; response cache remains available")
@@ -222,6 +224,11 @@ async def catalog_status(request: Request):
         try:
             counts[table] = int(await pool.fetchval("SELECT count(*) FROM unni_clone." + table))
         except Exception as exc:
+            counts[table] = None
+    for table in ("catalog_page_refs","catalog_link_refs","article_refs","region_refs","observed_category_events","event_categories"):
+        try:
+            counts[table] = int(await pool.fetchval("SELECT count(*) FROM unni_clone." + table))
+        except Exception:
             counts[table] = None
     counts["top_level_categories"] = await pool.fetchval("SELECT count(*) FROM unni_clone.categories WHERE parent_category_id IS NULL")
     counts["subcategories"] = await pool.fetchval("SELECT count(*) FROM unni_clone.categories WHERE parent_category_id IS NOT NULL")
@@ -366,6 +373,9 @@ async def gateway(service: str, rest: str, request: Request):
         and upstream.status_code == 200
         and upstream.headers.get("content-type", "").lower().startswith("text/html")
     )
+    should_reference = bool(can_cache and pool is not None and service == "public-web"
+        and reference_path("/" + suffix) and upstream.status_code == 200
+        and upstream.headers.get("content-type", "").lower().startswith("text/html"))
     if can_cache and pool is not None and not should_store:
         log.warning("Public response cache bypass: service=%s status=%d set_cookie=%s cache_control=%s content_type=%s vary=%s",
                     service, upstream.status_code, "set-cookie" in upstream.headers,
@@ -377,7 +387,7 @@ async def gateway(service: str, rest: str, request: Request):
     async def bytes_to_client():
         try:
             async for chunk in upstream.aiter_raw():
-                if should_store or should_ingest:
+                if should_store or should_ingest or should_reference:
                     captured.append(chunk)
                 yield chunk
             captured.completed = True
@@ -396,6 +406,11 @@ async def gateway(service: str, rest: str, request: Request):
                 await ingest_public_metadata(pool, "/" + suffix, query, body)
             except Exception:
                 log.exception("Public factual metadata ingestion failed; response was already sent")
+        if should_reference:
+            try:
+                await persist_refs(pool, "/" + suffix, query, body)
+            except Exception:
+                log.exception("Public reference ingestion failed")
         if should_store:
             try:
                 await pool.execute(
