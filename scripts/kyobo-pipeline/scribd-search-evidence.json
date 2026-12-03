@@ -1,0 +1,76 @@
+{
+  "source": "user_supplied_search_response",
+  "query": "수학",
+  "response_document_count": 40,
+  "total_result_count": 36364,
+  "search_metadata_only": true,
+  "not_a_catalog_match": true,
+  "pc_search_status": "user_confirmed_success",
+  "github_browser_test": {
+    "run_id": 46989867131,
+    "status": "challenge_html",
+    "scope": "GitHub hosted browser only"
+  },
+  "rows": [
+    {
+      "id": "746963536",
+      "title": "쎈 수학 2 문제",
+      "result_rank": 1,
+      "reader_url": "https://www.scribd.com/document/746963536/쎈-수학-2-문제"
+    },
+    {
+      "id": "722640181",
+      "title": "마플 시너지 수학 (상) 해설",
+      "result_rank": 2,
+      "reader_url": "https://www.scribd.com/document/722640181/마플-시너지-수학-상-해설"
+    },
+    {
+      "id": "698593798",
+      "title": " 중3 중3-1 수학 학생용",
+      "result_rank": 3,
+      "reader_url": "https://www.scribd.com/document/698593798/중3-중3-1-수학-학생용"
+    },
+    {
+      "id": "666878380",
+      "title": "내신고쟁이 수학 (하) (2023) - 본문",
+      "result_rank": 4,
+      "reader_url": "https://www.scribd.com/document/666878380/내신고쟁이-수학-하-2023-본문"
+    },
+    {
+      "id": "666105925",
+      "title": "블랙라벨 수학 (상) - 문제",
+      "result_rank": 5,
+      "reader_url": "https://www.scribd.com/document/666105925/블랙라벨-수학-상-문제"
+    },
+    {
+      "id": "625678661",
+      "title": "쎈 수학 (하)",
+      "result_rank": 6,
+      "reader_url": "https://www.scribd.com/document/625678661/쎈-수학-하"
+    },
+    {
+      "id": "720184737",
+      "title": "(블랙라벨) 수학 II",
+      "result_rank": 7,
+      "reader_url": "https://www.scribd.com/document/720184737/블랙라벨-수학-II"
+    },
+    {
+      "id": "522280456",
+      "title": "초딩 수학 메타인지",
+      "result_rank": 8,
+      "reader_url": "https://www.scribd.com/document/522280456/초딩-수학-메타인지"
+    },
+    {
+      "id": "672865230",
+      "title": "고쟁이 수학 (상)",
+      "result_rank": 9,
+      "reader_url": "https://www.scribd.com/document/672865230/고쟁이-수학-상"
+    },
+    {
+      "id": "720185300",
+      "title": "(블랙라벨) 수학 I",
+      "result_rank": 10,
+      "reader_url": "https://www.scribd.com/document/720185300/블랙라벨-수학-I"
+    }
+  ]
+}
