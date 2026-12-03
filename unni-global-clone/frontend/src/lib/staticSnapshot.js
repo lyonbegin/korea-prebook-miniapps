@@ -1,5 +1,6 @@
 const root=import.meta.env.BASE_URL+"snapshot/";
 export const snapshotAsset=name=>root+"media/"+name;
+export async function readPriceHistory(id){const c=await catalog();return c.priceHistory?.[id]||[];}
 let pending;
 async function json(file){const r=await fetch(root+file,{credentials:"omit"});if(!r.ok)throw Error("Saved catalog unavailable ("+r.status+")");return r.json();}
 const catalog=()=>pending||(pending=json("catalog.json").catch(e=>{pending=null;throw e}));
@@ -8,8 +9,8 @@ const bare=p=>String(p||"").split("?")[0];
 function matches(item,q){const words=norm(q).split(" ").filter(Boolean);const hay=norm([item.title,item.summary,item.categories?.join(" ")].join(" "));return words.every(w=>hay.includes(w));}
 export async function loadSnapshotRoute(route){
  const c=await catalog(),path=bare(route),p=new URLSearchParams(route.split("?")[1]||"");
- if(path==="/")return c.home;
- if(path==="/district-filter")return c.district;
+ if(path==="/")return {...c.home,snapshotAt:c.observedAt};
+ if(path==="/district-filter")return {...c.district,snapshotAt:c.observedAt};
  if(/^\/(events|hospitals|doctors|contents)\/[^/]+$/.test(path)){
    const file=c.details[path];
    if(file){
@@ -18,10 +19,10 @@ export async function loadSnapshotRoute(route){
      const uuid=p.get("optionId"),idx=p.get("optionIndex");
      let selected=uuid?opts.findIndex(o=>o.sourceOptionId===uuid):idx?Number(idx)-1:-1;
      if(Number.isInteger(selected)&&selected>=0&&selected<opts.length){data.detail.initialOptionIndex=selected;data.selectedOptionIndex=selected;}
-     return data;
+     return {...data,snapshotAt:c.observedAt};
    }
    const item=c.items[path];
-   if(item)return {pageTitle:item.title,snapshotItem:item};
+   if(item)return {pageTitle:item.title,snapshotItem:item,snapshotAt:c.observedAt};
    throw Error("This public detail has not been saved yet.");
  }
  if(path==="/community"||path==="/reviews")return {pageTitle:path==="/community"?"Community":"Reviews",events:[],hospitals:[],articles:[]};

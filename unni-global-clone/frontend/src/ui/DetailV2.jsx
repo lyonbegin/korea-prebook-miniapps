@@ -3,7 +3,7 @@ import React,{useEffect,useRef,useState} from "react";
 import {createPortal} from "react-dom";
 import {ArrowRight,Check,ChevronDown,ChevronLeft,ChevronRight,Clock3,ExternalLink,Heart,MapPin,Maximize2,MessageCircle,Navigation,Share2,ShieldAlert,Star,X} from "lucide-react";
 import {SourceLink,OfferCard,ClinicCard} from "./Components";
-import {snapshotAsset} from "../lib/staticSnapshot";
+import {readPriceHistory} from "../lib/staticSnapshot";
 import "../detail-v2.css";
 function usePublicCatalog(){return null;}
 function Header({children,sub}){return <div className="d2-heading"><h2>{children}</h2>{sub&&<small>{sub}</small>}</div>}
@@ -35,7 +35,7 @@ function RenderBlocks({section,go,omitImages=false}){
     <p key={i}>{b.value}</p>):<p>{section.text}</p>}</div>;
 }
 function Gallery({media,label}){
-  const photos=media?.gallery||[],[index,setIndex]=useState(0),[zoom,setZoom]=useState(false),start=useRef(0);
+  const photos=(media?.gallery||[]).filter(x=>x?.url),[index,setIndex]=useState(0),[zoom,setZoom]=useState(false),start=useRef(0);
   useEffect(()=>setIndex(0),[photos[0]?.url]);
   useEffect(()=>{if(!zoom)return;const listener=e=>{if(e.key==="Escape")setZoom(false);if(e.key==="ArrowRight")setIndex(x=>(x+1)%photos.length);if(e.key==="ArrowLeft")setIndex(x=>(x+photos.length-1)%photos.length)};window.addEventListener("keydown",listener);return()=>window.removeEventListener("keydown",listener)},[zoom,photos.length]);
   const move=delta=>setIndex(i=>(i+delta+photos.length)%photos.length),photo=photos[index];
@@ -92,7 +92,7 @@ function OptionList({detail,selected,setSelected,resolveOption}){
  </Block>;
 }
 
-function PriceObservationPanel(){return null;}
+function PriceObservationPanel({eventId,selectedIndex}){const [rows,setRows]=useState([]),[show,setShow]=useState(false);useEffect(()=>{let active=true;readPriceHistory(eventId).then(x=>{if(active)setRows(x)}).catch(()=>{});return()=>{active=false}},[eventId]);const selected=rows.filter(x=>x.source_option_key===eventId+":"+String(selectedIndex+1));if(!selected.length)return null;return <Block id="d2-price-history"><Header>Saved price observations</Header><button onClick={()=>setShow(v=>!v)}>{show?"Hide":"View"}</button>{show&&selected.map((x,i)=><p key={i}>{x.observed_at?new Date(x.observed_at).toLocaleDateString():"Observed"} · {x.usd_sale_price==null?"—":"$"+Number(x.usd_sale_price).toFixed(2)}</p>)}</Block>;}
 
 function MedicalInfo({detail,recommendedExplicit=[]}){
  const s=detail.sections,fees=detail.infoRows.filter(r=>r.value);
@@ -309,7 +309,7 @@ export function DoctorDetailV2({route,data,go}){
    <Header>Reviews {reviewsText}</Header>
    <div className="d2-doctor-review-notice">
      <img className="d2-source-review-illustration"
-       src={snapshotAsset("review-login.webp")}
+       src={data.reviewLoginImage||undefined}
        alt="Original UNNI review access illustration" loading="lazy"/>
      <p>Log in to view all detailed reviews<br/>from real visitors</p>
      <a className="d2-source-review-login" href={"https://unni.app/us/doctors/"+encodeURIComponent(data.id)}

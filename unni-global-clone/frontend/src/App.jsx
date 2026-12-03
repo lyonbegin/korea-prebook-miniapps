@@ -97,6 +97,7 @@ export default function App(){
   </div></header>
   {menu&&<aside className="dropdown-menu">{[["Home","/"],["Procedures","/events"],["Clinics","/hospitals"],["Beauty columns","/contents"],["Community","/community"],["My inquiries","/inquiries"],["Saved","/saved"]].map(([label,path])=><button key={label} onClick={()=>go(path)}>{label}<ChevronRight size={16}/></button>)}</aside>}
   <main className="app-content">
+   {data?.snapshotAt&&<p style={{fontSize:11,color:"#777",padding:"6px 12px",margin:0}}>Saved public catalog · {new Date(data.snapshotAt).toLocaleDateString("en-CA")} · prices not live</p>}
    {route==="/search"?<SearchScreen go={go} query={query} setQuery={setQuery}/>
     :route==="/saved"?<SavedScreen go={go} saved={saved}/>
     :route==="/inquiries"?<InquiriesScreen/>
