@@ -1,0 +1,21 @@
+name: HITEL Naver Place iMac 9555 readiness
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 0 * * *'
+permissions: {}
+concurrency:
+  group: hitel-naverplace-mac
+  cancel-in-progress: false
+jobs:
+  probe:
+    if: github.repository == 'lyonbegin/hitel-naverplace-mac' && github.event.repository.private == true && github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, macOS, hitel-naverplace-mac]
+    timeout-minutes: 2
+    steps:
+      - name: Read-only local readiness
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -x "$HOME/HITEL-NaverPlace-mac/.venv/bin/python"
+          "$HOME/HITEL-NaverPlace-mac/.venv/bin/python" "$HOME/HITEL-NaverPlace-mac/probe_9555.py"
