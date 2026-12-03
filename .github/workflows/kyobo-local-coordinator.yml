@@ -1,0 +1,50 @@
+name: Kyobo Scribd local coordinator
+on:
+  push:
+    branches: [feature/kyobo-catalog-discovery-20261129]
+    paths:
+      - '.github/workflows/kyobo-local-coordinator.yml'
+      - 'scripts/kyobo-pipeline/19_local_coordinator.py'
+      - 'local-client-inbox/*.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: kyobo-local-coordinator
+  cancel-in-progress: false
+jobs:
+  coordinator:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 46989867131
+          github-token: ${{ github.token }}
+          name: kyobo-live-catalog
+          path: base-catalog/
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 46989867131
+          github-token: ${{ github.token }}
+          name: scribd-live-pool
+          path: base-scribd/
+      - name: Validate results and build next local task batches
+        run: python scripts/kyobo-pipeline/19_local_coordinator.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kyobo-local-jobs
+          path: |
+            local-coordinator-out/jobs.json
+            local-coordinator-out/summary.json
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kyobo-local-unified-db
+          path: local-coordinator-out/
+          retention-days: 30
