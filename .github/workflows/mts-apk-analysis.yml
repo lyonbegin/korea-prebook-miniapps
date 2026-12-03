@@ -59,8 +59,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: toss, package: viva.republica.toss}
-          - {name: therich, package: io.therich.app}
+          - {name: moomoo, package: com.moomoo.trade}
+          - {name: etoro, package: com.etoro.openbook}
+          - {name: simplywallst, package: com.simplywallst.app}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -186,6 +187,8 @@ jobs:
           python mts-analysis/hub_contract_scan.py --db report/hub-graph.sqlite --report report/hub-contract-candidates.json work/hub-smali/*
       - name: Reconcile root and embedded DEX class counts
         run: python mts-analysis/reconcile_dex_scope.py --db report/hub-graph.sqlite --static report/static-inventory.json --output report/dex-scope.json work/*.apk
+      - name: Derive module boundaries after verified graph
+        run: python mts-analysis/module_boundary_review.py --app ${{ matrix.name }} --db report/hub-graph.sqlite --output report/boundaries.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
