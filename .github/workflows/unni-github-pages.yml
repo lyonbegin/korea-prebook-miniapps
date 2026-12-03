@@ -11,7 +11,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
+    container: mcr.microsoft.com/playwright:v1.51.1-noble
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -21,9 +22,12 @@ jobs:
         working-directory: unni-global-clone/frontend
         env:
           UNNI_PAGES_BUILD: "1"
-          VITE_GATEWAY_BASE: https://unni-mobile-api-production.up.railway.app
         run: |
-          npm install --no-audit --no-fund
+          npm install --no-audit --no-fund --no-save playwright@1.51.1
+          npm run dev -- --host 127.0.0.1 > /tmp/unni-vite.log 2>&1 &
+          for i in $(seq 1 30); do if curl -fsS http://127.0.0.1:5173/ >/dev/null; then break; fi; sleep 1; done
+          node scripts/capture-snapshot.mjs
+          test -s public/snapshot/catalog.json
           npm run build
           test -s dist/index.html
           grep -q '/korea-prebook-miniapps/unni/assets/' dist/index.html
@@ -42,6 +46,13 @@ jobs:
           assert.equal(globalThis.lastURL,'/korea-prebook-miniapps/unni/#/hospitals/826');
           pushRoute('//external.example');assert.equal(globalThis.lastURL,'/korea-prebook-miniapps/unni/#/hospitals/826');
           JS
+      - name: Test built website without external network
+        working-directory: unni-global-clone/frontend
+        run: |
+          mkdir -p /tmp/unni-offline/korea-prebook-miniapps/unni
+          cp -a dist/. /tmp/unni-offline/korea-prebook-miniapps/unni/
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory /tmp/unni-offline >/tmp/unni-static.log 2>&1 &
+          node scripts/offline-test.cjs
       - name: Publish UNNI only, preserve MyDoctor
         env:
           GH_TOKEN: ${{ github.token }}

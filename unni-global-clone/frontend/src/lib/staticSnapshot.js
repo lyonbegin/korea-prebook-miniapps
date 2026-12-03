@@ -1,0 +1,36 @@
+const root=import.meta.env.BASE_URL+"snapshot/";
+export const snapshotAsset=name=>root+"media/"+name;
+let pending;
+async function json(file){const r=await fetch(root+file,{credentials:"omit"});if(!r.ok)throw Error("Saved catalog unavailable ("+r.status+")");return r.json();}
+const catalog=()=>pending||(pending=json("catalog.json").catch(e=>{pending=null;throw e}));
+const norm=s=>String(s||"").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
+const bare=p=>String(p||"").split("?")[0];
+function matches(item,q){const words=norm(q).split(" ").filter(Boolean);const hay=norm([item.title,item.summary,item.categories?.join(" ")].join(" "));return words.every(w=>hay.includes(w));}
+export async function loadSnapshotRoute(route){
+ const c=await catalog(),path=bare(route),p=new URLSearchParams(route.split("?")[1]||"");
+ if(path==="/")return c.home;
+ if(path==="/district-filter")return c.district;
+ if(/^\/(events|hospitals|doctors|contents)\/[^/]+$/.test(path)){
+   const file=c.details[path];
+   if(file){
+     const data=await json(file);
+     const opts=data.detail?.options||[];
+     const uuid=p.get("optionId"),idx=p.get("optionIndex");
+     let selected=uuid?opts.findIndex(o=>o.sourceOptionId===uuid):idx?Number(idx)-1:-1;
+     if(Number.isInteger(selected)&&selected>=0&&selected<opts.length){data.detail.initialOptionIndex=selected;data.selectedOptionIndex=selected;}
+     return data;
+   }
+   const item=c.items[path];
+   if(item)return {pageTitle:item.title,snapshotItem:item};
+   throw Error("This public detail has not been saved yet.");
+ }
+ if(path==="/community"||path==="/reviews")return {pageTitle:path==="/community"?"Community":"Reviews",events:[],hospitals:[],articles:[]};
+ const query=p.get("q")||p.get("category")||"",cid=p.get("categoryId");
+ const category=cid&&c.categories[cid]||c.categoryNames[query];
+ const area=p.get("districtName")||p.get("district")||"";
+ const districts=area.split(",").map(x=>norm(c.districtNames[x]||x)).filter(Boolean);
+ const byArea=x=>!districts.length||districts.some(d=>norm(x.title+" "+x.summary).includes(d));
+ const eventItems=category?category.map(k=>c.items[k]).filter(Boolean):c.events.filter(x=>matches(x,query));
+ return {pageTitle:query||"Saved public catalog",count:null,
+ events:eventItems.filter(byArea),hospitals:c.hospitals.filter(x=>matches(x,query)&&byArea(x)),articles:c.articles.filter(x=>matches(x,query)),doctors:[],snapshotAt:c.observedAt};
+}

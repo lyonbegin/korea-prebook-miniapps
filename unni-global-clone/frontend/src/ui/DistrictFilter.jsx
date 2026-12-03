@@ -19,6 +19,7 @@ export function DistrictFilterScreen({route,data,go}){
    const next=new URLSearchParams();
    if(query)next.set("q",query);
    next.set("district",codes.join(","));
+   next.set("districtName",chosen.length?(region?.items||[]).filter(x=>chosen.includes(x.id)).map(x=>x.name).join(","):city);
    go("/events?"+next.toString());
  }
  return <section className="district-screen">

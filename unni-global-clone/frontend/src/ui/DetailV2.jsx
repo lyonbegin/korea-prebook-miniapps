@@ -3,21 +3,9 @@ import React,{useEffect,useRef,useState} from "react";
 import {createPortal} from "react-dom";
 import {ArrowRight,Check,ChevronDown,ChevronLeft,ChevronRight,Clock3,ExternalLink,Heart,MapPin,Maximize2,MessageCircle,Navigation,Share2,ShieldAlert,Star,X} from "lucide-react";
 import {SourceLink,OfferCard,ClinicCard} from "./Components";
-import {gatewayUrl,UNNI_SERVICES} from "../lib/originalGateway";
+import {snapshotAsset} from "../lib/staticSnapshot";
 import "../detail-v2.css";
-function usePublicCatalog(kind,id){
- const [facts,setFacts]=useState(null);
- useEffect(()=>{
-  setFacts(null);
-  if(!id)return;
-  const controller=new AbortController();
-  const base=(import.meta.env.VITE_GATEWAY_BASE||"").replace(/\/$/,"");
-  fetch(base+"/catalog/"+kind+"/"+id,{credentials:"omit",signal:controller.signal})
-   .then(r=>r.ok?r.json():null).then(v=>{if(!controller.signal.aborted)setFacts(v)}).catch(()=>{});
-  return ()=>controller.abort();
- },[kind,id]);
- return facts;
-}
+function usePublicCatalog(){return null;}
 function Header({children,sub}){return <div className="d2-heading"><h2>{children}</h2>{sub&&<small>{sub}</small>}</div>}
 function Block({id,children}){return <section id={id} className="d2-block">{children}</section>}
 function RichNode({node,go,omitImages=false}){
@@ -104,32 +92,7 @@ function OptionList({detail,selected,setSelected,resolveOption}){
  </Block>;
 }
 
-function PriceObservationPanel({eventId,selectedIndex}){
- const [rows,setRows]=useState([]);
- const [show,setShow]=useState(false);
- useEffect(()=>{
-  if(!eventId)return;
-  const controller=new AbortController();
-  const base=(import.meta.env.VITE_GATEWAY_BASE||"").replace(/\/$/,"");
-  fetch(base+"/catalog/events/"+eventId+"/price-history",{signal:controller.signal,credentials:"omit"})
-   .then(x=>x.ok?x.json():null)
-   .then(data=>{if(!controller.signal.aborted)setRows(data?.price_changes||[])})
-   .catch(()=>{});
-  return()=>controller.abort();
- },[eventId]);
- const key=eventId+":"+String(selectedIndex+1);
- const sourceRows=rows.filter(x=>x.source_option_key===key);
- if(!sourceRows.length)return null;
- return <Block id="d2-price-history">
-  <div className="d2-heading"><h2>Observed price history</h2><button className="d2-history-toggle" onClick={()=>setShow(v=>!v)} aria-expanded={show}>{show?"Hide":"View"} <ChevronDown size={17}/></button></div>
-  <p className="d2-medical-disclaimer">Only prices seen when this public event was visited are recorded. This is not the original clinic's complete price history.</p>
-  {show&&<div className="d2-history-rows">{sourceRows.map((row,i)=><div className="d2-history-item" key={i}>
-   <span>{row.observed_at?new Date(row.observed_at).toLocaleString("en-US"):"Observed"}</span>
-   <strong>{row.usd_sale_price==null?"—":"$"+Number(row.usd_sale_price).toFixed(2)}</strong>
-   {row.discount_percent!=null&&<small>{Number(row.discount_percent)}% off</small>}
-  </div>)}</div>}
- </Block>;
-}
+function PriceObservationPanel(){return null;}
 
 function MedicalInfo({detail,recommendedExplicit=[]}){
  const s=detail.sections,fees=detail.infoRows.filter(r=>r.value);
@@ -346,7 +309,7 @@ export function DoctorDetailV2({route,data,go}){
    <Header>Reviews {reviewsText}</Header>
    <div className="d2-doctor-review-notice">
      <img className="d2-source-review-illustration"
-       src={gatewayUrl(UNNI_SERVICES.PUBLIC_WEB,"/images/review-login/us.webp")}
+       src={snapshotAsset("review-login.webp")}
        alt="Original UNNI review access illustration" loading="lazy"/>
      <p>Log in to view all detailed reviews<br/>from real visitors</p>
      <a className="d2-source-review-login" href={"https://unni.app/us/doctors/"+encodeURIComponent(data.id)}

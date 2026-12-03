@@ -1,8 +1,8 @@
 import React,{useCallback,useEffect,useState} from "react";
 import {ArrowLeft,Heart,Home,MapPin,Menu,Search,Stethoscope,UserRound,X,ChevronRight} from "lucide-react";
 import {readRoute,pushRoute} from "./lib/navigation";
-import {gatewayUrl,UNNI_SERVICES} from "./lib/originalGateway";
-import {CATEGORY_IDS,createPageSource,parseSource} from "./lib/sourceModel";
+import {loadSnapshotRoute} from "./lib/staticSnapshot";
+import {SourceLink} from "./ui/Components";
 import {SourceFooter,ErrorState,EmptyState} from "./ui/Components";
 import {InquiryPanel,InquiriesScreen} from "./ui/InquiryPanel";
 import {DistrictFilterScreen} from "./ui/DistrictFilter";
@@ -17,44 +17,26 @@ function useNavigation(){
  const go=useCallback(path=>{if(typeof path!=="string"||!path.startsWith("/")||path.startsWith("//"))return;pushRoute(path);setRoute(fullRoute());scrollTo(0,0)},[]);
  return[route,go];
 }
-async function fetchPage(source,signal){
- for(let attempt=0;attempt<3;attempt++){
-  try{
-   const response=await fetch(gatewayUrl(UNNI_SERVICES.PUBLIC_WEB,source),{
-    method:"GET",credentials:"omit",headers:{Accept:"text/html","Accept-Language":"en"},signal
-   });
-   if(response.ok)return response.text();
-   if(response.status<500||attempt===2)throw Error("Original web service returned "+response.status);
-  }catch(error){
-   if(signal.aborted||attempt===2||(/returned \d{3}/.test(String(error.message))&&!/returned 5\d{2}/.test(String(error.message))))throw error;
-  }
-  await new Promise((resolve,reject)=>{
-   const abort=()=>{clearTimeout(timer);reject(new DOMException("Aborted","AbortError"))};
-   const timer=setTimeout(()=>{signal.removeEventListener("abort",abort);resolve()},300*(attempt+1));
-   signal.addEventListener("abort",abort,{once:true});
-  });
- }
- throw Error("Original web service unavailable");
-}
 function useSource(route){
- const[state,setState]=useState({data:null,loading:true,error:"",fetchedFrom:null});
+ const[state,setState]=useState({data:null,loading:true,error:""});
  const[version,setVersion]=useState(0);
  const refresh=useCallback(()=>setVersion(x=>x+1),[]);
- const source=createPageSource(route);
  useEffect(()=>{
-  if(!source||route==="/search"||route==="/inquiries"){setState({data:null,loading:false,error:"",fetchedFrom:null});return;}
-  const controller=new AbortController();
-  setState({data:null,loading:true,error:"",fetchedFrom:null});
-  (async()=>{
-   try{
-    const content=await fetchPage(source,controller.signal);
-    let data=parseSource(content,route),fetched=source;
-    if(!controller.signal.aborted)setState({data,loading:false,error:"",fetchedFrom:fetched});
-   }catch(e){if(!controller.signal.aborted)setState({data:null,loading:false,error:String(e?.message||e),fetchedFrom:source});}
-  })();
-  return()=>controller.abort();
- },[source,version]);
+  if(["/search","/inquiries","/saved"].includes(route)){setState({data:null,loading:false,error:""});return;}
+  let active=true;
+  setState({data:null,loading:true,error:""});
+  loadSnapshotRoute(route).then(data=>{if(active)setState({data,loading:false,error:""})}).catch(e=>{if(active)setState({data:null,loading:false,error:String(e.message||e)})});
+  return()=>{active=false};
+ },[route,version]);
  return {...state,refresh};
+}
+function FactualDetail({data,route,onBack}){
+ const item=data.snapshotItem;
+ return <section className="listing-page"><div className="listing-heading"><h1>{item.title}</h1></div>
+ {item.image&&<img style={{width:"100%",maxHeight:300,objectFit:"contain"}} src={item.image} alt=""/>}
+ <p>{item.summary}</p>{item.price&&<h2>{item.price}</h2>}{item.rating&&<p>Rating: {item.rating} ({item.reviewCount||"—"})</p>}
+ <p className="small-muted">Saved listing record. Detailed options or information were not captured. No live lookup or booking is performed.</p>
+ <button onClick={onBack}>Back to list</button> <SourceLink route={route}>Official details (external)</SourceLink></section>;
 }
 function IconButton({label,onClick,children}){return <button type="button" className="icon-button" aria-label={label} onClick={onClick}>{children}</button>;}
 export default function App(){
@@ -118,11 +100,12 @@ export default function App(){
    {route==="/search"?<SearchScreen go={go} query={query} setQuery={setQuery}/>
     :route==="/saved"?<SavedScreen go={go} saved={saved}/>
     :route==="/inquiries"?<InquiriesScreen/>
-    :loading?<div className="loading-screen"><div className="loading-wheel"/><strong>Loading procedures…</strong><small>Reading the original public source</small></div>
+    :loading?<div className="loading-screen"><div className="loading-wheel"/><strong>Loading procedures…</strong><small>Reading saved catalog from GitHub Pages</small></div>
     :error?<ErrorState error={error} refresh={refresh} route={route}/>
     :data&&route==="/"?<HomeScreen data={data} go={go}/>
     :data&&route.startsWith("/district-filter")?<DistrictFilterScreen route={route} data={data} go={go}/>
     :data&&route.startsWith("/search?")?<SearchResultsScreen route={route} data={data} go={go}/>
+    :data?.snapshotItem?<FactualDetail data={data} route={route} onBack={()=>go(data.snapshotItem.type==="hospital"?"/hospitals":data.snapshotItem.type==="article"?"/contents":"/events")}/>
     :data?.detailKind==="events"?<EventScreen route={route} data={data} go={go} isSaved={saved.includes(selectionRoute)} onSave={toggleSave} onConsult={payload=>{setConsultSelection(payload||{});setDialog(true)}}/>
     :data?.detailKind==="hospitals"?<HospitalScreen route={route} data={data} go={go} isSaved={saved.includes(selectionRoute)} onSave={toggleSave} onConsult={payload=>{setConsultSelection(payload||{});setDialog(true)}}/>
     :data?.detailKind==="doctors"?<DoctorScreen route={route} data={data} go={go}/>
