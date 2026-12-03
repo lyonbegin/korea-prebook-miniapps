@@ -1,0 +1,36 @@
+name: HITEL AI Life offline UI verification
+on:
+  push:
+    branches: [feature/hitel-naver-place-analysis-20261129]
+    paths: ['naver-place-analysis/portal/life*','.github/workflows/hitel-life-ui.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check syntax and offline data contracts
+        working-directory: naver-place-analysis/portal
+        run: |
+          node --check life-app.mjs
+          node --check life-model.mjs
+          node life-model.test.mjs
+      - name: Check static UI files
+        working-directory: naver-place-analysis/portal
+        run: |
+          test -s life.html
+          test -s life.css
+          grep -q 'life-app.mjs' life.html
+          grep -q 'life.css' life.html
+          echo 'OFFLINE_UI_CONTRACTS_PASSED'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hitel-ai-life-ui
+          path: naver-place-analysis/portal/
+          retention-days: 14
