@@ -9,6 +9,9 @@ TARGETS={
  'investing':['market','news','alerts'],
  'toss':['navigation','search','market','portfolio','orders'],
  'therich':['dividend','portfolio'],
+ 'moomoo':['screening','market','chart','fundamentals','dividend'],
+ 'etoro':['copy','portfolio','orders'],
+ 'simplywallst':['fundamentals','portfolio'],
 }
 def rows(db,sql,args=()):
     return [dict(r) for r in db.execute(sql,args)]
