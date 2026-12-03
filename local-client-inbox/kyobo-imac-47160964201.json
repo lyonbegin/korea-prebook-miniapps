@@ -1,0 +1,217 @@
+{
+  "version": 1,
+  "results": [
+    {
+      "kind": "kyobo",
+      "task_id": "kyobo-cf3224f4cf9bd13d08f4022654630230f258ec0c0ceb969a5f506feca40f297d",
+      "category_url": "https://store.kyobobook.co.kr/category/domestic/2611/all",
+      "page": 1,
+      "sort": "sel",
+      "per": 20,
+      "category_code": "2611",
+      "response_count": 20,
+      "rows": [
+        {
+          "position": 1,
+          "title": "한국은 어떻게 제조 강국이 되었나",
+          "contributor_display": "권순우",
+          "publisher": "메디치미디어",
+          "isbn": "",
+          "sale_product_id": "S000221774407",
+          "product_code": "9791157068821",
+          "release_date": "20261101"
+        },
+        {
+          "position": 2,
+          "title": "2027 에듀윌 가스기능사 필기 2주끝장+무료특강",
+          "contributor_display": "양성진",
+          "publisher": "에듀윌",
+          "isbn": "",
+          "sale_product_id": "S000220842749",
+          "product_code": "9791136042651",
+          "release_date": "20260814"
+        },
+        {
+          "position": 3,
+          "title": "피복아크용접기능사 실기문제",
+          "contributor_display": "김명선 외",
+          "publisher": "크라운출판사",
+          "isbn": "",
+          "sale_product_id": "S000215030813",
+          "product_code": "9788940649343",
+          "release_date": "20250110"
+        },
+        {
+          "position": 4,
+          "title": "2026 유단자 피복아크용접기능사 필기",
+          "contributor_display": "김병균",
+          "publisher": "미디어몬",
+          "isbn": "",
+          "sale_product_id": "S000218822317",
+          "product_code": "9791124115015",
+          "release_date": "20251120"
+        },
+        {
+          "position": 5,
+          "title": "이산화탄소가스아크 용접기능사 실기",
+          "contributor_display": "김명선 외",
+          "publisher": "크라운출판사",
+          "isbn": "",
+          "sale_product_id": "S000214378451",
+          "product_code": "9788940649107",
+          "release_date": "20250110"
+        },
+        {
+          "position": 6,
+          "title": "가스 텅스텐아크 용접기능사 실기",
+          "contributor_display": "김명선 외",
+          "publisher": "크라운출판사",
+          "isbn": "",
+          "sale_product_id": "S000213691384",
+          "product_code": "9788940648933",
+          "release_date": "20250110"
+        },
+        {
+          "position": 7,
+          "title": "2027 정나나의 화학분석기사 필기 세트",
+          "contributor_display": "정나나",
+          "publisher": "예문사",
+          "isbn": "",
+          "sale_product_id": "S000220853624",
+          "product_code": "9788927463061",
+          "release_date": "20270120"
+        },
+        {
+          "position": 8,
+          "title": "2027 정나나의 화공기사 필기 세트",
+          "contributor_display": "정나나",
+          "publisher": "예문사",
+          "isbn": "",
+          "sale_product_id": "S000220716815",
+          "product_code": "9788927462910",
+          "release_date": "20270120"
+        },
+        {
+          "position": 9,
+          "title": "2027 에듀윌 용접기능사 3종 동시대비 필기·실기 한권끝장+무료특강",
+          "contributor_display": "김정혁",
+          "publisher": "에듀윌",
+          "isbn": "",
+          "sale_product_id": "S000221329548",
+          "product_code": "9791136042521",
+          "release_date": "20260917"
+        },
+        {
+          "position": 10,
+          "title": "2027 가스기사 필기 총정리",
+          "contributor_display": "서상희",
+          "publisher": "일진사",
+          "isbn": "",
+          "sale_product_id": "S000221337255",
+          "product_code": "9788942921126",
+          "release_date": "20270115"
+        },
+        {
+          "position": 11,
+          "title": "2027 한번에 합격하는 화학분석기능사 필기+실기",
+          "contributor_display": "김재호",
+          "publisher": "성안당",
+          "isbn": "",
+          "sale_product_id": "S000221513904",
+          "product_code": "9788931515565",
+          "release_date": "20270106"
+        },
+        {
+          "position": 12,
+          "title": "2027 가스산업기사 필기 총정리",
+          "contributor_display": "서상희",
+          "publisher": "일진사",
+          "isbn": "",
+          "sale_product_id": "S000221337310",
+          "product_code": "9788942921133",
+          "release_date": "20270115"
+        },
+        {
+          "position": 13,
+          "title": "2027 가스기능장 필기 완벽대비",
+          "contributor_display": "서상희",
+          "publisher": "동일출판사",
+          "isbn": "",
+          "sale_product_id": "S000220853636",
+          "product_code": "9788938117731",
+          "release_date": "20260922"
+        },
+        {
+          "position": 14,
+          "title": "진짜 하루만에 이해하는 정유·석유화학 산업",
+          "contributor_display": "배진영 외",
+          "publisher": "티더블유아이지",
+          "isbn": "",
+          "sale_product_id": "S000212571714",
+          "product_code": "9791191590241",
+          "release_date": "20240306"
+        },
+        {
+          "position": 15,
+          "title": "2027 가스산업기사 필기 과년도 출제문제 해설",
+          "contributor_display": "서상희",
+          "publisher": "일진사",
+          "isbn": "",
+          "sale_product_id": "S000221383603",
+          "product_code": "9788942921164",
+          "release_date": "20270120"
+        },
+        {
+          "position": 16,
+          "title": "2027 가스기능사 필기 과년도 출제문제 해설",
+          "contributor_display": "서상희",
+          "publisher": "일진사",
+          "isbn": "",
+          "sale_product_id": "S000221635641",
+          "product_code": "9788942921201",
+          "release_date": "20270110"
+        },
+        {
+          "position": 17,
+          "title": "용접규격(알루미늄): 지상 전투차량",
+          "contributor_display": "정점진",
+          "publisher": "구민사",
+          "isbn": "",
+          "sale_product_id": "S000213154873",
+          "product_code": "9791168753792",
+          "release_date": "20240430"
+        },
+        {
+          "position": 18,
+          "title": "용접규격 철강: 지상 전투차량",
+          "contributor_display": "정점진",
+          "publisher": "구민사",
+          "isbn": "",
+          "sale_product_id": "S000213154863",
+          "product_code": "9791168753808",
+          "release_date": "20240430"
+        },
+        {
+          "position": 19,
+          "title": "2027 가스기능사 필기 총정리",
+          "contributor_display": "서상희",
+          "publisher": "일진사",
+          "isbn": "",
+          "sale_product_id": "S000221583323",
+          "product_code": "9788942921218",
+          "release_date": "20270110"
+        },
+        {
+          "position": 20,
+          "title": "2027 한번에 합격하는 화공기사 기출문제집 필기",
+          "contributor_display": "화공기사연구회",
+          "publisher": "성안당",
+          "isbn": "",
+          "sale_product_id": "S000221513907",
+          "product_code": "9788931515824",
+          "release_date": "20270106"
+        }
+      ]
+    }
+  ]
+}
