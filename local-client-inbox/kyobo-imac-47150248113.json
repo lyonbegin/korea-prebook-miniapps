@@ -1,0 +1,217 @@
+{
+  "version": 1,
+  "results": [
+    {
+      "kind": "kyobo",
+      "task_id": "kyobo-ac557e0dd1daf64cd6526696f8fa8be4f5c715fec0a31dd86424edbcbed5af0a",
+      "category_url": "https://store.kyobobook.co.kr/category/domestic/2609/all",
+      "page": 1,
+      "sort": "sel",
+      "per": 20,
+      "category_code": "2609",
+      "response_count": 20,
+      "rows": [
+        {
+          "position": 1,
+          "title": "AI 2041",
+          "contributor_display": "리카이푸 외",
+          "publisher": "한빛비즈",
+          "isbn": "",
+          "sale_product_id": "S000200641459",
+          "product_code": "9791157846405",
+          "release_date": "20230109"
+        },
+        {
+          "position": 2,
+          "title": "나는 오렌지3로 인공지능한다",
+          "contributor_display": "장병철 외",
+          "publisher": "씨마스",
+          "isbn": "",
+          "sale_product_id": "S000218667435",
+          "product_code": "9791156726340",
+          "release_date": "20251201"
+        },
+        {
+          "position": 3,
+          "title": "진짜 하루만에 이해하는 에너지 산업",
+          "contributor_display": "권효재",
+          "publisher": "티더블유아이지",
+          "isbn": "",
+          "sale_product_id": "S000222096769",
+          "product_code": "9791191590456",
+          "release_date": "20261230"
+        },
+        {
+          "position": 4,
+          "title": "건강의 비밀",
+          "contributor_display": "김연웅",
+          "publisher": "경상대학교출판부",
+          "isbn": "",
+          "sale_product_id": "S000000969765",
+          "product_code": "9788962570489",
+          "release_date": "20121116"
+        },
+        {
+          "position": 5,
+          "title": "게으른 자를 위한 수상한 화학책",
+          "contributor_display": "이광렬",
+          "publisher": "블랙피쉬",
+          "isbn": "",
+          "sale_product_id": "S000212762976",
+          "product_code": "9788968334498",
+          "release_date": "20240325"
+        },
+        {
+          "position": 6,
+          "title": "AI 데이터센터, 국가 경쟁력의 심장",
+          "contributor_display": "이기수 외",
+          "publisher": "아키비스트웍스",
+          "isbn": "",
+          "sale_product_id": "S000221815997",
+          "product_code": "9791124941096",
+          "release_date": "20261028"
+        },
+        {
+          "position": 7,
+          "title": "사라진 질문 찾아드립니다",
+          "contributor_display": "강양구",
+          "publisher": "북트리거",
+          "isbn": "",
+          "sale_product_id": "S000221665515",
+          "product_code": "9791193378861",
+          "release_date": "20261020"
+        },
+        {
+          "position": 8,
+          "title": "과학을 연결하는 최소한의 양자역학",
+          "contributor_display": "김상협",
+          "publisher": "지상의책(갈매나무)",
+          "isbn": "",
+          "sale_product_id": "S000219595684",
+          "product_code": "9791193301098",
+          "release_date": "20260413"
+        },
+        {
+          "position": 9,
+          "title": "AI 역량 교육 AI ON: 생각하는 AI 고급",
+          "contributor_display": "EBS 편집부",
+          "publisher": "한국교육방송공사(EBSi)",
+          "isbn": "",
+          "sale_product_id": "S000222072850",
+          "product_code": "9791143603807",
+          "release_date": "20261112"
+        },
+        {
+          "position": 10,
+          "title": "AI 역량 교육 AI ON: 배우는 AI 초급",
+          "contributor_display": "EBS 편집부",
+          "publisher": "한국교육방송공사(EBSi)",
+          "isbn": "",
+          "sale_product_id": "S000222072842",
+          "product_code": "9791143603784",
+          "release_date": "20261112"
+        },
+        {
+          "position": 11,
+          "title": "벡터 및 텐서: 기초부터 고급 응용까지",
+          "contributor_display": "Daniel Fleisch",
+          "publisher": "학산미디어",
+          "isbn": "",
+          "sale_product_id": "S000221509642",
+          "product_code": "9791185294476",
+          "release_date": "20260930"
+        },
+        {
+          "position": 12,
+          "title": "AI 역량 교육 AI ON: 해보는 AI 중급",
+          "contributor_display": "EBS 편집부",
+          "publisher": "한국교육방송공사(EBSi)",
+          "isbn": "",
+          "sale_product_id": "S000222072848",
+          "product_code": "9791143603791",
+          "release_date": "20261112"
+        },
+        {
+          "position": 13,
+          "title": "나 AI 좋아하나 봐",
+          "contributor_display": "최재운",
+          "publisher": "세번째행성",
+          "isbn": "",
+          "sale_product_id": "S000221836552",
+          "product_code": "9791192585963",
+          "release_date": "20261104"
+        },
+        {
+          "position": 14,
+          "title": "에너지 전쟁: 태양광 신삼국지",
+          "contributor_display": "ARCHE D 외",
+          "publisher": "좋은땅",
+          "isbn": "",
+          "sale_product_id": "S000221806540",
+          "product_code": "9791138868723",
+          "release_date": "20261101"
+        },
+        {
+          "position": 15,
+          "title": "AI Factory",
+          "contributor_display": "박한구",
+          "publisher": "호이테북스",
+          "isbn": "",
+          "sale_product_id": "S000221806184",
+          "product_code": "9791199824225",
+          "release_date": "20261109"
+        },
+        {
+          "position": 16,
+          "title": "정책실의 과학자들",
+          "contributor_display": "박수경 외",
+          "publisher": "21세기북스",
+          "isbn": "",
+          "sale_product_id": "S000219919843",
+          "product_code": "9791173579950",
+          "release_date": "20260507"
+        },
+        {
+          "position": 17,
+          "title": "공학이란 무엇인가",
+          "contributor_display": "성풍현",
+          "publisher": "살림",
+          "isbn": "",
+          "sale_product_id": "S000000721808",
+          "product_code": "9788952227294",
+          "release_date": "20130910"
+        },
+        {
+          "position": 18,
+          "title": "세계사를 바꾼 10가지 감염병",
+          "contributor_display": "조지무쇼",
+          "publisher": "사람과나무사이",
+          "isbn": "",
+          "sale_product_id": "S000217744827",
+          "product_code": "9791194096252",
+          "release_date": "20250925"
+        },
+        {
+          "position": 19,
+          "title": "10대를 위한 글로벌 빅테크 수업",
+          "contributor_display": "안석훈 외",
+          "publisher": "넥스트씨",
+          "isbn": "",
+          "sale_product_id": "S000215553261",
+          "product_code": "9791199067622",
+          "release_date": "20250113"
+        },
+        {
+          "position": 20,
+          "title": "ChatGPT로 수행평가하기",
+          "contributor_display": "오대교 외",
+          "publisher": "북작",
+          "isbn": "",
+          "sale_product_id": "S000220922974",
+          "product_code": "9791138866668",
+          "release_date": "20260723"
+        }
+      ]
+    }
+  ]
+}
