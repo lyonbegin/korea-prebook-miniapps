@@ -60,10 +60,6 @@ jobs:
       matrix:
         include:
           - {name: toss, package: viva.republica.toss}
-          - {name: tradingview, package: com.tradingview.tradingviewapp}
-          - {name: tickeron, package: com.tickeron.mobile}
-          - {name: zulutrade, package: zulu.trade.app}
-          - {name: investing, package: com.fusionmedia.investing}
           - {name: therich, package: io.therich.app}
     steps:
       - uses: actions/checkout@v4
@@ -188,17 +184,8 @@ jobs:
             fi
           done
           python mts-analysis/hub_contract_scan.py --db report/hub-graph.sqlite --report report/hub-contract-candidates.json work/hub-smali/*
-      - name: Compare DEX and disassembly class counts
-        run: |
-          python - <<'PY'
-          import json,pathlib
-          a=json.loads(pathlib.Path('report/static-inventory.json').read_text())
-          b=json.loads(pathlib.Path('report/hub-contract-candidates.json').read_text())
-          expected=sum(part['class_definitions'] for entry in a for part in entry['parts'].values())
-          actual=b['counts']['classes']
-          if expected!=actual: raise SystemExit(f'class coverage mismatch: {actual}/{expected}')
-          print(f'Class coverage: {actual}/{expected}; module boundaries remain candidates')
-          PY
+      - name: Reconcile root and embedded DEX class counts
+        run: python mts-analysis/reconcile_dex_scope.py --db report/hub-graph.sqlite --static report/static-inventory.json --output report/dex-scope.json work/*.apk
       - uses: actions/upload-artifact@v4
         if: always()
         with:
