@@ -22,18 +22,48 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - uses: actions/download-artifact@v4
-        with:
-          run-id: 46989867131
-          github-token: ${{ github.token }}
-          name: kyobo-live-catalog
-          path: base-catalog/
-      - uses: actions/download-artifact@v4
-        with:
-          run-id: 46989867131
-          github-token: ${{ github.token }}
-          name: scribd-live-pool
-          path: base-scribd/
+      - name: Restore newest unified checkpoint or verified seed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          mkdir -p base-catalog base-scribd
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=kyobo-local-unified-db&per_page=50" --jq '[.artifacts[] | select(.expired == false and .workflow_run.head_branch == "feature/kyobo-catalog-discovery-20261129")][0].workflow_run.id // empty')
+          if [ -n "$id" ]; then
+            gh run download "$id" --name kyobo-local-unified-db --dir base-catalog
+            cp base-catalog/scribd_pool.sqlite3 base-scribd/
+          else
+            gh run download 46989867131 --name kyobo-live-catalog --dir base-catalog
+            gh run download 46989867131 --name scribd-live-pool --dir base-scribd
+          fi
+      - name: Isolated end-to-end import regression test
+        shell: bash
+        run: |
+          mkdir -p /tmp/local-coordinator-test
+          cp -r base-catalog base-scribd scripts /tmp/local-coordinator-test/
+          cd /tmp/local-coordinator-test
+          python scripts/kyobo-pipeline/19_local_coordinator.py
+          python - <<'PY'
+          import json, pathlib
+          p=pathlib.Path("local-client-inbox");p.mkdir(exist_ok=True)
+          jobs=json.load(open("local-coordinator-out/jobs.json"))
+          k=jobs["kyobo"][0]
+          k.update(category_code=k["category_url"].split("/")[-2],per=20,response_count=20,rows=[{"position":i+1,"title":"SYNTHETIC TEST ONLY "+str(i),"sale_product_id":"test-local-"+str(i)} for i in range(20)])
+          s=jobs["scribd"][0]
+          s.update(source_document_count=40,rows=[{"id":str(1000+i),"title":"SYNTHETIC TEST ONLY "+str(i),"reader_url":"https://www.scribd.com/document/"+str(1000+i)+"/test","result_rank":i+1} for i in range(10)])
+          (p/"synthetic.json").write_text(json.dumps({"version":1,"results":[k,s]}))
+          pathlib.Path("local-coordinator-out/summary.json").rename("before.json")
+          PY
+          rm -rf local-coordinator-out
+          python scripts/kyobo-pipeline/19_local_coordinator.py
+          python - <<'PY'
+          import json
+          b=json.load(open("before.json"));a=json.load(open("local-coordinator-out/summary.json"))
+          assert a["accepted_kyobo_pages"]==1 and a["accepted_scribd_queries"]==1
+          assert a["catalog_rows"]==b["catalog_rows"]+20 and a["candidates"]==b["candidates"]+10
+          print("PASS: synthetic 20 Kyobo records + 10 Scribd candidates merged in isolated test only")
+          PY
+          rm -rf /tmp/local-coordinator-test
       - name: Validate results and build next local task batches
         run: python scripts/kyobo-pipeline/19_local_coordinator.py
       - uses: actions/upload-artifact@v4
