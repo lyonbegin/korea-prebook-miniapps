@@ -1,0 +1,217 @@
+{
+  "version": 1,
+  "results": [
+    {
+      "kind": "kyobo",
+      "task_id": "kyobo-9d6ef54257a1ac0cf5f5393c9ff65bc8ac1a47cbbea9b70576d8ef598c2b551d",
+      "category_url": "https://store.kyobobook.co.kr/category/domestic/2615/all",
+      "page": 1,
+      "sort": "sel",
+      "per": 20,
+      "category_code": "2615",
+      "response_count": 20,
+      "rows": [
+        {
+          "position": 1,
+          "title": "2027 속전속결 전기기능사 필기 이론",
+          "contributor_display": "전병칠",
+          "publisher": "(주)다산에듀",
+          "isbn": "",
+          "sale_product_id": "S000221776914",
+          "product_code": "9791173432781",
+          "release_date": "20260921"
+        },
+        {
+          "position": 2,
+          "title": "2027 에듀윌 전기기사 필기 한권끝장+무료특강",
+          "contributor_display": "에듀윌 전기수험연구소",
+          "publisher": "에듀윌",
+          "isbn": "",
+          "sale_product_id": "S000221109334",
+          "product_code": "9791136043009",
+          "release_date": "20260901"
+        },
+        {
+          "position": 3,
+          "title": "2027 에듀윌 전기기능사 필기 한권끝장 (핵심이론+8개년 기출)",
+          "contributor_display": "유치형 외",
+          "publisher": "에듀윌",
+          "isbn": "",
+          "sale_product_id": "S000221847733",
+          "product_code": "9791136044778",
+          "release_date": "20261105"
+        },
+        {
+          "position": 4,
+          "title": "2027 에듀윌 전기기사 필기 7+3개년 기출문제집",
+          "contributor_display": "에듀윌 전기수험연구소",
+          "publisher": "에듀윌",
+          "isbn": "",
+          "sale_product_id": "S000221061982",
+          "product_code": "9791136043566",
+          "release_date": "20260901"
+        },
+        {
+          "position": 5,
+          "title": "VLA 로보틱스 입문",
+          "contributor_display": "김병규",
+          "publisher": "위키북스",
+          "isbn": "",
+          "sale_product_id": "S000221895070",
+          "product_code": "9791158397135",
+          "release_date": "20261117"
+        },
+        {
+          "position": 6,
+          "title": "2027 D60-1 전기기사 필기",
+          "contributor_display": "검정연구회",
+          "publisher": "엔트미디어",
+          "isbn": "",
+          "sale_product_id": "S000221367605",
+          "product_code": "9791192810935",
+          "release_date": "20261030"
+        },
+        {
+          "position": 7,
+          "title": "2027 이기적 전기기능사 필기 이론+기출문제",
+          "contributor_display": "이재일",
+          "publisher": "영진닷컴",
+          "isbn": "",
+          "sale_product_id": "S000221369414",
+          "product_code": "9788931484199",
+          "release_date": "20270104"
+        },
+        {
+          "position": 8,
+          "title": "반도체 빅히스토리",
+          "contributor_display": "박근주",
+          "publisher": "동아시아",
+          "isbn": "",
+          "sale_product_id": "S000221904607",
+          "product_code": "9788962627374",
+          "release_date": "20261111"
+        },
+        {
+          "position": 9,
+          "title": "2027 에듀윌 전기산업기사 필기 7개년 기출문제집",
+          "contributor_display": "에듀윌 전기수험연구소",
+          "publisher": "에듀윌",
+          "isbn": "",
+          "sale_product_id": "S000221061992",
+          "product_code": "9791136043573",
+          "release_date": "20260901"
+        },
+        {
+          "position": 10,
+          "title": "한눈에 보는 AI 반도체 산업",
+          "contributor_display": "MrTrigger",
+          "publisher": "한빛미디어",
+          "isbn": "",
+          "sale_product_id": "S000219545154",
+          "product_code": "9791175790407",
+          "release_date": "20260331"
+        },
+        {
+          "position": 11,
+          "title": "기초 로봇공학",
+          "contributor_display": "오가와 코이치 외",
+          "publisher": "성안당",
+          "isbn": "",
+          "sale_product_id": "S000000556176",
+          "product_code": "9788931505825",
+          "release_date": "20210820"
+        },
+        {
+          "position": 12,
+          "title": "2027 새로운 출제기준에 따른 전기기능사 필기",
+          "contributor_display": "검정연구회",
+          "publisher": "동일출판사",
+          "isbn": "",
+          "sale_product_id": "S000221811628",
+          "product_code": "9788938117915",
+          "release_date": "20261215"
+        },
+        {
+          "position": 13,
+          "title": "진짜 하루만에 이해하는 반도체 산업",
+          "contributor_display": "박진성",
+          "publisher": "티더블유아이지",
+          "isbn": "",
+          "sale_product_id": "S000200742718",
+          "product_code": "9791191590128",
+          "release_date": "20230206"
+        },
+        {
+          "position": 14,
+          "title": "2027 이기적 정보통신기사 필기+실기 올인원",
+          "contributor_display": "안영준 외",
+          "publisher": "영진닷컴",
+          "isbn": "",
+          "sale_product_id": "S000221519139",
+          "product_code": "9788931484366",
+          "release_date": "20261022"
+        },
+        {
+          "position": 15,
+          "title": "2027 완벽대비 전기기사필기 5주완성",
+          "contributor_display": "전기기사수험연구회",
+          "publisher": "한솔아카데미",
+          "isbn": "",
+          "sale_product_id": "S000221760805",
+          "product_code": "9791166549458",
+          "release_date": "20270107"
+        },
+        {
+          "position": 16,
+          "title": "2027 20년간 전기기사 필기 기출문제집 + 동영상강의",
+          "contributor_display": "검정연구회",
+          "publisher": "동일출판사",
+          "isbn": "",
+          "sale_product_id": "S000221383616",
+          "product_code": "9788938117830",
+          "release_date": "20261110"
+        },
+        {
+          "position": 17,
+          "title": "기초전자기학",
+          "contributor_display": "David j. Griffiths",
+          "publisher": "북스힐",
+          "isbn": "",
+          "sale_product_id": "S000215822530",
+          "product_code": "9791159716683",
+          "release_date": "20250310"
+        },
+        {
+          "position": 18,
+          "title": "2027 속전속결 전기기능장 필기 이론서",
+          "contributor_display": "전병칠",
+          "publisher": "(주)다산에듀",
+          "isbn": "",
+          "sale_product_id": "S000221776917",
+          "product_code": "9791173434266",
+          "release_date": "20261008"
+        },
+        {
+          "position": 19,
+          "title": "2026 에듀윌 전기 전기기사 실기 20개년 기출문제집",
+          "contributor_display": "에듀윌 전기수험연구소",
+          "publisher": "에듀윌",
+          "isbn": "",
+          "sale_product_id": "S000218881731",
+          "product_code": "9791136040749",
+          "release_date": "20260105"
+        },
+        {
+          "position": 20,
+          "title": "짜릿짜릿 전자회로 DIY",
+          "contributor_display": "찰스 플랫",
+          "publisher": "인사이트",
+          "isbn": "",
+          "sale_product_id": "S000201187039",
+          "product_code": "9788966263622",
+          "release_date": "20230309"
+        }
+      ]
+    }
+  ]
+}
