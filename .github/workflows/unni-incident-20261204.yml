@@ -1,0 +1,55 @@
+name: UNNI read-only live incident diagnosis
+on:
+  push:
+    branches: [diagnostic/unni-live-20261204]
+    paths: [".github/workflows/unni-incident-20261204.yml"]
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    container: mcr.microsoft.com/playwright:v1.51.1-noble
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save --no-audit --no-fund playwright@1.51.1
+      - name: Probe live API and browser (no deployments, no private requests)
+        run: |
+          mkdir -p incident
+          node <<'JS'
+          const {chromium}=require('playwright');
+          const api='https://unni-mobile-api-production.up.railway.app';
+          const site='https://lyonbegin.github.io/korea-prebook-miniapps/unni/';
+          (async()=>{
+            const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+            const req=await browser.newContext();
+            try{
+              await Promise.all(['/health','/cache/status','/catalog/status','/gateway/public-web/us','/gateway/public-web/us/hospitals','/gateway/public-web/us/events'].map(async path=>{
+                try{
+                  const start=Date.now(),r=await req.request.get(api+path,{headers:{Origin:'https://lyonbegin.github.io',Accept:path.includes('gateway')?'text/html':'application/json','Accept-Language':'en'},timeout:20000});
+                  const b=await r.text();console.log('HTTP',JSON.stringify({path,status:r.status(),ms:Date.now()-start,cors:r.headers()['access-control-allow-origin'],cache:r.headers()['x-cache'],bytes:b.length,body:path.includes('gateway')?b.slice(0,300):b.slice(0,2200),eventLinks:(b.match(/href="\/us\/events\/\d+/g)||[]).length}));
+                }catch(e){console.log('HTTP_ERROR',path,e.message);}
+              }));
+              for(const [label,viewport] of [['mobile',{width:390,height:844}],['desktop',{width:1178,height:501}]]){
+                const page=await browser.newPage({viewport,isMobile:label==='mobile',hasTouch:label==='mobile'});
+                page.on('pageerror',e=>console.log('PAGE_ERROR',label,e.message));
+                page.on('requestfailed',r=>{if(r.url().includes('railway.app')||r.url().includes('github.io'))console.log('REQUEST_FAILED',label,r.url(),r.failure()?.errorText)});
+                page.on('response',r=>{if(r.url().includes('railway.app')||r.url().includes('github.io'))console.log('BROWSER_HTTP',label,r.status(),r.url())});
+                for(const route of ['','#/hospitals','#/events']){
+                  try{
+                    await page.goto(site+route,{waitUntil:'domcontentloaded',timeout:25000});
+                    await page.waitForFunction(()=>document.querySelector('.offer-card,.clinic-card')||document.body.innerText.includes('Original data unavailable'),{},{timeout:25000}).catch(()=>{});
+                    console.log('UI',JSON.stringify({label,route,url:page.url(),offers:await page.locator('.offer-card').count(),clinics:await page.locator('.clinic-card').count(),text:(await page.locator('body').innerText()).slice(0,700)}));
+                    await page.screenshot({path:'incident/'+label+'-'+(route.replace(/[^a-z]/g,'')||'home')+'.png',fullPage:false});
+                  }catch(e){console.log('UI_ERROR',label,route,e.message)}
+                }
+                await page.close();
+              }
+            }finally{await browser.close()}
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: incident-screenshots
+          path: incident/
