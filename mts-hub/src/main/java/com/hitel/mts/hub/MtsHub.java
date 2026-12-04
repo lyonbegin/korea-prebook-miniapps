@@ -7,10 +7,10 @@ import java.util.concurrent.CompletionStage;
 public final class MtsHub implements AutoCloseable {
     public enum Feature {
         HOME, SEARCH, QUOTES, PORTFOLIO, CHART, STRATEGY, IDEAS, ALERTS,
-        AGENT_CATALOG, AGENT_PERFORMANCE, COPY_CONFIGURATION, INVESTOR_PROFILES,
-        NEWS, CALENDAR, SCREENING, FLOW, FUNDAMENTALS, DIVIDEND
+        AGENT_CATALOG, AGENT_PERFORMANCE, COPY_CONFIGURATION,
+        NEWS, CALENDAR, FUNDAMENTALS, DIVIDEND
     }
-    public enum Engine { NATIVE, REACT_NATIVE, FLUTTER, HYBRID }
+    public enum Engine { NATIVE, REACT_NATIVE, HYBRID }
     public record Instrument(String market, String symbol) {
         public Instrument {
             if (market == null || market.isBlank() || symbol == null || symbol.isBlank())
@@ -38,6 +38,8 @@ public final class MtsHub implements AutoCloseable {
         CompletionStage<Result> execute(Request request);
         @Override void close();
     }
+    private static final Set<String> ACTIVE_MODULES = Set.of(
+        "toss", "tradingview", "tickeron", "zulutrade", "investing", "simplywallst", "therich");
     private final Map<Feature,Module> routes = new EnumMap<>(Feature.class);
     private final Map<String,Module> modules = new LinkedHashMap<>();
     private final Set<Module> initialized = Collections.newSetFromMap(new IdentityHashMap<>());
@@ -48,7 +50,7 @@ public final class MtsHub implements AutoCloseable {
         Objects.requireNonNull(module);
         String id = Objects.requireNonNull(module.id());
         Set<Feature> features = Set.copyOf(module.features());
-        if (id.isBlank() || features.isEmpty() || modules.containsKey(id))
+        if (!ACTIVE_MODULES.contains(id) || features.isEmpty() || modules.containsKey(id))
             throw new IllegalArgumentException("Invalid or duplicate module: " + id);
         for (Feature f : features) {
             if (routes.containsKey(f)) throw new IllegalArgumentException("Duplicate route: " + f);
