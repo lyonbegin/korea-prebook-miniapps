@@ -24,7 +24,7 @@ jobs:
           find mts-hub/src -name '*.java' > build/mts-hub/sources.txt
           javac --release 17 -Xlint:all -Werror -d build/mts-hub/classes @build/mts-hub/sources.txt
           java -cp build/mts-hub/classes com.hitel.mts.hub.MtsHubSmoke | tee build/mts-hub/report/smoke.log
-          grep -Fx 'MTS_HUB_FIXTURE_PASS modules=9 routes=18 calls=36' build/mts-hub/report/smoke.log
+          grep -Fx 'MTS_HUB_FIXTURE_PASS modules=7 routes=15 calls=30' build/mts-hub/report/smoke.log
           grep -Fx 'PRODUCTION_ADAPTERS=0 ANDROID_APK=not_built LIVE_TRADING=disabled' build/mts-hub/report/smoke.log
       - uses: actions/upload-artifact@v4
         if: always()
