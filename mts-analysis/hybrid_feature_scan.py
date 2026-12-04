@@ -3,8 +3,6 @@ import argparse,collections,json,pathlib,re,zipfile,io,hashlib
 PATTERNS={
  'therich':r'dividend|payout|yield|distribution|배당|配当',
  'zulutrade':r'copy.?trad|copy.?portfolio|follow.?trad|follower|copy.?strateg|social.?trad|카피',
- 'etoro':r'copy.?trad|copy.?portfolio|social.?trad|follow.?trad',
- 'moomoo':r'screener|screening|valuation|dividend|market.?flow',
  'toss':r'securities|brokerage|stock|investing|증권|주식'
 }
 PRINTABLE=re.compile(rb'[\x20-\x7e]{5,}')
