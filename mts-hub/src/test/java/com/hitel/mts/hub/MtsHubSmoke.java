@@ -38,12 +38,12 @@ public final class MtsHubSmoke {
             new Fixture("tickeron",HYBRID,AGENT_CATALOG,AGENT_PERFORMANCE),
             new Fixture("zulutrade",REACT_NATIVE,COPY_CONFIGURATION),
             new Fixture("investing",NATIVE,NEWS,CALENDAR),
-            new Fixture("moomoo",FLUTTER,SCREENING,FLOW),
-            new Fixture("etoro",HYBRID,INVESTOR_PROFILES),
             new Fixture("simplywallst",HYBRID,FUNDAMENTALS),
             new Fixture("therich",REACT_NATIVE,DIVIDEND));
         for(Fixture f:fs)hub.register(f);
-        rejects(()->hub.register(new Fixture("duplicate",NATIVE,HOME)),IllegalArgumentException.class);
+        rejects(()->hub.register(new Fixture("toss",NATIVE,HOME)),IllegalArgumentException.class);
+        rejects(()->hub.register(new Fixture("moomoo",NATIVE,HOME)),IllegalArgumentException.class);
+        rejects(()->hub.register(new Fixture("etoro",NATIVE,HOME)),IllegalArgumentException.class);
         check(hub.availableFeatures().size()==MtsHub.Feature.values().length,"route coverage");
         MtsHub.Instrument stock=new MtsHub.Instrument("KRX","005930");
         int calls=0;
