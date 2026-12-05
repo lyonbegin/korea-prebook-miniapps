@@ -190,3 +190,25 @@ class FirstPartyInquiryTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(valid.preferred_time.hour,15)
         with self.assertRaises(ValidationError):
             PreferredDate.model_validate({"date":"2020-01-01","time":"08:00"})
+
+
+class SafePublicSearchPostTest(unittest.TestCase):
+    def request(self, extra=None):
+        headers=[(b"content-type",b"application/json")]
+        for k,v in (extra or {}).items():headers.append((k.lower().encode(),v.encode()))
+        scope={"type":"http","asgi":{"version":"3.0","spec_version":"2.3"},"http_version":"1.1","method":"POST","scheme":"https","path":"/","raw_path":b"/","query_string":b"","headers":headers,"client":("127.0.0.1",1234),"server":("example.test",443)}
+        return Request(scope)
+    def test_accepts_only_public_bounded_service_offer_search(self):
+        body=json.dumps({"keyword":"","filters":{"hospital":{}},"pagination":{"pageIndex":0,"pageSize":20,"sort":"RECOMMENDATION"}}).encode()
+        self.assertTrue(safe_public_search_post("public-web","api/solar/display/search-view/web/service-offers",self.request(),body))
+    def test_rejects_other_paths_and_private_credentials(self):
+        body=json.dumps({"keyword":"","filters":{"hospital":{}},"pagination":{"pageIndex":0,"pageSize":20,"sort":"RECOMMENDATION"}}).encode()
+        self.assertFalse(safe_public_search_post("public-web","api/solar/search/hospitals",self.request(),body))
+        self.assertFalse(safe_public_search_post("public-web","api/solar/display/search-view/web/service-offers",self.request({"cookie":"session=x"}),body))
+        self.assertFalse(safe_public_search_post("public-web","api/solar/display/search-view/web/service-offers",self.request({"authorization":"Bearer x"}),body))
+    def test_rejects_unbounded_or_unknown_payload(self):
+        body=json.dumps({"keyword":"","filters":{"hospital":{}},"pagination":{"pageIndex":0,"pageSize":100,"sort":"RECOMMENDATION"}}).encode()
+        self.assertFalse(safe_public_search_post("public-web","api/solar/display/search-view/web/service-offers",self.request(),body))
+        body=json.dumps({"keyword":"","filters":{"userId":"123"},"pagination":{"pageIndex":0,"pageSize":20,"sort":"RECOMMENDATION"}}).encode()
+        self.assertFalse(safe_public_search_post("public-web","api/solar/display/search-view/web/service-offers",self.request(),body))
+        self.assertFalse(safe_public_search_post("public-web","api/solar/display/search-view/web/service-offers",self.request(),b"x"*20000))
