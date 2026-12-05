@@ -1,0 +1,25 @@
+name: UNNI inspect public page redirect destinations
+on:
+  push:
+    branches: [feature/unni-db-first-20261204]
+    paths: ['unni-global-clone/backend/scripts/db_redirect_probe.py','.github/workflows/unni-db-redirect-probe.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: unni-redirect-diagnosis
+  cancel-in-progress: false
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python -m pip install requests beautifulsoup4
+          python -u unni-global-clone/backend/scripts/db_redirect_probe.py --out redirect-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unni-public-redirect-evidence
+          path: redirect-evidence/
