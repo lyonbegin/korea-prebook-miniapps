@@ -51,14 +51,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git clone --depth=1 --branch gh-pages --single-branch "https://x-access-token:\${GH_TOKEN}@github.com/\${GITHUB_REPOSITORY}.git" /tmp/unni-pages
+          git clone --depth=1 --branch gh-pages --single-branch "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" /tmp/unni-pages
           test -s "$UNNI_SEED"
       - name: Restore the last GitHub-hosted PostgreSQL snapshot
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          remote="https://x-access-token:\${GH_TOKEN}@github.com/\${GITHUB_REPOSITORY}.git"
+          remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           if git ls-remote --exit-code --heads "$remote" unni-db-state >/dev/null 2>&1; then
             git clone --depth=1 --branch unni-db-state "$remote" /tmp/unni-db-state
             if test -s /tmp/unni-db-state/db/unni-catalog.dump; then
