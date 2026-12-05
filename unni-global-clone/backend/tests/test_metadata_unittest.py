@@ -104,7 +104,7 @@ class PublicMetadataTest(unittest.TestCase):
                          [row[0] for row in rows])
     def test_hospital_doctor_profile_link(self):
         records=public_doctors_in_hospital(BeautifulSoup(HOSPITAL_DOCTORS,"html.parser"))
-        self.assertEqual(records,[{"id":"1502","name":"Seungmin Yoo"}])
+        self.assertEqual(records,[{"id":"1502","name":"Seungmin Yoo","attributes":{}}])
         self.assertEqual(public_doctors_in_hospital(BeautifulSoup(HOSPITAL,"html.parser")),[])
     def test_ssr_doctor_roster_is_extracted_with_public_attributes(self):
         records=public_doctors_in_hospital(BeautifulSoup(SSR_HOSPITAL_DOCTORS,"html.parser"))
