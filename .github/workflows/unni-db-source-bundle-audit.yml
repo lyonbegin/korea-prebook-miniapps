@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: unni-db-first
+  group: unni-source-audit
   cancel-in-progress: false
 jobs:
   inspect:
