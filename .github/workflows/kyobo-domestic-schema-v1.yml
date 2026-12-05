@@ -1,0 +1,44 @@
+name: Kyobo domestic SQL schema and existing data migration
+on:
+  push:
+    branches: [feature/kyobo-catalog-discovery-20261129]
+    paths: [.github/workflows/kyobo-domestic-schema-v1.yml]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: kyobo-domestic-schema-v1
+  cancel-in-progress: false
+jobs:
+  migrate:
+    if: github.repository == 'lyonbegin/korea-prebook-miniapps' && github.actor == 'lyonbegin' && github.event_name == 'push' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore pinned successful existing catalog without provider requests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run download 47207870938 -n kyobo-local-unified-db -D legacy
+          test -f legacy/catalog_records.json
+          python scripts/kyobo-pipeline/20_domestic_schema.py --legacy legacy --out domestic-db
+          python - <<'PY'
+          import json,sqlite3
+          from pathlib import Path
+          s=json.loads(Path("domestic-db/schema-summary.json").read_text())
+          assert s["rankings"]==3948 and s["books"]==3239 and s["categories"]==648
+          assert s["legacy_recorded_pages"]==203 and s["legacy_pages_without_rows"]==3
+          for p in Path("domestic-db").glob("*.sqlite3"):
+              with sqlite3.connect(p) as db:
+                  print("SQL_TABLES",p.name,[x[0] for x in db.execute("select name from sqlite_master where type='table' order by name")])
+                  db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+          print("MIGRATION_VERIFIED",json.dumps(s,ensure_ascii=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kyobo-domestic-sql-v1
+          path: domestic-db/
+          if-no-files-found: error
+          retention-days: 30
