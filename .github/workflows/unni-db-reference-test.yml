@@ -2,7 +2,7 @@ name: UNNI DB reference ingestion unit tests
 on:
   push:
     branches: [feature/unni-db-first-20261204]
-    paths: ['unni-global-clone/backend/app/catalog_refs.py','unni-global-clone/backend/app/metadata_ingest.py','unni-global-clone/backend/scripts/db_reconcile.py','unni-global-clone/backend/tests/test_db_reconcile_unittest.py','unni-global-clone/backend/tests/test_metadata_unittest.py','unni-global-clone/backend/app/main.py','unni-global-clone/backend/tests/test_catalog_refs.py','.github/workflows/unni-db-reference-test.yml']
+    paths: ['unni-global-clone/backend/app/catalog_refs.py','unni-global-clone/backend/app/metadata_ingest.py','unni-global-clone/backend/scripts/db_reconcile.py','unni-global-clone/backend/scripts/db_pagination_collect.py','unni-global-clone/backend/tests/test_db_pagination_unittest.py','unni-global-clone/backend/tests/test_db_reconcile_unittest.py','unni-global-clone/backend/tests/test_metadata_unittest.py','unni-global-clone/backend/app/main.py','unni-global-clone/backend/tests/test_catalog_refs.py','.github/workflows/unni-db-reference-test.yml']
 permissions:
   contents: read
 jobs:
@@ -20,3 +20,4 @@ jobs:
           python -m unittest discover -s tests -p 'test_*unittest.py'
           python -m unittest discover -s tests -p 'test_catalog_refs.py'
           python -m unittest discover -s tests -p 'test_db_reconcile_unittest.py'
+          python -m unittest discover -s tests -p 'test_db_pagination_unittest.py'

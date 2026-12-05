@@ -1,8 +1,5 @@
 name: UNNI verify real pagination and finish public SQL acquisition
 on:
-  push:
-    branches: [feature/unni-db-first-20261204]
-    paths: ['unni-global-clone/backend/scripts/db_pagination_collect.py','.github/workflows/unni-db-pagination-collect.yml']
   workflow_dispatch:
 permissions:
   contents: read

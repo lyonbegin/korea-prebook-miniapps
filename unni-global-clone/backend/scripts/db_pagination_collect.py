@@ -37,7 +37,10 @@ def page(route,kind):
                 pg=pp.get("initialPagination",{})
                 info={k:pg.get(k) for k in ("offset","limit","total","hasMore") if k in pg}
                 for item in pp.get("initialPages",[]):
-                    if isinstance(item,dict) and item.get("id"):articles.add("/us/contents/"+str(item["id"]))
+                    if isinstance(item,dict) and item.get("id"):
+                        article_id=str(item["id"])
+                        articles.add("/us/contents/"+article_id)
+                        ids.add(("contents",article_id))
             elif kind=="hospitals":
                 info["hospitalSearchParams"]=pp.get("hospitalSearchParams",{})
                 queries=pp.get("dehydratedState",{}).get("queries",[])
@@ -59,6 +62,21 @@ def page(route,kind):
         except Exception as e:row["parse_error"]=str(e)[:160]
     row["ids"]=len(ids);row["articles"]=len(articles);row["pagination"]=info
     return row,ids,articles
+def pagination_confirmed(kind,key,value,meta,ids,base_ids,status_code=200):
+    """Require a distinct returned ID set and the source's own offset to advance."""
+    if status_code!=200 or not ids or not (ids-base_ids):
+        return False
+    if kind=="events":
+        return key=="start" and meta.get("start")==value
+    if kind=="contents":
+        return key=="offset" and meta.get("offset")==value
+    if kind=="hospitals":
+        queries=meta.get("queries",[])
+        if not queries:return False
+        q=queries[0]
+        return key=="start" and (value in q.get("pageParams",[]) or q.get("pageMeta",{}).get("start")==value)
+    return False
+
 def norm(s):
     u=urlsplit(s);return u.path+"?"+urlencode(sorted(parse_qsl(u.query)))
 def main():
@@ -85,16 +103,17 @@ def main():
     blocked=None
     # Baseline pages and SSR pagination metadata.
     for kind,rs in routes.items():
-        row,ids,arts=page(rs[0],kind);append(out,"pagination.jsonl",row);all_ids[kind]|={i for k,i in ids};article_paths|=arts
+        row,ids,arts=page(rs[0],kind);append(out,"pagination.jsonl",row);all_ids[kind] |= ids;article_paths|=arts
         print("PAGINATION_BASE",json.dumps(row,ensure_ascii=False),flush=True)
         if row.get("http") in (401,403,429):blocked=f"source_denial_{row['http']}";break
         summary_pages[kind]=row.get("pagination",{})
     # Verify actual URL parameters against changed SSR IDs and offset/page metadata.
-    probes={
-      "events":[("start",20),("start",40),("start",71),("offset",20),("page",2)],
-      "hospitals":[("start",20),("offset",20),("page",2),("page",1),("pageNumber",2),("size",20),("pageSize",20)],
-      "contents":[("offset",20),("offset",40),("page",2),("start",20)]
-    }
+    # List URL query parameters are not the client's infinite-query pageParam.
+    # The hospital list uses GET /api/solar/search/hospitals; contents use the
+    # public Notion pages API. Those are handled by dedicated, evidence-based
+    # collectors. Only keep one SSR start probe for events, and require its
+    # actual pageProps start value to change before continuing.
+    probes={"events":[("start",20)],"hospitals":[],"contents":[]}
     working={}
     for kind in routes:
         basepath=routes[kind][0];base_ids=set(all_ids[kind])
@@ -103,17 +122,11 @@ def main():
             row,ids,arts=page(route,kind);append(out,"pagination.jsonl",row);article_paths|=arts
             delta=ids-base_ids
             meta=row.get("pagination",{})
-            confirmed=bool(delta and row.get("http")==200)
-            if kind=="events" and key=="start":confirmed=confirmed and meta.get("start")==value
-            if kind=="contents" and key=="offset":confirmed=confirmed and meta.get("offset")==value
-            if kind=="hospitals":
-                # Require a changed page plus a pageParam or start value that confirms offset.
-                q=meta.get("queries",[])
-                confirmed=confirmed and bool(q) and (value in q[0].get("pageParams",[]) or q[0].get("pageMeta",{}).get("start")==value)
+            confirmed=pagination_confirmed(kind,key,value,meta,ids,base_ids,row.get("http"))
             print("PAGINATION_PROBE",json.dumps({"kind":kind,"key":key,"value":value,"http":row.get("http"),"base_ids":len(base_ids),"new_ids":len(delta),"meta":meta,"confirmed":confirmed},ensure_ascii=False),flush=True)
             if confirmed:
                 working[kind]=(key,value,route,ids)
-                all_ids[kind]|={i for k,i in ids}
+                all_ids[kind] |= ids
                 break
             if row.get("http") in (401,403,429):blocked=f"source_denial_{row['http']}";break
         if blocked:break
@@ -132,14 +145,14 @@ def main():
             print("PAGINATION_PROGRESS",json.dumps({"kind":kind,"offset":offset,"total":total,"ids":len(newids),"new":len(delta),"http":row.get("http")}),flush=True)
             if row.get("http") in (401,403,429):blocked=f"source_denial_{row['http']}";break
             if row.get("http")!=200 or not delta:break
-            all_ids[kind]|={i for k,i in newids}
+            all_ids[kind] |= newids
             if kind=="contents":
                 pg=row.get("pagination",{})
                 if pg.get("hasMore") is False:break
             time.sleep(.25)
     # All visible IDs from every verified page plus previously observed known IDs.
     discovered={(k,i) for k,vals in all_ids.items() for i in vals}
-    new=sorted(discovered-known,key=lambda x:(0 if x[0]=="hospitals" else 1 if x[0]=="events" else 2,int(x[1])))
+    new=sorted((x for x in discovered-known if x[0] in ("events","hospitals")),key=lambda x:(0 if x[0]=="hospitals" else 1,int(x[1])))
     save(out,"discovered.json",{"ids":sorted(discovered),"new":new,"articles":sorted(article_paths),"verified_pagination":{k:v[0] for k,v in working.items()},"totals":summary_pages})
     print("DISCOVERY_TOTAL",json.dumps({"ids":dict((k,len(v)) for k,v in all_ids.items()),"new":dict(Counter(k for k,i in new)),"articles":len(article_paths),"pagination":{k:v[0] for k,v in working.items()},"blocked":blocked}),flush=True)
     # Write new hospital/event details and then enrich every observed clinic roster.
