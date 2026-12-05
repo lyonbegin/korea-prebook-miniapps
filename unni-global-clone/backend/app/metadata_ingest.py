@@ -142,20 +142,47 @@ def get_option_rows(soup,event_id,url,raw_html=None):
                 break
     return rows[:150]
 def public_doctors_in_hospital(soup):
-    """Public physician cards on the original clinic page; never patient data."""
+    """Public physician roster from SSR pageProps plus visible cards; never patient data."""
     found,seen=[],set()
+    def add(identifier,name,attributes=None):
+        identifier=str(identifier or "").strip()
+        name=clean(name)
+        if not re.fullmatch(r"\d{1,12}",identifier) or not name or len(name)>90:
+            return
+        if re.search(r"clinic|hospital|review|download|sign.?up|log.?in",name,re.I):
+            return
+        row={"id":identifier,"name":name,"attributes":attributes or {}}
+        if identifier in seen:
+            for prior in found:
+                if prior["id"]==identifier:
+                    prior["attributes"].update(row["attributes"])
+                    if len(row["name"])>len(prior["name"]):prior["name"]=row["name"]
+                    break
+            return
+        seen.add(identifier);found.append(row)
+    # Current UNNI SSR exposes the public clinic roster in pageProps.data.doctors.
+    # Keep the visible DOM selector as a fallback for alternate page variants.
+    tag=soup.select_one("script#__NEXT_DATA__")
+    if tag:
+        try:
+            payload=json.loads(tag.string or tag.get_text())
+            page=payload.get("props",{}).get("pageProps",{})
+            doctors=page.get("data",{}).get("doctors",[])
+            if isinstance(doctors,list):
+                allowed=("majorName","specialist","chief","treatmentTags","statistics","profileImageUrl")
+                for doctor in doctors:
+                    if not isinstance(doctor,dict):continue
+                    attrs={k:doctor[k] for k in allowed if k in doctor and isinstance(doctor[k],(str,int,float,bool,list,dict,type(None)))}
+                    add(doctor.get("doctorId") or doctor.get("id"),doctor.get("name"),attrs)
+        except (ValueError,TypeError,AttributeError):
+            logger.debug("Public SSR doctor roster was not parseable",exc_info=True)
     for anchor in soup.select('a[data-testid="doctor-profile"][href*="/us/doctors/"]'):
         match=re.search(r"/us/doctors/(\d+)(?:[/?#]|$)",anchor.get("href",""))
-        if not match or match.group(1) in seen:
-            continue
+        if not match:continue
         name=text(anchor.select_one(".doctorName")) or text(anchor.find("h3"))
         name=re.sub(r"\s+Dr\.?\s*$","",name).strip()
-        if not name or len(name)>90 or re.search(r"clinic|hospital|review|download",name,re.I):
-            continue
-        seen.add(match.group(1))
-        found.append({"id":match.group(1),"name":name})
+        add(match.group(1),name)
     return found
-
 def hospital_info(soup):
     out={}
     main=text(soup)
@@ -284,16 +311,17 @@ async def ingest_public_metadata(pool,path,query,body):
             for doc in public_doctors_in_hospital(main):
                 await conn.execute("""INSERT INTO unni_clone.doctors
                     (original_doctor_id,original_hospital_id,display_name,source_url,public_attributes,fetched_at,rights_status)
-                    VALUES ($1,$2,$3,$4,'{}'::jsonb,$5,'metadata_only')
+                    VALUES ($1,$2,$3,$4,$5::jsonb,$6,'metadata_only')
                     ON CONFLICT(original_doctor_id) DO UPDATE SET
                     original_hospital_id=COALESCE(unni_clone.doctors.original_hospital_id,EXCLUDED.original_hospital_id),
                     display_name=CASE
                       WHEN unni_clone.doctors.display_name IS NULL
                         OR unni_clone.doctors.display_name ~* '(clinic|hospital|^doctor$)'
                       THEN EXCLUDED.display_name ELSE unni_clone.doctors.display_name END,
+                    public_attributes=CASE WHEN EXCLUDED.public_attributes <> '{}'::jsonb THEN EXCLUDED.public_attributes ELSE unni_clone.doctors.public_attributes END,
                     fetched_at=EXCLUDED.fetched_at""",
                     doc["id"],identifier,doc["name"],
-                    "https://unni.app/us/doctors/"+doc["id"],now)
+                    "https://unni.app/us/doctors/"+doc["id"],json.dumps(doc.get("attributes",{})),now)
         else:
             clinic=source_hospital(main)
             hid=None

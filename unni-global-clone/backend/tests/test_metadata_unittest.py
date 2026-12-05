@@ -35,6 +35,14 @@ SOURCE_OPTION_UUIDS='''<script id="__NEXT_DATA__" type="application/json">{"opti
 {"id":"65ec0474-c599-11ee-982f-0a5164a62f36","name":"Shoulder Slimming Botox"},
 {"id":"d195122c-ee11-4090-94c1-29a439508bdd","name":"Calf Botox"}
 ]}</script>'''
+
+SSR_HOSPITAL_DOCTORS=HOSPITAL.replace("</main></html>", """
+<script id="__NEXT_DATA__" type="application/json">{"props":{"pageProps":{"data":{"doctors":[
+ {"doctorId":1502,"name":"Seungmin Yoo","majorName":"Plastic Surgery","specialist":true,"chief":true,"treatmentTags":["Lifting"],"statistics":{"reviewCount":23},"profileImageUrl":"https://cdn.example.invalid/doctor.jpg"},
+ {"doctorId":966,"name":"Jin Kim","majorName":"Dermatology","specialist":false,"chief":false,"treatmentTags":["Skin"],"statistics":{"reviewCount":11}}
+]}}}}</script>
+</main></html>""")
+
 class Ctx:
     def __init__(self,result):self.result=result
     async def __aenter__(self):return self.result
@@ -98,6 +106,12 @@ class PublicMetadataTest(unittest.TestCase):
         records=public_doctors_in_hospital(BeautifulSoup(HOSPITAL_DOCTORS,"html.parser"))
         self.assertEqual(records,[{"id":"1502","name":"Seungmin Yoo"}])
         self.assertEqual(public_doctors_in_hospital(BeautifulSoup(HOSPITAL,"html.parser")),[])
+    def test_ssr_doctor_roster_is_extracted_with_public_attributes(self):
+        records=public_doctors_in_hospital(BeautifulSoup(SSR_HOSPITAL_DOCTORS,"html.parser"))
+        self.assertEqual([x["id"] for x in records],["1502","966"])
+        self.assertEqual(records[0]["name"],"Seungmin Yoo")
+        self.assertEqual(records[0]["attributes"]["majorName"],"Plastic Surgery")
+        self.assertEqual(records[0]["attributes"]["statistics"]["reviewCount"],23)
     def test_independent_inquiry_schema_isolated(self):
         self.assertIn("unni_clone.inquiries",INQUIRY_SCHEMA)
         self.assertIn("secret_hash TEXT UNIQUE NOT NULL",INQUIRY_SCHEMA)
@@ -121,6 +135,13 @@ class AsyncMetadataTest(unittest.IsolatedAsyncioTestCase):
         doctor_writes=[(sql,args) for sql,args in pool.conn.statements if "INSERT INTO unni_clone.doctors" in sql]
         self.assertEqual(len(doctor_writes),1)
         self.assertEqual(doctor_writes[0][1][:3],("1502","826","Seungmin Yoo"))
+        self.assertEqual(doctor_writes[0][1][4],"{}")
+    async def test_ssr_doctor_roster_persists_json_attributes(self):
+        pool=FakePG()
+        await ingest_public_metadata(pool,"/us/hospitals/826","",SSR_HOSPITAL_DOCTORS.encode())
+        writes=[args for sql,args in pool.conn.statements if "INSERT INTO unni_clone.doctors" in sql]
+        self.assertEqual(len(writes),2)
+        self.assertIn('"majorName": "Plastic Surgery"',writes[0][4])
     async def test_doctor_plain_text_profile(self):
         pool=FakePG()
         result=await ingest_public_metadata(pool,"/us/doctors/1502","",DOCTOR.encode())
