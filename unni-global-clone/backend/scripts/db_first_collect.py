@@ -10,7 +10,7 @@ from urllib.parse import urlsplit, urljoin, parse_qs, urlencode
 import requests
 from bs4 import BeautifulSoup
 
-API="https://unni-mobile-api-production.up.railway.app"
+API=os.getenv("UNNI_API_URL","http://127.0.0.1:8000").rstrip("/")
 ORIGIN="https://unni.app"
 OUT=Path("db-first-evidence")
 OUT.mkdir(exist_ok=True)

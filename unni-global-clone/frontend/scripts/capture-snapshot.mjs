@@ -13,7 +13,7 @@ const unique=(arr)=>[...new Map(arr.filter(x=>x?.path).map(x=>[bare(x.path),x]))
 function collect(d){for(const k of ["events","hospitals","doctors","articles"]){for(const item of d[k]||[]){const key=bare(item.path);if(!seen.has(key))seen.set(key,item);}}for(const s of d.homeSections||[])for(const item of s.events||[]){const key=bare(item.path);if(!seen.has(key))seen.set(key,item);}}
 async function load(route){
  const src=route==="/"?"/us":"/us"+route;
- const r=await ctx.request.get((migration?migration+"/gateway/public-web":origin)+src,{headers:{Accept:"text/html","Accept-Language":"en"},timeout:18000,maxRedirects:3});
+ const r=await ctx.request.get(origin+src,{headers:{Accept:"text/html","Accept-Language":"en"},timeout:18000,maxRedirects:3});
  if(!r.ok())throw Error("HTTP "+r.status()+" "+route);
  const html=await r.text();await r.dispose();
  const data=await page.evaluate(async({html,route})=>{const mod=await import("/src/lib/sourceModel.js");return mod.parseSource(html,route)},{html,route});
@@ -42,7 +42,6 @@ try{
  await pool(todo,6,async item=>{const k=bare(item.path);const data=await load(k);if(!data.detailKind||!data.detail||!data.pageTitle)throw Error("No verified detail");captured.set(k,data);collect(data);});
  const extra=[...seen.values()].filter(x=>x.type==="doctor"&&!captured.has(bare(x.path))).slice(0,25);
  await pool(extra,5,async item=>{const k=bare(item.path);const d=await load(k);if(d.detailKind&&d.detail)captured.set(k,d);});
- if(migration)await pool([...captured.values()].filter(x=>x.detailKind==="events").map(x=>x.id),6,async id=>{const r=await ctx.request.get(migration+"/catalog/events/"+id+"/price-history",{timeout:8000});if(r.ok()){const v=await r.json();if(v.price_changes?.length)priceHistory[id]=v.price_changes;}await r.dispose();});
  const all=[...seen.values()];
  const model={observedAt:new Date().toISOString(),home,district,events:unique(all.filter(x=>x.type==="event")),hospitals:unique(all.filter(x=>x.type==="hospital")),articles:unique(all.filter(x=>x.type==="article")),items:Object.fromEntries(seen),categories,categoryNames,districtNames,details,priceHistory};
  // Public source image references: copy only supported image MIME types and public, cacheable responses.

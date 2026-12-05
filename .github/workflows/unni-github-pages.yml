@@ -35,10 +35,7 @@ jobs:
             cp -a /tmp/unni-prev-pages/unni/snapshot/. public/snapshot/
             echo "REUSING_PERSISTED_STATIC_CATALOG"
           else
-            if ! node scripts/capture-snapshot.mjs; then
-              rm -rf public/snapshot
-              UNNI_MIGRATION_GATEWAY=https://unni-mobile-api-production.up.railway.app node scripts/capture-snapshot.mjs
-            fi
+            node scripts/capture-snapshot.mjs
           fi
           test -s public/snapshot/catalog.json
           npm run build

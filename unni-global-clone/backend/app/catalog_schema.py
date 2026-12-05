@@ -1,4 +1,4 @@
-"""UNNI-only catalog schema in EXISTING Railway pgvector PostgreSQL.
+"""UNNI-only catalog schema in PostgreSQL; GitHub Actions provisions the acquisition database.
 
 Public factual category IDs are seeded; no copyrighted texts or private records.
 Other tables remain empty until separately authorized live data acquisition.

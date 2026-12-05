@@ -3,7 +3,7 @@ Source: second acquisition artifact. Only ordinary public gateway GETs.
 Never retry denied or redirected responses; record them as unresolved.
 Keep existing SQL rows, verify this visit's write timestamp independently.
 """
-import argparse, concurrent.futures as cf, json, re, threading, time
+import argparse, concurrent.futures as cf, json, os, re, threading, time
 from collections import Counter, deque
 from datetime import datetime, timezone
 from pathlib import Path
@@ -11,7 +11,7 @@ from urllib.parse import urljoin,urlsplit
 import requests
 from bs4 import BeautifulSoup
 
-API="https://unni-mobile-api-production.up.railway.app"
+API=os.getenv("UNNI_API_URL","http://127.0.0.1:8000").rstrip("/")
 ORIGIN="https://unni.app"
 KEYS={"events":"original_event_id","hospitals":"original_hospital_id","doctors":"original_doctor_id"}
 VALID=re.compile(r"^/us/(events|hospitals|doctors)/([0-9]+)$")

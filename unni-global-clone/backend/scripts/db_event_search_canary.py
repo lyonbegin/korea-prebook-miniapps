@@ -1,8 +1,8 @@
 """Single, bounded canary for the exact public service-offer search POST used by the site."""
-import argparse,json
+import argparse,json,os
 from pathlib import Path
 import requests
-API="https://unni-mobile-api-production.up.railway.app"
+API=os.getenv("UNNI_API_URL","http://127.0.0.1:8000").rstrip("/")
 URL=API+"/gateway/public-web/api/solar/display/search-view/web/service-offers"
 def extract(d):
  data=d.get("data",d)
