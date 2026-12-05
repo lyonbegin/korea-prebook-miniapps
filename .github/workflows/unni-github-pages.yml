@@ -28,17 +28,13 @@ jobs:
           UNNI_PAGES_BUILD=0 npm run dev -- --host 127.0.0.1 > /tmp/unni-vite.log 2>&1 &
           for i in $(seq 1 30); do if curl -fsS http://127.0.0.1:5173/ >/dev/null; then break; fi; sleep 1; done
           # Preserve a complete static snapshot from the previous Pages publication.
-          # Only the initial migration reads the existing public gateway; later UI builds
-          # have no dependency on Railway or the original website.
+          # Preserve the existing static snapshot. Initial capture reads the public website directly.
           if git clone --depth=1 --branch gh-pages --single-branch "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" /tmp/unni-prev-pages && test -s /tmp/unni-prev-pages/unni/snapshot/catalog.json; then
             mkdir -p public/snapshot
             cp -a /tmp/unni-prev-pages/unni/snapshot/. public/snapshot/
             echo "REUSING_PERSISTED_STATIC_CATALOG"
           else
-            if ! node scripts/capture-snapshot.mjs; then
-              rm -rf public/snapshot
-              UNNI_MIGRATION_GATEWAY=https://unni-mobile-api-production.up.railway.app node scripts/capture-snapshot.mjs
-            fi
+            node scripts/capture-snapshot.mjs
           fi
           test -s public/snapshot/catalog.json
           npm run build
