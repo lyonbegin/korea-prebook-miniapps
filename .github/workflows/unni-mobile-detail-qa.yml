@@ -62,10 +62,8 @@ jobs:
       - name: Compile actual checked-out frontend
         working-directory: unni-global-clone/frontend
         run: npm run build
-      - name: Start checked-out frontend with read-only source gateway
+      - name: Start checked-out frontend against its static GitHub Pages snapshot
         working-directory: unni-global-clone/frontend
-        env:
-          UNNI_TEST_PROXY_TARGET: https://unni-mobile-api-production.up.railway.app
         run: |
           npm run dev -- --host 127.0.0.1 --port 5173 > /tmp/unni-vite-ci.log 2>&1 &
           for attempt in $(seq 1 50); do
@@ -74,7 +72,7 @@ jobs:
           done
           cat /tmp/unni-vite-ci.log
           exit 1
-      - name: Smoke test actual checked-out frontend, not stale Railway build
+      - name: Smoke test actual checked-out frontend with static snapshot data
         working-directory: unni-global-clone/frontend
         env:
           UNNI_URL: http://127.0.0.1:5173
