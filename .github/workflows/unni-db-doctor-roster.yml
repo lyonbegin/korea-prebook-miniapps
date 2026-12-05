@@ -8,7 +8,7 @@ permissions:
   contents: read
   actions: read
 concurrency:
-  group: unni-db-first
+  group: unni-doctor-roster
   cancel-in-progress: false
 jobs:
   enrich:
