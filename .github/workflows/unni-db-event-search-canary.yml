@@ -1,0 +1,26 @@
+name: UNNI public service-offer POST pagination canary
+on:
+  push:
+    branches: [feature/unni-db-first-20261204]
+    paths: ['unni-global-clone/backend/scripts/db_event_search_canary.py','.github/workflows/unni-db-event-search-canary.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: unni-event-search
+  cancel-in-progress: false
+jobs:
+  canary:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python -m pip install requests
+          python -m py_compile unni-global-clone/backend/scripts/db_event_search_canary.py
+          python -u unni-global-clone/backend/scripts/db_event_search_canary.py --out event-search-canary
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unni-event-search-canary
+          path: event-search-canary/
