@@ -20,7 +20,7 @@ tls=threading.local()
 lock=threading.Lock()
 def request(path,html=False):
     if not hasattr(tls,"session"):tls.session=requests.Session()
-    return tls.session.get(API+path,headers={"Accept":"text/html" if html else "application/json","Accept-Language":"en"},timeout=(8,25),allow_redirects=False)
+    return tls.session.get(API+path,headers={"Accept":"text/html" if html else "application/json","Accept-Language":"en","X-Accept-Language":"en-US"},timeout=(8,25),allow_redirects=False)
 def status():
     r=request("/catalog/status");r.raise_for_status();return r.json()
 def dbread(kind,i):
