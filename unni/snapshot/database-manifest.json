@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-12-05T17:52:54.694051+00:00",
+  "sha256": "7dbcc9f381f95963b4a0321d894b1ac0a44d42a3c8069065e8a15407c6d10682",
+  "bytes": 17462,
+  "counts": {
+    "categories": 102,
+    "hospitals": 0,
+    "doctors": 0,
+    "events": 0,
+    "event_categories": 0,
+    "event_options": 0,
+    "option_price_history": 0,
+    "media_assets": 0,
+    "source_provenance": 0,
+    "catalog_page_refs": 0,
+    "catalog_link_refs": 0,
+    "article_refs": 0,
+    "region_refs": 0,
+    "observed_category_events": 0
+  },
+  "excludedTables": [
+    "unni_clone.inquiries",
+    "unni_clone.inquiry_messages",
+    "unni_clone.original_response_cache"
+  ]
+}
