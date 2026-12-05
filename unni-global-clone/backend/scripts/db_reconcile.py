@@ -40,6 +40,20 @@ def discover(html):
         if u.scheme!="https" or u.hostname!="unni.app":continue
         m=VALID.fullmatch(u.path)
         if m:links.add((m[1],m[2]))
+    # UNNI clinic SSR exposes public physicians in pageProps.data.doctors.
+    # DOM anchors alone miss these records on current page versions.
+    tag=soup.select_one("script#__NEXT_DATA__")
+    if tag:
+        try:
+            payload=json.loads(tag.string or tag.get_text())
+            doctors=payload.get("props",{}).get("pageProps",{}).get("data",{}).get("doctors",[])
+            if isinstance(doctors,list):
+                for doctor in doctors:
+                    if not isinstance(doctor,dict):continue
+                    identifier=str(doctor.get("doctorId") or doctor.get("id") or "")
+                    if re.fullmatch(r"\d{1,12}",identifier):links.add(("doctors",identifier))
+        except (ValueError,TypeError,AttributeError):
+            pass
     return links
 def get_detail(item):
     kind,i=item; route="/us/"+kind+"/"+i
