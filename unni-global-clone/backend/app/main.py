@@ -144,7 +144,7 @@ def safe_public_request(request: Request, decoded_path: str) -> bool:
         return False
     if any(PRIVATE_QUERY_KEY.search(key) for key, _ in parse_qsl(request.url.query, keep_blank_values=True)):
         return False
-    # Railway injects X-Forwarded-* / trace headers. None of those is forwarded upstream.
+    # Proxy and trace headers are never forwarded upstream.
     # Only explicit user-identity/auth headers bypass the shared public-data cache.
     if any(k in {"x-user-id", "x-session-id", "x-api-key", "x-auth-token",
                  "x-personalization", "x-device-id", "x-patient-id"}
@@ -183,7 +183,7 @@ def filtered_response_headers(headers: Any) -> dict[str, str]:
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     app.state.pg = None
-    # Railway PostgreSQL is required for persistence. If unavailable, stay transparent:
+    # A PostgreSQL URL is optional for local development. If unavailable, stay transparent:
     # upstream streaming still functions, but readiness clearly reports cache disabled.
     db_url = os.getenv("DATABASE_URL")
     if db_url:
@@ -272,7 +272,7 @@ async def catalog_status(request: Request):
             counts[table] = None
     counts["top_level_categories"] = await pool.fetchval("SELECT count(*) FROM unni_clone.categories WHERE parent_category_id IS NULL")
     counts["subcategories"] = await pool.fetchval("SELECT count(*) FROM unni_clone.categories WHERE parent_category_id IS NOT NULL")
-    return {"ok": True, "database": "existing Railway pgvector",
+    return {"ok": True, "database": "PostgreSQL configured by DATABASE_URL",
             "schema": "unni_clone", "records": counts,
             "source": "14 verified primary categories plus 88 public subcategories; original no-store HTML is not cached",
             "full_catalog_imported": False}
