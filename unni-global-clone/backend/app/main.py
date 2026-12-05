@@ -40,7 +40,7 @@ UPSTREAMS = {
 }
 SAFE_REQUEST_HEADERS = (
     "accept", "accept-language", "x-language", "x-country-code", "x-platform",
-    "x-app-version", "x-client-version", "x-region", "x-accept-language",
+    "x-app-version", "x-client-version", "x-region", "x-accept-language", "content-type", "devicetype",
 )
 SAFE_RESPONSE_HEADERS = (
     "content-type", "content-encoding", "content-language", "etag", "last-modified", "vary",
@@ -96,6 +96,46 @@ def request_variant(request: Request) -> dict[str, str]:
     """Only public representation selectors. User tokens are not part of public cache keys."""
     return {key: request.headers.get(key, "") for key in SAFE_REQUEST_HEADERS}
 
+
+PUBLIC_SEARCH_SORTS = {"RECOMMENDATION", "LATEST_STARTS_AT", "LOWEST_DISCOUNTED_COST", "HIGHEST_DISCOUNT_RATE", "HIGHEST_DISCOUNTED_COST", "HIGHEST_RATING_COUNT", "EARLIEST_ENDS_AT", "HIGHEST_POPULARITY", "HIGHEST_RATING_AMOUNT"}
+
+def safe_public_search_post(service: str, decoded_path: str, request: Request, body: bytes) -> bool:
+    """Allow only anonymous, bounded public service-offer listing POSTs."""
+    if service != "public-web" or decoded_path != "api/solar/display/search-view/web/service-offers":
+        return False
+    if request.headers.get("authorization") or request.headers.get("cookie") or request.headers.get("proxy-authorization"):
+        return False
+    if request.headers.get("content-type", "").split(";", 1)[0].strip().lower() != "application/json":
+        return False
+    if len(body) > 16 * 1024:
+        return False
+    try:
+        payload = json.loads(body)
+    except (ValueError, TypeError):
+        return False
+    if not isinstance(payload, dict) or set(payload) != {"keyword", "filters", "pagination"}:
+        return False
+    keyword = payload.get("keyword")
+    filters = payload.get("filters")
+    pagination = payload.get("pagination")
+    if not isinstance(keyword, str) or len(keyword) > 128 or not isinstance(filters, dict):
+        return False
+    if len(json.dumps(filters, ensure_ascii=False).encode("utf-8")) > 8192:
+        return False
+    def private_key(value):
+        if isinstance(value, dict):
+            return any(PRIVATE_QUERY_KEY.search(str(k)) or private_key(v) for k, v in value.items())
+        if isinstance(value, list):
+            return any(private_key(v) for v in value)
+        return False
+    if private_key(filters):
+        return False
+    if not isinstance(pagination, dict) or set(pagination) != {"pageIndex", "pageSize", "sort"}:
+        return False
+    index, size, sort = pagination.get("pageIndex"), pagination.get("pageSize"), pagination.get("sort")
+    return (isinstance(index, int) and not isinstance(index, bool) and 0 <= index <= 100
+            and isinstance(size, int) and not isinstance(size, bool) and 1 <= size <= 20
+            and sort in PUBLIC_SEARCH_SORTS)
 
 def safe_public_request(request: Request, decoded_path: str) -> bool:
     if request.method != "GET" or PRIVATE_PATH.search(decoded_path):
@@ -312,7 +352,7 @@ async def catalog_doctor(doctor_id: int, request: Request):
     return result
 
 
-@app.get("/gateway/{service}/{rest:path}")
+@app.api_route("/gateway/{service}/{rest:path}", methods=["GET", "POST"])
 async def gateway(service: str, rest: str, request: Request):
     if service not in UPSTREAMS:
         raise HTTPException(status_code=404, detail="Unknown upstream service")
@@ -332,6 +372,14 @@ async def gateway(service: str, rest: str, request: Request):
     source_url = UPSTREAMS[service] + "/" + suffix + ("?" + query if query else "")
     if urlsplit(source_url).hostname != urlsplit(UPSTREAMS[service]).hostname:
         raise HTTPException(status_code=400, detail="Invalid host")
+
+    body = b""
+    if request.method == "POST":
+        body = await request.body()
+        if not safe_public_search_post(service, decoded, request, body):
+            raise HTTPException(status_code=405, detail="Only the bounded anonymous public search POST is allowed")
+    elif request.method != "GET":
+        raise HTTPException(status_code=405, detail="Method not allowed")
 
     variant = request_variant(request)
     cache_key = hashlib.sha256(json.dumps(
@@ -360,7 +408,11 @@ async def gateway(service: str, rest: str, request: Request):
     outbound_headers = {h: request.headers[h] for h in SAFE_REQUEST_HEADERS if h in request.headers}
     outbound_headers["accept-encoding"] = "identity"
     try:
-        upstream = await client.send(client.build_request("GET", source_url, headers=outbound_headers), stream=True)
+        if request.method == "POST":
+            outbound_headers["content-type"] = "application/json"
+            outbound_headers["devicetype"] = "WEB"
+            outbound_headers.setdefault("x-accept-language", "en-US")
+        upstream = await client.send(client.build_request(request.method, source_url, headers=outbound_headers, content=body if request.method == "POST" else None), stream=True)
     except httpx.HTTPError:
         await client.aclose()
         raise HTTPException(status_code=502, detail="Origin unavailable")
