@@ -1,6 +1,7 @@
 """Local pure-Python tests run at Docker build; never call the original API."""
 import asyncio
 import unittest
+import json
 from bs4 import BeautifulSoup
 from app.metadata_ingest import get_option_rows, source_hospital, hospital_info, public_option_id_pairs, public_doctors_in_hospital, ingest_public_metadata
 from app.inquiries import INQUIRY_SCHEMA
