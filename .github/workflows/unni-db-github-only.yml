@@ -4,6 +4,7 @@ on:
     branches: [feature/unni-db-first-20261204]
     paths:
       - 'unni-global-clone/backend/app/**'
+      - 'unni-global-clone/backend/requirements.txt'
       - 'unni-global-clone/backend/scripts/db_first_collect.py'
       - 'unni-global-clone/backend/scripts/db_second_collect.py'
       - 'unni-global-clone/backend/scripts/db_reconcile.py'
