@@ -25,6 +25,9 @@ ID=re.compile(r"^/us/(events|hospitals|doctors)/([0-9]+)$")
 ARTICLE=re.compile(r"^/us/contents/[^/]+$")
 MAX_DETAIL=int(os.environ.get("UNNI_MAX_DETAIL","600"))
 LOCK=threading.Lock()
+SOURCE_LOCK=threading.Lock()
+STOP=threading.Event()
+BLOCKED={401,403,429,307}
 def session():
     if not hasattr(SESSION,"http"):
         SESSION.http=requests.Session()
@@ -77,7 +80,14 @@ def scan(html,route):
     title=soup.title.get_text(" ",strip=True) if soup.title else ""
     return found,article,links,paging,{"title":title,"pagination_fields":shape,"pagination_links":sorted(paging)}
 def get_source(path):
-    return call("/gateway/public-web"+path,html=True)
+    with SOURCE_LOCK:
+        if STOP.is_set(): raise SystemExit("Source access halted; see access-stop.jsonl")
+        r=call("/gateway/public-web"+path,html=True)
+        if r.status_code in BLOCKED:
+            STOP.set()
+            record("access-stop.jsonl",{"path":path,"status":r.status_code})
+            raise SystemExit(f"Source access halted: HTTP {r.status_code}")
+        return r
 def main():
     # Wait for additive reference migration, not for a different database.
     for _ in range(36):
@@ -146,7 +156,7 @@ def main():
     pagers=[]
     for base in ("/us/events","/us/hospitals","/us/contents"):
         first=fingerprints.get(base,set())
-        for key,v2,v3,step in [("page",2,3,1),("pageNumber",2,3,1),("offset",20,40,20)]:
+        for key,v2,v3,step in []:  # No guessed selectors; only discovered pagination links above.
             a=read_list(with_query(base,key,v2));b=read_list(with_query(base,key,v3))
             second=a[2] if base.endswith("contents") else a[1]
             third=b[2] if base.endswith("contents") else b[1]
@@ -171,6 +181,13 @@ def main():
         kind,i=item; route="/us/"+kind+"/"+i; row={"kind":kind,"id":i}
         extra=set()
         try:
+            before=call("/catalog/"+kind+"/"+i)
+            if before.ok:
+                v=before.json()
+                if str(v.get({"events":"original_event_id","hospitals":"original_hospital_id","doctors":"original_doctor_id"}[kind]))==i and v.get("fetched_at") and (v.get("public_title") or v.get("name") or v.get("display_name")):
+                    row.update(sql_verified=True,existing=True,fetched_at=v["fetched_at"])
+                    record("sql-readback.jsonl",row)
+                    return row,extra
             r=get_source(route);row["source_status"]=r.status_code
             row["cache"]=r.headers.get("x-cache")
             if r.ok and "text/html" in r.headers.get("content-type",""):
@@ -188,7 +205,7 @@ def main():
                     row["sql_title"]=v.get("public_title") or v.get("name") or v.get("display_name")
                     row["fetched_at"]=v.get("fetched_at")
                     row["options"]=len(v.get("options",[]))
-                    row["sql_verified"]=str(row["sql_id"])==i and bool(row["sql_title"])
+                    row["sql_verified"]=str(row["sql_id"])==i and bool(row["sql_title"]) and bool(row["fetched_at"])
                     break
             row["sql_verified"]=row.get("sql_verified",False)
         except Exception as e:row.update(error=str(e)[:240],sql_verified=False)
