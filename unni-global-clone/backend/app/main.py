@@ -40,7 +40,7 @@ UPSTREAMS = {
 }
 SAFE_REQUEST_HEADERS = (
     "accept", "accept-language", "x-language", "x-country-code", "x-platform",
-    "x-app-version", "x-client-version", "x-region",
+    "x-app-version", "x-client-version", "x-region", "x-accept-language",
 )
 SAFE_RESPONSE_HEADERS = (
     "content-type", "content-encoding", "content-language", "etag", "last-modified", "vary",
