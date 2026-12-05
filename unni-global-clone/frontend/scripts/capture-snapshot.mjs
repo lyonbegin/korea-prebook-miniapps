@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
 import {chromium} from "playwright";
-const origin="https://unni.app",migration=(process.env.UNNI_MIGRATION_GATEWAY||"").replace(/\/$/,""),out=path.resolve(process.env.SNAPSHOT_OUT||"public/snapshot");
+const origin="https://unni.app",out=path.resolve(process.env.SNAPSHOT_OUT||"public/snapshot");
 const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
 const ctx=await browser.newContext({locale:"en-US",userAgent:"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"});
 const page=await ctx.newPage();

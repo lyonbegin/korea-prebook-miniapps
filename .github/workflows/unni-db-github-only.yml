@@ -1,0 +1,142 @@
+name: UNNI GitHub Actions only — local PostgreSQL acquisition
+on:
+  push:
+    branches: [feature/unni-db-first-20261204]
+    paths:
+      - 'unni-global-clone/backend/app/**'
+      - 'unni-global-clone/backend/scripts/db_first_collect.py'
+      - 'unni-global-clone/backend/scripts/db_second_collect.py'
+      - 'unni-global-clone/backend/scripts/db_reconcile.py'
+      - 'unni-global-clone/backend/scripts/db_event_search_canary.py'
+      - 'unni-global-clone/backend/scripts/db_export_pages.py'
+      - '.github/workflows/unni-db-github-only.yml'
+  workflow_dispatch:
+  schedule:
+    - cron: '17 * * * *'
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: unni-db-github-only
+  cancel-in-progress: false
+jobs:
+  acquire:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: unni_clone
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d unni_clone"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/unni_clone
+      UNNI_API_URL: http://127.0.0.1:8000
+      UNNI_SEED: /tmp/unni-pages/unni/snapshot/catalog.json
+      UNNI_MAX_DETAIL: '1800'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Clone existing GitHub Pages snapshot
+        env:
+          GH_TOKEN: \${{ github.token }}
+        run: |
+          git clone --depth=1 --branch gh-pages --single-branch "https://x-access-token:\${GH_TOKEN}@github.com/\${GITHUB_REPOSITORY}.git" /tmp/unni-pages
+          test -s "$UNNI_SEED"
+      - name: Restore the last GitHub-hosted PostgreSQL snapshot
+        env:
+          GH_TOKEN: \${{ github.token }}
+        run: |
+          set -euo pipefail
+          remote="https://x-access-token:\${GH_TOKEN}@github.com/\${GITHUB_REPOSITORY}.git"
+          if git ls-remote --exit-code --heads "$remote" unni-db-state >/dev/null 2>&1; then
+            git clone --depth=1 --branch unni-db-state "$remote" /tmp/unni-db-state
+            if test -s /tmp/unni-db-state/db/unni-catalog.dump; then
+              pg_restore --clean --if-exists --no-owner --no-acl --dbname="$DATABASE_URL" /tmp/unni-db-state/db/unni-catalog.dump
+              echo "RESTORED_GITHUB_POSTGRES_SNAPSHOT"
+            fi
+          else
+            mkdir -p /tmp/unni-db-state/db
+            git init -b unni-db-state /tmp/unni-db-state
+            git -C /tmp/unni-db-state remote add origin "$remote"
+            echo "NO_PREVIOUS_GITHUB_DB_SNAPSHOT; seed from existing Pages catalog"
+          fi
+      - name: Install and test the local API
+        working-directory: unni-global-clone/backend
+        run: |
+          python -m pip install -r requirements.txt
+          python -m py_compile app/main.py app/metadata_ingest.py app/catalog_refs.py scripts/db_second_collect.py scripts/db_reconcile.py scripts/db_export_pages.py
+          python -m unittest discover -s tests -p 'test_metadata_unittest.py'
+      - name: Start API inside this GitHub Actions runner
+        working-directory: unni-global-clone/backend
+        run: |
+          nohup uvicorn app.main:app --host 127.0.0.1 --port 8000 >/tmp/unni-local-api.log 2>&1 &
+          for i in $(seq 1 45); do
+            if curl -fsS http://127.0.0.1:8000/health >/tmp/unni-health.json; then cat /tmp/unni-health.json; exit 0; fi
+            sleep 1
+          done
+          cat /tmp/unni-local-api.log
+          exit 1
+      - name: Verify the exact public service-offer search canary
+        run: python -u unni-global-clone/backend/scripts/db_event_search_canary.py --out github-only-evidence/canary
+      - name: Collect public categories, regions, hospitals, events and doctor metadata
+        run: python -u unni-global-clone/backend/scripts/db_second_collect.py
+      - name: Export allowlisted PostgreSQL catalog to GitHub Pages
+        if: always()
+        working-directory: unni-global-clone/backend
+        run: |
+          python -u scripts/db_export_pages.py --out /tmp/unni-pages/unni/snapshot/database.json
+      - name: Persist PostgreSQL catalog dump in GitHub
+        if: always()
+        env:
+          GH_TOKEN: \${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/unni-db-state/db
+          pg_dump --format=custom --no-owner --no-acl --schema=unni_clone \
+            --exclude-table=unni_clone.inquiries \
+            --exclude-table=unni_clone.inquiry_messages \
+            --exclude-table=unni_clone.original_response_cache \
+            --file=/tmp/unni-db-state/db/unni-catalog.dump "$DATABASE_URL"
+          sha256sum /tmp/unni-db-state/db/unni-catalog.dump > /tmp/unni-db-state/db/unni-catalog.dump.sha256
+          curl -fsS http://127.0.0.1:8000/catalog/status > /tmp/unni-db-state/db/manifest.json
+          git -C /tmp/unni-db-state config user.name "github-actions[bot]"
+          git -C /tmp/unni-db-state config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C /tmp/unni-db-state add db/
+          if ! git -C /tmp/unni-db-state diff --cached --quiet; then
+            git -C /tmp/unni-db-state commit -m "Persist UNNI public catalog PostgreSQL snapshot"
+            git -C /tmp/unni-db-state push -u origin HEAD:unni-db-state
+          fi
+      - name: Publish catalog JSON to GitHub Pages
+        if: always()
+        env:
+          GH_TOKEN: \${{ github.token }}
+        run: |
+          set -euo pipefail
+          git -C /tmp/unni-pages config user.name "github-actions[bot]"
+          git -C /tmp/unni-pages config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C /tmp/unni-pages add unni/snapshot/database.json unni/snapshot/database-manifest.json
+          if ! git -C /tmp/unni-pages diff --cached --quiet; then
+            git -C /tmp/unni-pages commit -m "Update UNNI public catalog database snapshot"
+            git -C /tmp/unni-pages push origin gh-pages
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unni-github-only-acquisition-evidence
+          path: |
+            db-first-evidence/
+            github-only-evidence/
+            /tmp/unni-local-api.log
+            /tmp/unni-health.json
+          if-no-files-found: warn
