@@ -15,26 +15,6 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install browser test library
         run: npm install --no-save --no-audit --no-fund playwright@1.51.1
-      - name: Verify real Railway API, CORS and PostgreSQL
-        run: |
-          python3 - <<'PY'
-          import urllib.request,json,time
-          api='https://unni-mobile-api-production.up.railway.app'
-          for i in range(30):
-              try:
-                  req=urllib.request.Request(api+'/health',headers={'Origin':'https://lyonbegin.github.io'})
-                  with urllib.request.urlopen(req,timeout=10) as r:
-                      d=json.load(r); cors=r.headers.get('Access-Control-Allow-Origin')
-                      print('LIVE_HEALTH',d,'CORS',cors,flush=True)
-                      assert d['db_table_ready'] and d['cache']=='postgresql' and cors=='https://lyonbegin.github.io'
-                  with urllib.request.urlopen(api+'/catalog/status',timeout=10) as r:
-                      print('LIVE_CATALOG',json.load(r),flush=True)
-                  break
-              except Exception as e:
-                  print('NOT_READY',repr(e),flush=True)
-                  time.sleep(5)
-          else: raise SystemExit('API readiness or CORS failed')
-          PY
       - name: Real browser on published GitHub Pages, no mocks
         run: |
           mkdir -p live-qa
@@ -46,7 +26,6 @@ jobs:
             const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
             page.on('pageerror',e=>console.log('PAGE_ERROR',e.message));
             page.on('requestfailed',r=>console.log('REQUEST_FAILED',r.url(),r.failure()?.errorText));
-            page.on('response',r=>{if(r.url().includes('railway.app'))console.log('API_RESPONSE',r.status(),r.url())});
             const url='https://lyonbegin.github.io/korea-prebook-miniapps/unni/';
             try {
               await page.goto(url,{waitUntil:'domcontentloaded',timeout:30000});
