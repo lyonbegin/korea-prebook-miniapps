@@ -49,13 +49,13 @@ jobs:
           python-version: '3.12'
       - name: Clone existing GitHub Pages snapshot
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           git clone --depth=1 --branch gh-pages --single-branch "https://x-access-token:\${GH_TOKEN}@github.com/\${GITHUB_REPOSITORY}.git" /tmp/unni-pages
           test -s "$UNNI_SEED"
       - name: Restore the last GitHub-hosted PostgreSQL snapshot
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           remote="https://x-access-token:\${GH_TOKEN}@github.com/\${GITHUB_REPOSITORY}.git"
@@ -99,7 +99,7 @@ jobs:
       - name: Persist PostgreSQL catalog dump in GitHub
         if: always()
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           mkdir -p /tmp/unni-db-state/db
@@ -120,7 +120,7 @@ jobs:
       - name: Publish catalog JSON to GitHub Pages
         if: always()
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           git -C /tmp/unni-pages config user.name "github-actions[bot]"
