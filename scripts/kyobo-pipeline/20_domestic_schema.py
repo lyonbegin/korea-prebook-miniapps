@@ -103,7 +103,10 @@ def main():
         assert not conn.execute("PRAGMA foreign_key_check").fetchall()
     count=lambda conn,t:conn.execute("SELECT count(*) FROM "+t).fetchone()[0]
     result={"categories":count(db,"categories"),"observed_edges":count(db,"category_edges"),"books":count(db,"books"),"pages":count(db,"catalog_pages"),"rankings":count(db,"rankings"),"kyobo_jobs":dict(db.execute("SELECT status,count(*) FROM jobs GROUP BY status")),"search_jobs":count(sdb,"jobs"),"book_search_links":count(sdb,"book_links"),"candidates":count(sdb,"candidates"),"integrity":"ok","provider_requests":0}
-    if a.legacy:assert result["books"]==3239 and result["rankings"]==3948 and result["pages"]==203,result
+    if a.legacy:
+        result["legacy_recorded_pages"]=sum(len(v) for u,v in state["pages"].items() if code_from_url(u))
+        result["legacy_pages_without_rows"]=result["legacy_recorded_pages"]-result["pages"]
+        assert result["books"]==3239 and result["rankings"]==3948 and result["pages"]==200,result
     db.close();sdb.close();(a.out/"schema-summary.json").write_text(js(result),encoding="utf-8")
     print("DOMESTIC_SCHEMA_RESULT "+js(result),flush=True)
 if __name__=="__main__":main()
