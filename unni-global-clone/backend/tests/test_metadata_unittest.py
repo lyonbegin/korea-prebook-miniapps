@@ -5,6 +5,8 @@ import json
 from bs4 import BeautifulSoup
 from app.metadata_ingest import get_option_rows, source_hospital, hospital_info, public_option_id_pairs, public_doctors_in_hospital, ingest_public_metadata
 from app.inquiries import INQUIRY_SCHEMA
+from app.main import safe_public_search_post
+from starlette.requests import Request
 
 EVENT="""<html><main><h1>Fat Dissolving Injection</h1><p>9.9</p>
 <h2>Procedure Info</h2><p>VATIncluded</p>
