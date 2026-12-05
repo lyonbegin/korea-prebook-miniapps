@@ -101,7 +101,7 @@ PUBLIC_SEARCH_SORTS = {"RECOMMENDATION", "LATEST_STARTS_AT", "LOWEST_DISCOUNTED_
 
 def safe_public_search_post(service: str, decoded_path: str, request: Request, body: bytes) -> bool:
     """Allow only anonymous, bounded public service-offer listing POSTs."""
-    if service != "public-web" or decoded_path != "api/solar/display/search-view/web/service-offers":
+    if service != "public-web" or decoded_path != "api/solar/display/search-view/web/service-offers" or request.url.query:
         return False
     if request.headers.get("authorization") or request.headers.get("cookie") or request.headers.get("proxy-authorization"):
         return False
@@ -118,7 +118,7 @@ def safe_public_search_post(service: str, decoded_path: str, request: Request, b
     keyword = payload.get("keyword")
     filters = payload.get("filters")
     pagination = payload.get("pagination")
-    if not isinstance(keyword, str) or len(keyword) > 128 or not isinstance(filters, dict):
+    if keyword != "" or filters != {"hospital": {}}:
         return False
     if len(json.dumps(filters, ensure_ascii=False).encode("utf-8")) > 8192:
         return False
