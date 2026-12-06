@@ -27,6 +27,7 @@ try:
    rid=r['ID'];matched=[x for x in cases.values() if rid in x[1].split(',')]
    passed=sum(x[2]=='PASS' for x in matched);failed=sum(x[2]=='FAIL' for x in matched)
    w.writerow([rid,r['부동산 화면·상태'],passed,failed,' '.join(x[0] for x in matched),'PARTIAL_LOCAL_ONLY' if passed and not failed else ('LOCAL_FAIL' if failed else 'NOT_TESTED'),'No full UI/server E2E evidence'])
+ print((p/'case-results.csv').read_text())
  assert set(cases)=={f'T{i:03}' for i in range(1,41)},(len(cases),raw)
  assert all(x[2]=='PASS' for x in cases.values()),[x for x in cases.values() if x[2]!='PASS']
  assert 'PROPERTY_CORE_SUMMARY|40|0' in raw,raw
