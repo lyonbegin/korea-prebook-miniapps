@@ -51,6 +51,7 @@ public final class MainActivity extends Activity {
             .build();
 
         web = new WebView(this);
+        web.setId(R.id.hitel_webview);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
