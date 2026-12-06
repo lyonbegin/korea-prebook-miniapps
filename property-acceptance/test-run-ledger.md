@@ -14,3 +14,7 @@
 |[47613960861](https://github.com/lyonbegin/korea-prebook-miniapps/actions/runs/47613960861)|e612188|미실행|미실행|Maven Central HTTP 429 의존성 다운로드 실패; 코드는 다음 빌드에 포함|
 |[47614134403](https://github.com/lyonbegin/korea-prebook-miniapps/actions/runs/47614134403)|3251e1e|48/48|35/35|58개 고유 화면; 시스템 저장 및 공유, 실제 HTTP 503/200/200; [증거](https://github.com/lyonbegin/korea-prebook-miniapps/actions/runs/47614134403/artifacts/15973066008)|
 |[47614388243](https://github.com/lyonbegin/korea-prebook-miniapps/actions/runs/47614388243)|c36e361|미실행|미실행|첨부 콜백의 중복 변수명 컴파일 오류, 다음 커밋에서 수정|
+|[47614532641](https://github.com/lyonbegin/korea-prebook-miniapps/actions/runs/47614532641)|4bb8b37|51/51|38/38|60개 고유 화면, 공동 계약 대화·첨부·공유 권한; [증거](https://github.com/lyonbegin/korea-prebook-miniapps/actions/runs/47614532641/artifacts/15972877120)|
+|[47614853485 1차](https://github.com/lyonbegin/korea-prebook-miniapps/actions/runs/47614853485/attempts/1)|8c95a70|미실행|미실행|Maven Central HTTP 429로 빌드 실패; 동일 커밋 재실행|
+|[47614853485 2차](https://github.com/lyonbegin/korea-prebook-miniapps/actions/runs/47614853485/attempts/2)|8c95a70|미실행|미실행|빌드 성공 후 다운로드된 바이너리의 SHA-256 검사 실패; 설치 전 즉시 차단, 15차 새 실행으로 격리|
+|[47615256117](https://github.com/lyonbegin/korea-prebook-miniapps/actions/runs/47615256117)|87ae6b2|53/53|42/42|APK/시험 APK SHA-256 일치 및 실설치 성공, 68개 고유 화면 XML/PNG와 42개 시험 캡처 실물 확인; HTTP 503→200→200, 계약 PDF, 공식 앱 미설치 경로 통과; [증거](https://github.com/lyonbegin/korea-prebook-miniapps/actions/runs/47615256117/artifacts/15973416125)|

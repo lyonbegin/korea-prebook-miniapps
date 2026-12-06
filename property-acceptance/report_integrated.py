@@ -41,7 +41,7 @@ for r in items:
  cs,us=cstatus(c),cstatus(u)
  evidence=' '.join('screens/'+x['test_id']+('.png' if x['result']=='PASS' else '-failure.png') for x in u if (e/'screens'/(x['test_id']+('.png' if x['result']=='PASS' else '-failure.png'))).exists())
  route_evidence=' '.join('screens/route-screen_'+name+'.xml' for name,refs in routes.items() if rid in refs.split() and (e/'screens'/('route-screen_'+name+'.xml')).exists() and (e/'screens'/('route-screen_'+name+'.png')).exists())
- reason=external.get(rid,'해당 화면 및 조작 시험 미완료' if cs==us=='NOT_TESTED' else '로컬 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료')
+ reason=external.get(rid,'해당 화면 및 조작 시험 미완료' if cs==us=='NOT_TESTED' else '내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료')
  rows.append([rid,r['부동산 화면·상태'],cs,us,' '.join(x['test_id'] for x in c),' '.join(x['test_id'] for x in u),evidence,route_evidence,'NOT_FULLY_VERIFIED',reason])
 with (base/'integrated-results.csv').open('w',encoding='utf-8-sig',newline='') as f:
  w=csv.writer(f);w.writerow(['ID','화면·상태','엔진 부분 시험','UI 부분 시험','엔진 시험 ID','UI 시험 ID','시험 캡처','실행 View XML(부분)','최종 판정','미완료 근거']);w.writerows(rows)
@@ -51,7 +51,7 @@ cp,cf=n(core);up,uf=n(ui)
 covered=sum('PARTIAL_PASS' in r[2:4] and 'FAIL' not in r[2:4] for r in rows)
 uncovered=sum(r[2]==r[3]=='NOT_TESTED' for r in rows)
 failed=sum('FAIL' in r[2:4] for r in rows)
-lines=['# 부동산 내부 통합 시험 결과',f'- 검증 커밋: `{sha}`',f'- 실제 실행: [Android 34 CI](https://github.com/lyonbegin/korea-prebook-miniapps/actions/runs/{run})',f'- 엔진 시험: {cp} 통과 / {cf} 실패',f'- 화면 시험: {up} 통과 / {uf} 실패',f'- 부분 검증된 요구사항: {fmt(covered)}',f'- 실패 관련 요구사항: {fmt(failed)}',f'- 아직 미시험: {fmt(uncovered)}',f'- 실제 화면별 캡처/계층 XML 쌍: {len(list((e/"screens").glob("route-*.xml")))}개', '- 전 범위 최종 합격: 0/168. 배포 차단 유지.','', 'T044는 입주 가능일을 시험한 것이므로 실제 퇴거 예정 등록 N08은 집계에서 제외하였습니다. 부분 검증은 가상 SQLite 데이터, 내부 역할 전환 및 로컬 실행에 한정됩니다. 전체 화면별 XML·실행·사용자 승인 및 운영 서버를 검증하지 않았습니다.','', '|구분|요구사항|부분 합격|실패 관련|미시험|최종 합격|','|---|---:|---:|---:|---:|---:|']
+lines=['# 부동산 내부 통합 시험 결과',f'- 검증 커밋: `{sha}`',f'- 실제 실행: [Android 34 CI](https://github.com/lyonbegin/korea-prebook-miniapps/actions/runs/{run})',f'- 엔진 시험: {cp} 통과 / {cf} 실패',f'- 화면 시험: {up} 통과 / {uf} 실패',f'- 부분 검증된 요구사항: {fmt(covered)}',f'- 실패 관련 요구사항: {fmt(failed)}',f'- 아직 미시험: {fmt(uncovered)}',f'- 실제 화면별 캡처/계층 XML 쌍: {len(list((e/"screens").glob("route-*.xml")))}개', '- 전 범위 최종 합격: 0/168. 배포 차단 유지.','', 'T044는 입주 가능일을 시험한 것이므로 실제 퇴거 예정 등록 N08은 집계에서 제외하였습니다. 부분 검증은 가상 SQLite 데이터, 내부 역할 전환, 로컬 실행 및 내부 HTTP 시험 서버에 한정됩니다. 전체 화면별 XML·실행·사용자 승인 및 운영 서버를 검증하지 않았습니다.','', '|구분|요구사항|부분 합격|실패 관련|미시험|최종 합격|','|---|---:|---:|---:|---:|---:|']
 for cat in sorted(set(r[0][0] for r in rows)):
  group=[r for r in rows if r[0].startswith(cat)];passed=sum('PARTIAL_PASS' in r[2:4] and 'FAIL' not in r[2:4] for r in group);failed=sum('FAIL' in r[2:4] for r in group);missing=sum(r[2]==r[3]=='NOT_TESTED' for r in group)
  lines.append(f'|{cat}|{len(group)}|{passed}|{failed}|{missing}|0|')
