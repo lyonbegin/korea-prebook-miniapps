@@ -68,6 +68,28 @@ jobs:
           test "$expected" = "$actual"
           pg_restore --exit-on-error --single-transaction --clean --if-exists --no-owner --no-acl --dbname="$DATABASE_URL" /tmp/unni-db-state/db/unni-catalog.dump
           echo "RESTORED_VERIFIED_GITHUB_POSTGRES_SNAPSHOT $actual"
+      - name: Record existing catalog primary keys before imports
+        run: |
+          set -euo pipefail
+          cat >/tmp/unni-catalog-pks.sql <<'SQL'
+          SELECT format('SELECT %L || chr(9) || jsonb_build_array(%s)::text FROM %I.%I AS t;',
+                 n.nspname || '.' || c.relname,
+                 string_agg(format('t.%I', a.attname), ', ' ORDER BY k.ord),
+                 n.nspname, c.relname)
+          FROM pg_index i
+          JOIN pg_class c ON c.oid = i.indrelid
+          JOIN pg_namespace n ON n.oid = c.relnamespace
+          CROSS JOIN LATERAL unnest(i.indkey) WITH ORDINALITY AS k(attnum, ord)
+          JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum = k.attnum
+          WHERE i.indisprimary AND n.nspname = 'unni_clone'
+            AND c.relname NOT IN ('inquiries', 'inquiry_messages', 'original_response_cache')
+          GROUP BY n.nspname, c.relname
+          ORDER BY n.nspname, c.relname;
+          \gexec
+          SQL
+          psql -X -qAt -v ON_ERROR_STOP=1 "$DATABASE_URL" -f /tmp/unni-catalog-pks.sql | LC_ALL=C sort > /tmp/unni-existing-pks.txt
+          test -s /tmp/unni-existing-pks.txt
+          echo "BASELINE_CATALOG_PRIMARY_KEYS $(wc -l </tmp/unni-existing-pks.txt)"
       - name: Install and test the local API
         working-directory: unni-global-clone/backend
         run: |
@@ -138,6 +160,13 @@ jobs:
           print('CATALOG_PROTECTION',json.dumps({'before':old,'after':new,'regressions':bad}))
           if bad: raise SystemExit('Existing catalog counts decreased; publication prohibited')
           PY
+      - name: Reject loss of existing catalog primary keys
+        run: |
+          set -euo pipefail
+          psql -X -qAt -v ON_ERROR_STOP=1 "$DATABASE_URL" -f /tmp/unni-catalog-pks.sql | LC_ALL=C sort > /tmp/unni-candidate-pks.txt
+          LC_ALL=C comm -23 /tmp/unni-existing-pks.txt /tmp/unni-candidate-pks.txt > /tmp/unni-missing-pks.txt
+          echo "CATALOG_MISSING_PRIMARY_KEYS $(wc -l </tmp/unni-missing-pks.txt)"
+          test ! -s /tmp/unni-missing-pks.txt
       - name: Export allowlisted PostgreSQL catalog to GitHub Pages
         working-directory: unni-global-clone/backend
         run: |
@@ -154,6 +183,24 @@ jobs:
             --exclude-table=unni_clone.original_response_cache \
             --file=/tmp/unni-db-state/db/unni-catalog.dump "$DATABASE_URL"
           (cd /tmp/unni-db-state && sha256sum db/unni-catalog.dump > db/unni-catalog.dump.sha256)
+          # Independently restore the candidate before committing either public snapshot.
+          verify_url="${DATABASE_URL%/*}/unni_clone_verify"
+          psql -X -v ON_ERROR_STOP=1 "$DATABASE_URL" -c 'CREATE DATABASE unni_clone_verify'
+          pg_restore --exit-on-error --single-transaction --no-owner --no-acl --dbname="$verify_url" /tmp/unni-db-state/db/unni-catalog.dump
+          cat >/tmp/unni-catalog-fingerprints.sql <<'SQL'
+          SELECT format($q$SELECT %L, count(*), encode(sha256(convert_to(coalesce(string_agg(row_hash, '' ORDER BY row_hash), ''), 'UTF8')), 'hex') FROM (SELECT encode(sha256(convert_to(to_jsonb(t)::text, 'UTF8')), 'hex') AS row_hash FROM %I.%I AS t) s;$q$,
+                 table_schema || '.' || table_name, table_schema, table_name)
+          FROM information_schema.tables
+          WHERE table_schema = 'unni_clone' AND table_type = 'BASE TABLE'
+            AND table_name NOT IN ('inquiries', 'inquiry_messages', 'original_response_cache')
+          ORDER BY table_schema, table_name;
+          \gexec
+          SQL
+          psql -X -qAt -v ON_ERROR_STOP=1 "$DATABASE_URL" -f /tmp/unni-catalog-fingerprints.sql | LC_ALL=C sort > /tmp/unni-source-fingerprints.txt
+          psql -X -qAt -v ON_ERROR_STOP=1 "$verify_url" -f /tmp/unni-catalog-fingerprints.sql | LC_ALL=C sort > /tmp/unni-restored-fingerprints.txt
+          test -s /tmp/unni-source-fingerprints.txt
+          diff -q /tmp/unni-source-fingerprints.txt /tmp/unni-restored-fingerprints.txt
+          echo "CANDIDATE_DUMP_RESTORE_VERIFIED_TABLES $(wc -l </tmp/unni-restored-fingerprints.txt)"
           curl -fsS http://127.0.0.1:8000/catalog/status > /tmp/unni-db-state/db/manifest.json
           git -C /tmp/unni-db-state config user.name "github-actions[bot]"
           git -C /tmp/unni-db-state config user.email "41898282+github-actions[bot]@users.noreply.github.com"
