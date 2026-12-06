@@ -105,25 +105,63 @@ def parse_manifest(root, app, package, split, aapt_path):
         except Exception:
             pass
     return parse_aapt_manifest(aapt_path,app,package,split)
+def load_public_layout_names(roots):
+    names={}
+    for root in roots:
+        for path in root.glob("res/values*/public.xml"):
+            try:
+                doc=ET.parse(path).getroot()
+                for e in doc:
+                    if e.attrib.get("type")=="layout":
+                        names[e.attrib.get("id","").lower()]=e.attrib.get("name","")
+            except Exception:
+                continue
+    return names
+
+def load_layout_callers(dbpath):
+    result={}
+    if not dbpath or not pathlib.Path(dbpath).exists(): return result
+    import sqlite3
+    db=sqlite3.connect("file:"+str(pathlib.Path(dbpath).resolve())+"?mode=ro",uri=True)
+    q="""SELECT c.owner,m.name,f.field_name
+         FROM field_refs f JOIN methods m ON m.id=f.caller
+         JOIN classes c ON c.id=m.class_id
+         WHERE f.target_owner LIKE '%R$layout;'
+         ORDER BY f.field_name,c.owner,m.name"""
+    for owner,method,name in db.execute(q):
+        result.setdefault(name,[]).append((owner,method))
+    db.close()
+    return result
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--app",required=True); p.add_argument("--package",required=True)
     p.add_argument("--version",default=""); p.add_argument("--decoded",required=True)
     p.add_argument("--report",required=True); p.add_argument("--static",default="")
     p.add_argument("--components",default=""); p.add_argument("--hub",default="")
-    p.add_argument("--module-candidates",default="")
+    p.add_argument("--module-candidates",default=""); p.add_argument("--db",default="")
     a=p.parse_args(); app=a.app; package=a.package; report=pathlib.Path(a.report); report.mkdir(parents=True,exist_ok=True)
     roots=sorted(pathlib.Path(a.decoded).glob("decoded-*"))
     if not roots: roots=[pathlib.Path(a.decoded)]
-    xml_rows=[]; nav_rows=[]; manifest_rows=[]; string_rows=[]; layout_count=0; xml_count=0
+    xml_rows=[]; nav_rows=[]; manifest_rows=[]; string_rows=[]; layout_map_rows=[]; screen_candidate_rows=[]; layout_count=0; xml_count=0
+    public_names=load_public_layout_names(roots); layout_callers=load_layout_callers(a.db)
     for root in roots:
         split=root.name.replace("decoded-","")
         for path in sorted(root.rglob("*.xml")):
             rel=path.relative_to(root).as_posix()
             if not (rel.startswith("res/") or rel.startswith("assets/")): continue
             xml_count+=1; kind=xml_kind(rel); parsed=parse_xml(path)
-            if kind=="layout": layout_count+=1
-            xml_rows.append([app,package,a.version,split,rel,kind,parsed["root"],parsed["nodes"],
+            resource_id=""; resource_name=path.stem
+            if kind=="layout" and path.stem.isdigit():
+                resource_id="0x%08x" % int(path.stem)
+                resource_name=public_names.get(resource_id,"")
+            callers=layout_callers.get(resource_name,[]) if kind=="layout" else []
+            if kind=="layout":
+                layout_count+=1
+                for owner,method in callers:
+                    layout_map_rows.append([app,package,split,rel,resource_id,resource_name,owner,method,
+                        "DEX_R_LAYOUT_FIELD_REFERENCE_CANDIDATE_NOT_RUNTIME_CONFIRMED"])
+            xml_rows.append([app,package,a.version,split,rel,kind,resource_id,resource_name,parsed["root"],parsed["nodes"],
                 len(parsed["ids"]),";".join(parsed["ids"][:100]),";".join(parsed["includes"]),
                 ";".join(parsed["custom"][:40]),";".join(parsed["click"]),
                 ";".join(parsed["textrefs"][:80]),";".join(parsed["refs"][:120]),
@@ -153,6 +191,34 @@ def main():
     for row in manifest_rows:
         nav_rows.append([app,package,row["split"],"AndroidManifest.xml","manifest-activity",
             row["class_name"],"MANIFEST_ENTRY_CANDIDATE","NOT_RUNTIME_VERIFIED"])
+        if row["component_type"] in ("activity","activity-alias"):
+            screen_candidate_rows.append([app,"manifest_component",row["class_name"],row["component_type"],
+                row["split"],"Manifest declaration only; may be SDK/internal and is not a confirmed user screen",
+                "CANDIDATE_NOT_RUNTIME_CONFIRMED"])
+    if a.db and pathlib.Path(a.db).exists():
+        import sqlite3
+        db=sqlite3.connect("file:"+str(pathlib.Path(a.db).resolve())+"?mode=ro",uri=True)
+        if app=="toss":
+            q="""SELECT owner,parent,flags FROM classes
+                 WHERE library_hint=0 AND
+                 (owner LIKE 'Lim/toss/tosssecurities/%' OR owner LIKE 'Lviva/republica/toss/%')
+                 AND (owner LIKE '%Activity;' OR owner LIKE '%Fragment;' OR owner LIKE '%ViewModel;'
+                      OR owner LIKE '%ComposeView;' OR owner LIKE '%Screen;')
+                 ORDER BY owner"""
+        else:
+            q="""SELECT DISTINCT c.owner,c.parent,c.flags FROM classes c
+                 JOIN module_candidates x ON x.class_id=c.id
+                 WHERE c.library_hint=0 AND
+                 (c.owner LIKE '%Activity;' OR c.owner LIKE '%Fragment;' OR c.owner LIKE '%ViewModel;'
+                  OR c.owner LIKE '%ComposeView;' OR c.owner LIKE '%Screen;')
+                 ORDER BY c.owner LIMIT 500"""
+        for owner,parent,flags in db.execute(q):
+            screen_candidate_rows.append([app,"dex_class_name",owner,"","",
+                "DEX class name/parent evidence only; verify actual route and visible screen",
+                "CANDIDATE_NOT_RUNTIME_CONFIRMED"])
+        db.close()
+    csv_write(report/(app+"-screen-candidates.csv"),
+        ["app","evidence_type","class_name","component_type","split","interpretation","status"],screen_candidate_rows)
     # Source APK package metadata and static DEX summaries
     badging=sorted(report.glob("*-badging.txt"))
     parts=[]; versions=[]
@@ -176,7 +242,9 @@ def main():
         "DECODED_XML_AND_MANIFEST_NAMES" if manifest_rows else "MANIFEST_NAMES_NOT_RETAINED",
         "STATIC_INVENTORY_AVAILABLE" if static else "DEX_STATIC_INVENTORY_MISSING"]]
     csv_write(report/(app+"-xml-audit.csv"),
-        ["app","package","version","split","xml_path","xml_kind","root_tag","element_count","id_count","id_refs_first_100","include_refs","custom_view_tags_first_40","onClick_handlers","text_refs_first_80","resource_refs_first_120","parse_error","mapping_status"],xml_rows)
+        ["app","package","version","split","xml_path","xml_kind","resource_id","resource_name","root_tag","element_count","id_count","id_refs_first_100","include_refs","custom_view_tags_first_40","onClick_handlers","text_refs_first_80","resource_refs_first_120","parse_error","mapping_status"],xml_rows)
+    csv_write(report/(app+"-layout-class-mapping.csv"),
+        ["app","package","split","xml_path","resource_id","resource_name","caller_class","caller_method","status"],layout_map_rows)
     csv_write(report/(app+"-manifest-audit.csv"),
         ["app","package","split","component_type","class_name","exported","permission","launchable","intent_actions","intent_categories","source"],[
         [r[k] for k in ["app","package","split","component_type","class_name","exported","permission","launchable","intent_actions","intent_categories","source"]] for r in manifest_rows])
@@ -195,6 +263,13 @@ def main():
     if a.module_candidates and pathlib.Path(a.module_candidates).exists():
         try: mod=json.loads(pathlib.Path(a.module_candidates).read_text()).get("modules",{})
         except Exception: pass
+    for entry in hub.get("navigation",{}).get("entrypoint_examples",[]):
+        if isinstance(entry,dict):
+            nav_rows.append([app,package,"","DEX class graph","navigation-class",
+                entry.get("owner","")+"#"+entry.get("name",""),
+                "DEX_CANDIDATE_ONLY","NOT_RUNTIME_VERIFIED"])
+    csv_write(report/(app+"-navigation-audit.csv"),
+        ["app","package","split","source_path","source_type","candidate","static_status","runtime_status"],nav_rows)
     keys=sorted(set(hub)|set(mod)); dex_rows=[]
     for key in keys:
         h=hub.get(key,{}); m=mod.get(key,{})
@@ -206,7 +281,7 @@ def main():
         ["app","feature_bucket","candidate_classes_in_graph","entrypoint_examples","outbound_boundary_examples","lexical_class_matches","lexical_string_matches","resource_path_matches","status"],dex_rows)
     summary={"app":app,"package":package,"version":a.version,"apk_parts":parts,"decoded_parts":[r.name for r in roots],
         "xml_resource_count":xml_count,"layout_xml_count":layout_count,"manifest_components":dict(component_counts),
-        "manifest_rows":len(manifest_rows),"navigation_rows":len(nav_rows),"strings_rows":len(string_rows),
+        "manifest_rows":len(manifest_rows),"navigation_rows":len(nav_rows),"layout_class_mapping_rows":len(layout_map_rows),"screen_candidate_rows":len(screen_candidate_rows),"strings_rows":len(string_rows),
         "dex_class_definitions":sum(v.get("class_definitions",0) for v in static.values()),
         "dex_status":"static inventory available" if static else "not retained in source artifact"}
     (report/(app+"-summary.json")).write_text(json.dumps(summary,ensure_ascii=False,indent=2))
