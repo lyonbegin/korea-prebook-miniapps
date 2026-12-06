@@ -1,0 +1,40 @@
+name: MTS source page reconstruction evidence
+on:
+  push:
+    branches: [feature/toss-mts-apk-analysis-20261201]
+    paths:
+      - 'mts-ui-acceptance/reconstruct_page_graph.py'
+      - '.github/workflows/mts-page-reconstruction.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  reconstruct:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Retrieve seven verified static analysis reports
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for app in toss tradingview tickeron zulutrade investing simplywallst therich; do
+            gh run download 47634234764 --repo "${{ github.repository }}" --name "mts-$app-report" --dir "source/$app"
+          done
+      - name: Build full controller and resource relationship graph
+        run: |
+          python -m py_compile mts-ui-acceptance/reconstruct_page_graph.py
+          python mts-ui-acceptance/reconstruct_page_graph.py source page-evidence
+      - name: Upload page reconstruction evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mts-page-reconstruction-evidence
+          path: page-evidence/
+          if-no-files-found: error
+          retention-days: 30
