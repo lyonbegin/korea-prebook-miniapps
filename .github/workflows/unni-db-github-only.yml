@@ -5,9 +5,6 @@ on:
     paths:
       - 'unni-global-clone/backend/app/**'
       - 'unni-global-clone/backend/requirements.txt'
-      - 'unni-global-clone/backend/scripts/db_first_collect.py'
-      - 'unni-global-clone/backend/scripts/db_second_collect.py'
-      - 'unni-global-clone/backend/scripts/db_reconcile.py'
       - 'unni-global-clone/backend/scripts/db_import_saved_snapshot.py'
       - 'unni-global-clone/backend/tests/test_saved_snapshot_parser.py'
       - 'unni-global-clone/backend/scripts/db_export_pages.py'
