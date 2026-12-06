@@ -154,6 +154,7 @@ public final class MainActivity extends Activity {
             TextView label = text(labels[i], 10, selectedTab == i ? BLUE : MUTED, selectedTab == i);
             item.addView(icon);
             item.addView(label);
+            item.setContentDescription("탭 " + labels[i]);
             item.setOnClickListener(v -> renderTab(tab));
             tabBar.addView(item, new LinearLayout.LayoutParams(0, -1, 1));
         }
