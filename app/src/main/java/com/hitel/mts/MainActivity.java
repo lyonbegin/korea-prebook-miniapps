@@ -355,6 +355,9 @@ public final class MainActivity extends Activity {
             }
             label(c, r.sourceStatus + " · " + r.id, MUTED, 9, false);
             c.setOnClickListener(v -> showSourceUiDetail(r));
+            if ("layout".equals(r.kind) || ("asset-xml".equals(r.kind) && r.root.endsWith("Layout"))) {
+                action(c, "화면 미리보기", BLUE, () -> showLayoutPreview(r));
+            }
             sourceResults.addView(c);
         }
         if (matches.size() > limit) {
@@ -424,7 +427,36 @@ public final class MainActivity extends Activity {
             Math.min(getResources().getDisplayMetrics().heightPixels - dp(100), dp(620)));
     }
 
+    private void showLayoutPreview(SourceUiRecord r) {
+        String source = readOriginalXml(r);
+        SourceLayoutPreview renderer = new SourceLayoutPreview(this, path -> readOriginalXmlPath(r.app, r.split, path));
+        SourceLayoutPreview.Result result = renderer.render(source);
+        LinearLayout body = new LinearLayout(this);
+        body.setOrientation(LinearLayout.VERTICAL);
+        body.setPadding(dp(12), dp(12), dp(12), dp(12));
+        label(body, "원본 구조 기반 미리보기 (읽기 전용)", BLUE, 14, true);
+        label(body, "노드 " + result.nodes + " · 누락 속성 " + result.unknownAttributes +
+            " · 대체 요소 " + result.substitutes + " · 미해결 참조 " + result.unresolved, MUTED, 11, false);
+        label(body, "원본 앱의 실제 실행 화면과 동일하지 않습니다. 미확인 속성·커스텀 뷰·이미지는 대체하거나 생략합니다.", MUTED, 11, false);
+        if (result.view != null) {
+            LinearLayout frame = new LinearLayout(this);
+            frame.setOrientation(LinearLayout.VERTICAL);
+            frame.setBackgroundColor(WHITE);
+            frame.addView(result.view, matchWrap());
+            body.addView(frame, matchWrap());
+        } else label(body, "렌더링 실패: " + result.error, RED, 12, true);
+        ScrollView scroll = new ScrollView(this);
+        scroll.addView(body);
+        new AlertDialog.Builder(this).setTitle(r.id + " · " + sourceAppLabel(r.app))
+            .setView(scroll).setPositiveButton("닫기", null)
+            .setNeutralButton("XML 원문", (d,w) -> showSourceUiDetail(r)).show();
+    }
+
     private String readOriginalXml(SourceUiRecord r) {
+        return readOriginalXmlPath(r.app, r.split, r.title);
+    }
+
+    private String readOriginalXmlPath(String app, String split, String path) {
         try {
             if (sourceXmlZip == null) {
                 File cached = new File(getCacheDir(), "mts-original-xml-source.zip");
@@ -438,7 +470,7 @@ public final class MainActivity extends Activity {
                 }
                 sourceXmlZip = new ZipFile(cached);
             }
-            String entryName = r.app + "/" + r.split + "/" + r.title;
+            String entryName = app + "/" + split + "/" + path;
             ZipEntry entry = sourceXmlZip.getEntry(entryName);
             if (entry == null) return "원본 XML 본문을 찾지 못했습니다: " + entryName;
             try (InputStream in = sourceXmlZip.getInputStream(entry);
