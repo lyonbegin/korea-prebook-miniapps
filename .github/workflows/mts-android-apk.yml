@@ -23,18 +23,18 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Locate Android SDK tools and install packages
+      - name: Use preinstalled Android SDK packages
         shell: bash
         run: |
-          set -e
+          set -euo pipefail
           SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
-          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager 2>/dev/null | sort -V | tail -n 1)"
-          if [ -z "$SDKMANAGER" ]; then echo "sdkmanager not found under $SDK_ROOT"; exit 1; fi
+          test -d "$SDK_ROOT/platforms/android-35"
+          BUILD_TOOLS="$(find "$SDK_ROOT/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          test -n "$BUILD_TOOLS"
           echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
           echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
-          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
-          yes | "$SDKMANAGER" --licenses >/dev/null || true
-          "$SDKMANAGER" --install "platforms;android-35" "build-tools;35.0.0"
+          echo "$BUILD_TOOLS" >> "$GITHUB_PATH"
+          printf "Android platform: %s\nBuild tools: %s\n" "$SDK_ROOT/platforms/android-35" "$BUILD_TOOLS"
           command -v adb
           command -v apksigner
           command -v aapt
