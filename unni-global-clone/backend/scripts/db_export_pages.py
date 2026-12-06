@@ -21,7 +21,10 @@ QUERIES={
  "catalog_link_refs":"SELECT source_path,target_path,observed_at FROM unni_clone.catalog_link_refs ORDER BY source_path,target_path",
  "article_refs":"SELECT original_article_id,canonical_url,public_title,observed_at FROM unni_clone.article_refs ORDER BY original_article_id",
  "region_refs":"SELECT original_region_id,parent_region_id,public_name,observed_at FROM unni_clone.region_refs ORDER BY original_region_id",
- "observed_category_events":"SELECT category_id,original_event_id,source_path,observed_at FROM unni_clone.observed_category_events ORDER BY category_id,original_event_id,source_path"
+ "observed_category_events":"SELECT category_id,original_event_id,source_path,observed_at FROM unni_clone.observed_category_events ORDER BY category_id,original_event_id,source_path",
+ "catalog_discovery_batches":"SELECT evidence_run_id,artifact_id,source_commit,attempted_events,attempted_hospitals,unique_event_ids,unique_hospital_ids,verified_hospitals,failed_attempts,listed_event_total,listed_hospital_total,verified_pagination,unvisited_pagination,complete,limitations,pagination_metadata,imported_at FROM unni_clone.catalog_discovery_batches ORDER BY evidence_run_id",
+ "catalog_discovery_attempts":"SELECT evidence_run_id,attempt_index,entity_type,original_entity_id,source_http_status,cache_status,sql_http_status,sql_verified,related_count,options_count,source_title,sql_id,sql_title,fetched_at,imported_at FROM unni_clone.catalog_discovery_attempts ORDER BY evidence_run_id,attempt_index",
+ "catalog_discovery_links":"SELECT evidence_run_id,target_path,target_kind,target_id,imported_at FROM unni_clone.catalog_discovery_links ORDER BY evidence_run_id,target_path"
 }
 def clean(v):
  if isinstance(v,dict):return {k:clean(x) for k,x in v.items()}
