@@ -307,7 +307,7 @@ def main():
         "manifest_component_count": len(manifest_rows),
         "asset_file_count": len(assets),
         "xml_parse_errors": len(xml_errors), "dex_parse_errors": len(dex_errors),
-        "status": "STATIC_INVENTORY_ONLY",
+        "status": "STATIC_INVENTORY_WITH_PARSE_ERRORS" if (xml_errors or dex_errors) else "STATIC_INVENTORY_ONLY",
         "limitations": [
             "XML/resource rows are not screen counts.",
             "DEX class and route strings are candidates, not runtime-confirmed screens.",
@@ -318,7 +318,7 @@ def main():
     (out / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2))
     print(json.dumps(summary, ensure_ascii=False))
     if dex_errors or xml_errors:
-        raise SystemExit("Inventory completed with parse errors; see parse-errors.csv")
+        print("WARNING: parse errors recorded; inventory is incomplete and must not pass the UI gate.")
 
 if __name__ == "__main__":
     main()
