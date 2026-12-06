@@ -3,7 +3,9 @@ on:
   push:
     branches: [feature/mts-ui-first-mapping-20261206]
     paths:
-      - 'mts-ui/**'
+      - 'mts-ui/extract_ui_inventory.py'
+      - 'mts-ui/test_extractor.py'
+      - 'mts-ui/validate_registers.py'
       - 'mts-analysis/static_inventory.py'
       - 'mts-analysis/module_scan.py'
       - '.github/workflows/mts-ui-inventory.yml'
@@ -12,7 +14,7 @@ permissions:
   contents: read
 concurrency:
   group: mts-ui-inventory-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   preflight:
     runs-on: ubuntu-24.04
@@ -25,8 +27,9 @@ jobs:
       - name: Compile inventory scripts and run synthetic parser tests
         run: |
           set -euo pipefail
-          python -m py_compile mts-ui/extract_ui_inventory.py mts-ui/test_extractor.py mts-analysis/static_inventory.py mts-analysis/module_scan.py
+          python -m py_compile mts-ui/extract_ui_inventory.py mts-ui/test_extractor.py mts-ui/validate_registers.py mts-analysis/static_inventory.py mts-analysis/module_scan.py
           python mts-ui/test_extractor.py
+          python mts-ui/validate_registers.py
   collect:
     needs: preflight
     runs-on: ubuntu-24.04
