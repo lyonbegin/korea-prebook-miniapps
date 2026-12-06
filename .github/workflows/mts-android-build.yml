@@ -165,14 +165,14 @@ jobs:
         run: |
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose app/build/outputs/apk/debug/app-debug.apk
           sha256sum app/build/outputs/apk/debug/app-debug.apk
+      - name: Package exact build assets for emulator job
+        run: |
+          tar -C app/src/main/assets -cf "$RUNNER_TEMP/mts-build-assets.tar" .
       - name: Upload merged source bundle for emulator job
         uses: actions/upload-artifact@v4
         with:
           name: mts-source-ui-bundle
-          path: |
-            app/src/main/assets/mts-source-ui-catalog.jsonl.gz
-            app/src/main/assets/mts-original-xml-source.zip
-            app/src/main/assets/original-ui/**
+          path: ${{ runner.temp }}/mts-build-assets.tar
           if-no-files-found: error
           retention-days: 30
       - name: Upload APK and JVM reports
@@ -199,7 +199,26 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: mts-source-ui-bundle
-          path: app/src/main/assets
+          path: ${{ runner.temp }}/mts-build-assets
+      - name: Restore exact asset paths and verify mandatory catalog
+        run: |
+          set -euo pipefail
+          mkdir -p app/src/main/assets
+          tar -xf "$RUNNER_TEMP/mts-build-assets/mts-build-assets.tar" -C app/src/main/assets
+          python - <<'PY'
+          import gzip,hashlib,json,pathlib
+          root=pathlib.Path('app/src/main/assets')
+          with gzip.open(root/'mts-source-ui-catalog.jsonl.gz','rt') as f:
+              count=sum(1 for _ in f)
+          assert count==19445,count
+          assert (root/'mts-original-xml-source.zip').is_file()
+          index=json.loads((root/'original-ui/index.json').read_text())
+          assert len(index)==7
+          for app,row in index.items():
+              for entry in row['containers']:
+                  assert hashlib.sha256((root/'original-ui'/entry['asset']).read_bytes()).hexdigest()==entry['sha256'],app
+          print('Restored 19445 records and all seven resource archives at expected paths')
+          PY
       - name: Configure Android SDK and emulator image
         shell: bash
         run: |
