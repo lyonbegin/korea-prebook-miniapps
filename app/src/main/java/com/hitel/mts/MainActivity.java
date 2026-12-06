@@ -20,6 +20,8 @@ import android.widget.Toast;
 import com.hitel.mts.hub.MtsHub;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -42,7 +44,7 @@ public final class MainActivity extends Activity {
     private static final int BG = Color.rgb(245, 247, 251);
     private static final int WHITE = Color.WHITE;
 
-    private final List<Stock> stocks = List.of(
+    private final List<Stock> stocks = Arrays.asList(
         new Stock("삼성전자", "005930", "₩72,400", "+1.12%", true),
         new Stock("SK하이닉스", "000660", "₩184,500", "+2.36%", true),
         new Stock("NAVER", "035420", "₩211,000", "-0.47%", false),
@@ -58,8 +60,16 @@ public final class MainActivity extends Activity {
     private int selectedTab = 0;
     private int mockOrders = 0;
 
-    private record Stock(String name, String code, String price, String change, boolean up) {}
-    private record Strategy(String id, String title, String subtitle, String returnText, String risk) {}
+    private static final class Stock {
+        private final String name, code, price, change; private final boolean up;
+        Stock(String name, String code, String price, String change, boolean up) { this.name=name; this.code=code; this.price=price; this.change=change; this.up=up; }
+        String name(){return name;} String code(){return code;} String price(){return price;} String change(){return change;} boolean up(){return up;}
+    }
+    private static final class Strategy {
+        private final String id, title, subtitle, returnText, risk;
+        Strategy(String id,String title,String subtitle,String returnText,String risk){this.id=id;this.title=title;this.subtitle=subtitle;this.returnText=returnText;this.risk=risk;}
+        String id(){return id;} String title(){return title;} String subtitle(){return subtitle;} String returnText(){return returnText;} String risk(){return risk;}
+    }
 
 
     @Override protected void onCreate(Bundle savedInstanceState) {
@@ -164,7 +174,7 @@ public final class MainActivity extends Activity {
     private void dispatch(MtsHub.Feature feature) {
         try {
             MtsHub.Request request = new MtsHub.Request(feature,
-                new MtsHub.Instrument("KRX", "005930"), Map.of("screen", feature.name()));
+                new MtsHub.Instrument("KRX", "005930"), Collections.singletonMap("screen", feature.name()));
             hub.execute(request).whenComplete((result, error) -> runOnUiThread(() -> {
                 if (error == null) hubStatus.setText("허브 정상 · " + hub.availableFeatures().size()
                     + "개 기능 경로 · " + result.moduleId() + " 모듈 · 샘플 데이터");
@@ -470,7 +480,11 @@ public final class MainActivity extends Activity {
         public void initialize() {}
         public CompletionStage<MtsHub.Result> execute(MtsHub.Request request) {
             return CompletableFuture.completedFuture(new MtsHub.Result(
-                request.feature(), id, Map.of("source", "preview", "engine", engine.name()), true));
+                request.feature(), id, previewData(), true));
+        }
+        private Map<String,String> previewData() {
+            Map<String,String> data = new java.util.HashMap<>();
+            data.put("source", "preview"); data.put("engine", engine.name()); return data;
         }
         public void close() {}
     }
