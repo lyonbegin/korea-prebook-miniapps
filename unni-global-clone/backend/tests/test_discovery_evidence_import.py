@@ -10,7 +10,7 @@ class DiscoveryEvidenceImportTests(unittest.TestCase):
     def sample(self):
         discovered = {
             "ids": [["events", "100"], ["hospitals", "200"]],
-            "links": ["/us/events?categoryId=12", "/us/events/100", "/us/hospitals/200"],
+            "links": ["/us/events?categoryId=12", "/us/events?q=Secret+Laser&categoryId=76", "/us/events/100", "/us/hospitals/200"],
             "articles": ["/us/contents/3c0d9338-d3d4-8134-807a-d517e5c9a48f"],
             "unvisited_pagination": [],
         }
@@ -48,7 +48,7 @@ class DiscoveryEvidenceImportTests(unittest.TestCase):
         self.assertEqual(plan["unique_counts"], {"events": 2, "hospitals": 1})
         self.assertEqual(len(plan["refs"]), 3)
         self.assertEqual(len(plan["attempts"]), 3)
-        self.assertEqual(len(plan["links"]), 3)
+        self.assertEqual(len(plan["links"]), 4)
         self.assertEqual(plan["listed_event_total"], 1421)
         self.assertEqual(plan["listed_hospital_total"], 3317)
         self.assertFalse(plan["complete"])
