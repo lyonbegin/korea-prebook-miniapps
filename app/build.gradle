@@ -14,8 +14,9 @@ android {
         versionName '0.1.0-preview'
     }
 
-    compileOptions {
+    testOptions {\n        unitTests.returnDefaultValues = true\n    }\n\n    compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
 }
+\ndependencies {\n    testImplementation 'junit:junit:4.13.2'\n}\n
