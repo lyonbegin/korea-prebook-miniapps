@@ -1,5 +1,8 @@
 name: MTS APK emulator install smoke test
 on:
+  push:
+    branches: [feature/toss-mts-apk-analysis-20261201]
+    paths: ['.github/workflows/mts-android-emulator-smoke.yml']
   workflow_run:
     workflows: ["Build installable MTS preview APK"]
     types: [completed]
@@ -9,14 +12,14 @@ permissions:
   actions: read
 jobs:
   install-and-launch:
-    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    if: ${{ github.event_name == 'push' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: ${{ github.event.workflow_run.id }}
+          run-id: ${{ github.event.workflow_run.id || 47601361008 }}
           name: MTS-Investment-Hub-Preview-APK
           path: dist
       - uses: reactivecircus/android-emulator-runner@v2
