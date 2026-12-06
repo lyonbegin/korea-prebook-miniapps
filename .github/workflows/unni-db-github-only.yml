@@ -8,7 +8,8 @@ on:
       - 'unni-global-clone/backend/scripts/db_first_collect.py'
       - 'unni-global-clone/backend/scripts/db_second_collect.py'
       - 'unni-global-clone/backend/scripts/db_reconcile.py'
-      - 'unni-global-clone/backend/scripts/db_event_search_canary.py'
+      - 'unni-global-clone/backend/scripts/db_import_saved_snapshot.py'
+      - 'unni-global-clone/backend/tests/test_saved_snapshot_parser.py'
       - 'unni-global-clone/backend/scripts/db_export_pages.py'
       - '.github/workflows/unni-db-github-only.yml'
   workflow_dispatch:
@@ -42,7 +43,6 @@ jobs:
       DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/unni_clone
       UNNI_API_URL: http://127.0.0.1:8000
       UNNI_SEED: /tmp/unni-pages/unni/snapshot/catalog.json
-      UNNI_MAX_DETAIL: '1800'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -76,8 +76,9 @@ jobs:
         working-directory: unni-global-clone/backend
         run: |
           python -m pip install -r requirements.txt
-          python -m py_compile app/main.py app/metadata_ingest.py app/catalog_refs.py scripts/db_second_collect.py scripts/db_reconcile.py scripts/db_export_pages.py
+          python -m py_compile app/main.py app/metadata_ingest.py app/catalog_refs.py scripts/db_import_saved_snapshot.py scripts/db_export_pages.py
           python -m unittest discover -s tests -p 'test_metadata_unittest.py'
+          python -m unittest discover -s tests -p 'test_saved_snapshot_parser.py'
       - name: Start API inside this GitHub Actions runner
         working-directory: unni-global-clone/backend
         run: |
@@ -88,11 +89,14 @@ jobs:
           done
           cat /tmp/unni-local-api.log
           exit 1
-      - name: Probe public service-offer search (record denial; continue with independent public SSR pages)
-        continue-on-error: true
-        run: python -u unni-global-clone/backend/scripts/db_event_search_canary.py --out github-only-evidence/canary
-      - name: Collect public categories, regions, hospitals, events and doctor metadata
-        run: python -u unni-global-clone/backend/scripts/db_second_collect.py
+      - name: Import the existing saved catalog and detail JSON into PostgreSQL
+        working-directory: unni-global-clone/backend
+        run: |
+          python -u scripts/db_import_saved_snapshot.py \
+            --catalog "$UNNI_SEED" \
+            --details-dir /tmp/unni-pages/unni/snapshot/details \
+            --out "$GITHUB_WORKSPACE/github-only-evidence/saved-snapshot-import.json"
+          curl -fsS http://127.0.0.1:8000/catalog/status > "$GITHUB_WORKSPACE/github-only-evidence/post-import-db-status.json"
       - name: Export allowlisted PostgreSQL catalog to GitHub Pages
         if: always()
         working-directory: unni-global-clone/backend
