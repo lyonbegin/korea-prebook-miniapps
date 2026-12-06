@@ -34,10 +34,10 @@ jobs:
           echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
           echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
           echo "$BUILD_TOOLS" >> "$GITHUB_PATH"
+          echo "ANDROID_BUILD_TOOLS=$BUILD_TOOLS" >> "$GITHUB_ENV"
           printf "Android platform: %s\nBuild tools: %s\n" "$SDK_ROOT/platforms/android-35" "$BUILD_TOOLS"
-          command -v adb
-          command -v apksigner
-          command -v aapt
+          test -x "$BUILD_TOOLS/apksigner"
+          test -x "$BUILD_TOOLS/aapt"
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
@@ -48,9 +48,9 @@ jobs:
           set -euo pipefail
           mkdir -p dist
           cp app/build/outputs/apk/debug/app-debug.apk dist/MTS-Investment-Hub-preview.apk
-          apksigner verify --verbose dist/MTS-Investment-Hub-preview.apk
+          "$ANDROID_BUILD_TOOLS/apksigner" verify --verbose dist/MTS-Investment-Hub-preview.apk
           sha256sum dist/MTS-Investment-Hub-preview.apk | tee dist/SHA256SUMS.txt
-          aapt dump badging dist/MTS-Investment-Hub-preview.apk | head -n 4
+          "$ANDROID_BUILD_TOOLS/aapt" dump badging dist/MTS-Investment-Hub-preview.apk | head -n 4
       - uses: actions/upload-artifact@v4
         with:
           name: MTS-Investment-Hub-Preview-APK
