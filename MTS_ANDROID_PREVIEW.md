@@ -1,32 +1,15 @@
-# MTS Investment Hub — installable preview
+# MTS preview APK — DISCARDED / NOT AN ACCEPTANCE BUILD
 
-This is the first installable Android preview for the approved seven-app scope:
-Toss, TradingView, Tickeron, ZuluTrade, Investing.com, Simply Wall St, and The Rich.
-moomoo and eToro are excluded.
+Status: superseded on 2026-12-06 by the user's UI-first acceptance requirements.
 
-## Build
+The earlier `0.1.0-preview` sample APK is explicitly not accepted, must not be presented for installation, and is excluded from all MTS UI/functionality completion metrics. Its sample data and placeholder screens are not the product baseline.
 
-GitHub Actions workflow: `.github/workflows/mts-android-apk.yml`
+Current development restarts from:
+1. complete Toss MTS screen/state and resource inventory;
+2. source XML/Manifest/navigation/DEX-to-screen mapping;
+3. one-to-one Toss base UI mapping plus approved specialist extensions;
+4. independently implemented screens and feature modules;
+5. per-feature Android emulator tests, defect fixes and regression runs;
+6. final APK whose SHA-256 matches the tested build.
 
-On a successful run, download the artifact named `MTS-Investment-Hub-Preview-APK`.
-It contains `MTS-Investment-Hub-preview.apk` and `SHA256SUMS.txt`.
-
-## Included in this preview
-
-- Native Android shell with Home, Watchlist, Strategies, and Portfolio tabs.
-- Local search over a small sample Korean-stock watchlist.
-- Strategy selection stored in memory for the current app session.
-- Simulated buy/sell confirmation that only increments a local counter.
-- The shared Java `MtsHub` dispatches 15 feature routes to seven in-app preview adapters.
-- Minimum Android version: Android 8.0 (API 26).
-
-## Explicitly not included
-
-- No broker or securities-account login.
-- No live market-data connection; prices and returns are illustrative sample values.
-- No actual order transmission, deposits, withdrawals, or payments.
-- No production adapters extracted from the seven source apps.
-- No AI agent or copy-trading execution yet.
-- No guarantee that source-app UI components can be redistributed; component reuse requires license and runtime verification.
-
-This build is a navigable UI/architecture preview for device installation and feedback, not a production trading application.
+See `mts-ui-acceptance/README.md` and `mts-ui-acceptance/baseline-plan-v1.md`.
