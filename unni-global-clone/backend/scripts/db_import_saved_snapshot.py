@@ -1,16 +1,89 @@
 #!/usr/bin/env python3
-"""Import the already-saved GitHub Pages catalog into the existing UNNI PostgreSQL schema."""
+"""Import the saved GitHub Pages catalog and verify live local API readback."""
 import argparse
 import asyncio
 import json
 import os
 import sys
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 import asyncpg
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from app.metadata_ingest import ingest_saved_catalog_snapshot
+
+
+def get_api_json(base_url, path):
+    request = urllib.request.Request(
+        base_url.rstrip("/") + path,
+        headers={"Accept": "application/json"},
+        method="GET",
+    )
+    with urllib.request.urlopen(request, timeout=12) as response:
+        return response.status, json.loads(response.read().decode("utf-8"))
+
+
+def verify_api_readback(base_url, sample_event, sample_doctor):
+    result = {"base_url": base_url, "ok": False}
+    if not sample_event:
+        result["error"] = "No event with a stored option is available for API readback"
+        return result
+    if not sample_doctor:
+        result["error"] = "No doctor linked to a hospital is available for API readback"
+        return result
+
+    event_id = str(sample_event["original_event_id"])
+    option_key = str(sample_event["source_option_key"])
+    doctor_id = str(sample_doctor["original_doctor_id"])
+    hospital_id = str(sample_doctor["original_hospital_id"])
+
+    try:
+        status, event = get_api_json(base_url, f"/catalog/events/{event_id}")
+        options = event.get("options") or []
+        event_option_ok = any(str(row.get("source_option_key")) == option_key for row in options)
+        result["event"] = {
+            "id": event_id,
+            "http": status,
+            "options_returned": len(options),
+            "sample_option_key": option_key,
+            "sample_option_present": event_option_ok,
+            "ok": status == 200 and str(event.get("original_event_id")) == event_id and event_option_ok,
+        }
+    except Exception as exc:
+        result["event"] = {"id": event_id, "ok": False, "error": str(exc)[:240]}
+
+    try:
+        status, hospital = get_api_json(base_url, f"/catalog/hospitals/{hospital_id}")
+        doctors = hospital.get("doctors") or []
+        linked_doctor_ok = any(str(row.get("original_doctor_id")) == doctor_id for row in doctors)
+        result["hospital"] = {
+            "id": hospital_id,
+            "http": status,
+            "doctors_returned": len(doctors),
+            "sample_doctor_id": doctor_id,
+            "sample_doctor_present": linked_doctor_ok,
+            "ok": status == 200 and str(hospital.get("original_hospital_id")) == hospital_id and linked_doctor_ok,
+        }
+    except Exception as exc:
+        result["hospital"] = {"id": hospital_id, "ok": False, "error": str(exc)[:240]}
+
+    try:
+        status, doctor = get_api_json(base_url, f"/catalog/doctors/{doctor_id}")
+        result["doctor"] = {
+            "id": doctor_id,
+            "http": status,
+            "hospital_id": hospital_id,
+            "ok": status == 200
+                 and str(doctor.get("original_doctor_id")) == doctor_id
+                 and str(doctor.get("original_hospital_id")) == hospital_id,
+        }
+    except Exception as exc:
+        result["doctor"] = {"id": doctor_id, "ok": False, "error": str(exc)[:240]}
+
+    result["ok"] = all(result.get(key, {}).get("ok") for key in ("event", "hospital", "doctor"))
+    return result
 
 
 async def main():
@@ -85,6 +158,28 @@ async def main():
                     "available": False,
                     "reason": "original_response_cache table is absent from the restored dump",
                 }
+
+            sample_event = await conn.fetchrow(
+                """SELECT e.original_event_id, o.source_option_key
+                   FROM unni_clone.events e
+                   JOIN unni_clone.event_options o
+                     ON o.original_event_id=e.original_event_id
+                   ORDER BY e.original_event_id, o.display_order
+                   LIMIT 1"""
+            )
+            sample_doctor = await conn.fetchrow(
+                """SELECT original_doctor_id, original_hospital_id
+                   FROM unni_clone.doctors
+                   WHERE original_hospital_id IS NOT NULL
+                   ORDER BY original_doctor_id
+                   LIMIT 1"""
+            )
+
+        base_url = os.getenv("UNNI_API_URL", "http://127.0.0.1:8000").rstrip("/")
+        summary["api_readback"] = verify_api_readback(
+            base_url, dict(sample_event) if sample_event else None,
+            dict(sample_doctor) if sample_doctor else None,
+        )
     finally:
         await pool.close()
 
@@ -104,6 +199,8 @@ async def main():
         raise SystemExit("Saved doctor rows failed PostgreSQL readback")
     if summary["processed"]["events"] == 0 or summary["processed"]["event_options"] == 0:
         raise SystemExit("Saved snapshot import produced no event/option records")
+    if not summary["api_readback"]["ok"]:
+        raise SystemExit("One or more event/option/hospital/doctor API readbacks failed")
 
 
 if __name__ == "__main__":
