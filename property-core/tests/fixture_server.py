@@ -7,7 +7,7 @@ class Handler(BaseHTTPRequestHandler):
   elif self.path=="/listings?error=1":body=b"controlled error";status=503
   elif self.path=="/listings":
    body=json.dumps([
-    {"id":"demo-home-1","kind":"HOME","region":"서울 강남구","title":"강남 가상 임대 원문","deposit":4000,"rent":90,"raw":"LH 가능, 반려동물 협의, 에어비앤비 불가"},
+    {"id":"demo-home-1","kind":"HOME","region":"서울 강남구","title":"강남 가상 임대 원문","deposit":4000,"rent":90,"raw":"LH 가능, 반려동물 협의, 에어비앤비 불가, 단기 가능"},
     {"id":"demo-shop-1","kind":"SHOP","region":"서울 강남구","title":"강남 가상 상가 원문","deposit":5000,"rent":200,"raw":"영업 가능, 에어비앤비 불가"}
    ],ensure_ascii=False).encode();status=200
   else:body=b"not found";status=404
