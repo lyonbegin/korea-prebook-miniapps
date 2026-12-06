@@ -48,38 +48,39 @@ def parse_xml(path):
         return {"root":"","nodes":0,"ids":[],"includes":[],"click":[],"custom":[],
                 "textrefs":[],"refs":[],"nav":[],"error":str(e)[:240]}
 def parse_aapt_manifest(path, app, package, split):
-    rows=[]; current=None; current_indent=0; nested=False
+    rows=[]; current=None; current_indent=0; context=""
     if not path.exists(): return rows
     for line in path.read_text(errors="replace").splitlines():
         m=re.match(r"^(\s*)E: (activity-alias|activity|service|receiver|provider)(?:\s|$)",line)
         if m:
-            if current:
-                rows.append(current)
-            current_indent=len(m.group(1))
+            if current: rows.append(current)
+            current_indent=len(m.group(1)); context=""
             current={"app":app,"package":package,"split":split,"component_type":m.group(2),
                      "class_name":"","exported":"","permission":"","launchable":"NO",
                      "intent_actions":"","intent_categories":"","source":"aapt_xmltree"}
-            nested=False
             continue
         if not current: continue
         indent=len(line)-len(line.lstrip())
-        if re.match(r"^\s*E: (intent-filter|action|category|data)(?:\s|$)",line):
-            nested=True
+        node=re.match(r"^\s*E: (intent-filter|action|category|data)(?:\s|$)",line)
+        if node:
+            context=node.group(1)
             continue
         if indent<=current_indent:
-            rows.append(current); current=None; continue
-        if not nested:
-            m=re.search(r'android:name[^=]*="([^"]+)"',line)
+            rows.append(current); current=None; context=""
+            continue
+        m=re.search(r'android:name[^=]*="([^"]+)"',line)
+        if not context:
             if m: current["class_name"]=m.group(1)
-            m=re.search(r'android:exported[^=]*=([^ ]+)',line)
-            if m: current["exported"]=m.group(1)
-            m=re.search(r'android:permission[^=]*="([^"]+)"',line)
-            if m: current["permission"]=m.group(1)
-        else:
-            m=re.search(r'android:name[^=]*="([^"]+)"',line)
-            if m and "E: action" in line: current["intent_actions"] += (";" if current["intent_actions"] else "")+m.group(1)
-            if m and "E: category" in line: current["intent_categories"] += (";" if current["intent_categories"] else "")+m.group(1)
-            if m and m.group(1)=="android.intent.action.MAIN": current["launchable"]="YES"
+            m2=re.search(r'android:exported[^=]*=([^ ]+)',line)
+            if m2: current["exported"]=m2.group(1)
+            m2=re.search(r'android:permission[^=]*="([^"]+)"',line)
+            if m2: current["permission"]=m2.group(1)
+        elif m and context=="action":
+            current["intent_actions"] += (";" if current["intent_actions"] else "")+m.group(1)
+        elif m and context=="category":
+            current["intent_categories"] += (";" if current["intent_categories"] else "")+m.group(1)
+        if "android.intent.action.MAIN" in current["intent_actions"] and "android.intent.category.LAUNCHER" in current["intent_categories"]:
+            current["launchable"]="YES"
     if current: rows.append(current)
     return rows
 def parse_manifest(root, app, package, split, aapt_path):
@@ -233,7 +234,7 @@ def main():
                 for part,v in item.get("parts",{}).items():
                     static[part]=v
         except Exception: pass
-    component_counts=Counter(r["component_type"] for r in manifest_rows)
+    versions=[v for v in versions if v]\n    component_counts=Counter(r["component_type"] for r in manifest_rows)
     source_rows=[[app,package,a.version or (versions[0] if versions else ""),len(parts),len(roots),
         xml_count,layout_count,sum(v.get("class_definitions",0) for v in static.values()),
         sum(v.get("ui_class_candidates",0) for v in static.values()),
