@@ -2,7 +2,7 @@ name: MTS APK discovery and analysis
 on:
   push:
     branches: [feature/toss-mts-apk-analysis-20261201]
-    paths: ['.github/workflows/mts-apk-analysis.yml', 'mts-analysis/hub_contract_scan.py']
+    paths: ['.github/workflows/mts-apk-analysis.yml', 'mts-analysis/hub_contract_scan.py', 'mts-analysis/ui_inventory.py']
   workflow_dispatch:
 concurrency:
   group: mts-hub-analysis-${{ github.ref }}
@@ -59,7 +59,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: simplywallst, package: com.simplywallst.app}
+          - {name: toss, package: viva.republica.toss, version: '5.287.0'}
+          - {name: tradingview, package: com.tradingview.tradingviewapp, version: '1.20.87.2.1002610'}
+          - {name: tickeron, package: com.tickeron.mobile, version: '1.58-stocks'}
+          - {name: zulutrade, package: zulu.trade.app, version: '5.0.29'}
+          - {name: investing, package: com.fusionmedia.investing, version: '6.53.1'}
+          - {name: simplywallst, package: com.simplywallst.app, version: '2.15.20'}
+          - {name: therich, package: io.therich.app, version: '7.2.0'}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -74,6 +80,7 @@ jobs:
         env:
           APP: ${{ matrix.name }}
           PACKAGE: ${{ matrix.package }}
+          VERSION: ${{ matrix.version }}
         run: |
           mkdir -p work report
           python - <<'PY'
@@ -131,6 +138,7 @@ jobs:
             unzip -Z1 "$apk" > "report/$n-files.txt"
             apktool d -f -s "$apk" -o "work/decoded-$n" > "report/$n-decode.log" 2>&1 || true
             find "work/decoded-$n" -type f -name '*.xml' > "report/$n-xml-inventory.txt" || true
+            aapt dump xmltree "$apk" AndroidManifest.xml > "report/$n-manifest-tree.txt" 2>&1 || true
           done
       - name: Require matching package and decoded manifest
         env:
@@ -187,6 +195,17 @@ jobs:
         run: python mts-analysis/reconcile_dex_scope.py --db report/hub-graph.sqlite --static report/static-inventory.json --output report/dex-scope.json work/*.apk
       - name: Derive module boundaries after verified graph
         run: python mts-analysis/module_boundary_review.py --app ${{ matrix.name }} --db report/hub-graph.sqlite --output report/boundaries.json
+      - name: Build full UI XML, manifest, navigation and DEX mapping inventories
+        if: always()
+        env:
+          APP: ${{ matrix.name }}
+          PACKAGE: ${{ matrix.package }}
+          VERSION: ${{ matrix.version }}
+        run: |
+          python mts-analysis/ui_inventory.py --app "$APP" --package "$PACKAGE" --version "$VERSION" \
+            --decoded work --report report --static report/static-inventory.json \
+            --hub report/hub-contract-candidates.json --module-candidates report/module-candidates.json \
+            --db report/hub-graph.sqlite
       - uses: actions/upload-artifact@v4
         if: always()
         with:
