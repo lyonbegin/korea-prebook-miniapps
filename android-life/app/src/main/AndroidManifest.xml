@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <queries>
+        <package android:name="com.nhn.android.nmap"/>
+        <package android:name="com.kakao.taxi"/>
+        <package android:name="com.sampleapp"/>
+        <package android:name="com.coupang.mobile"/>
+        <package android:name="com.airbnb.android"/>
+        <package android:name="com.google.android.apps.translate"/>
+        <package android:name="com.kakao.talk"/>
+        <package android:name="ctrip.english"/>
+    </queries>
+    <application
+        android:allowBackup="false"
+        android:label="HITEL AI Life"
+        android:icon="@drawable/ic_hitel_launcher"
+        android:theme="@style/HitelTheme"
+        android:usesCleartextTraffic="false"
+        android:supportsRtl="true">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:screenOrientation="portrait"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenSize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
