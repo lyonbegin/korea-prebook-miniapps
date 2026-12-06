@@ -8,6 +8,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.text.InputType;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -18,6 +19,9 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.hitel.mts.hub.MtsHub;
+import com.hitel.mts.portfolio.AndroidPortfolioStorage;
+import com.hitel.mts.portfolio.PortfolioLedger;
+import java.util.Locale;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -58,7 +62,7 @@ public final class MainActivity extends Activity {
     private LinearLayout tabBar;
     private TextView hubStatus;
     private int selectedTab = 0;
-    private int mockOrders = 0;
+    private PortfolioLedger ledger;
 
     private static final class Stock {
         private final String name, code, price, change; private final boolean up;
@@ -79,6 +83,7 @@ public final class MainActivity extends Activity {
         getWindow().getDecorView().setSystemUiVisibility(
             View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
         setupHub();
+        ledger = new PortfolioLedger(new AndroidPortfolioStorage(this));
         buildShell();
         renderTab(0);
     }
@@ -189,11 +194,15 @@ public final class MainActivity extends Activity {
         heading("투자 홈", "시장 흐름과 선택한 전략을 한곳에서 확인하세요.");
         LinearLayout asset = card();
         label(asset, "총 모의 자산", MUTED, 12, false);
-        label(asset, "₩24,830,500", INK, 29, true);
+        PortfolioLedger.Snapshot snapshot = ledger.snapshot();
+        long marketValue = marketValue(snapshot);
+        long unrealized = marketValue - costBasis(snapshot);
+        label(asset, formatWon(snapshot.cash() + marketValue), INK, 29, true);
         LinearLayout gain = new LinearLayout(this);
         gain.setGravity(Gravity.CENTER_VERTICAL);
-        label(gain, "오늘의 손익  ", MUTED, 12, false);
-        label(gain, "+₩184,200  (+0.75%)", GREEN, 13, true);
+        label(gain, "보유 평가손익  ", MUTED, 12, false);
+        label(gain, formatWonSigned(unrealized), unrealized >= 0 ? GREEN : RED, 13, true);
+        label(asset, "주식 평가액 " + formatWon(marketValue) + " · 현금 " + formatWon(snapshot.cash()), MUTED, 11, false);
         asset.addView(gain);
         asset.addView(space(12));
         asset.addView(pill("모의 데이터 · 실제 계좌와 연결되지 않음", Color.rgb(235, 242, 255), BLUE));
@@ -210,7 +219,14 @@ public final class MainActivity extends Activity {
         page.addView(markets);
 
         sectionTitle("관심종목", "종목을 누르면 상세와 모의 주문을 볼 수 있습니다.");
-        for (int i = 0; i < 4; i++) addStockRow(stocks.get(i), page);
+        int shown = 0;
+        PortfolioLedger.Snapshot homeSnapshot = ledger.snapshot();
+        for (Stock stock : stocks) {
+            if (homeSnapshot.watchlist().contains(stock.code())) {
+                addStockRow(stock, page);
+                if (++shown == 4) break;
+            }
+        }
 
         sectionTitle("전략 에이전트", "선택한 전략을 모의 추종하는 화면입니다.");
         LinearLayout strategy = card();
@@ -255,13 +271,17 @@ public final class MainActivity extends Activity {
     private void populateStocks(LinearLayout list, String query) {
         list.removeAllViews();
         String q = query.toLowerCase().trim();
+        Set<String> watched = ledger.snapshot().watchlist();
         int found = 0;
         for (Stock stock : stocks) {
-            if (!stock.name().toLowerCase().contains(q) && !stock.code().contains(q)) continue;
+            boolean matches = stock.name().toLowerCase().contains(q) || stock.code().contains(q);
+            if (!matches || (q.isEmpty() && !watched.contains(stock.code()))) continue;
             addStockRow(stock, list);
             found++;
         }
-        if (found == 0) label(list, "검색 결과가 없습니다.", MUTED, 13, false);
+        if (found == 0) label(list, q.isEmpty()
+            ? "관심종목이 없습니다. 종목을 검색해서 ☆를 눌러 추가하세요."
+            : "검색 결과가 없습니다.", MUTED, 13, false);
     }
 
     private void renderStrategies() {
@@ -302,32 +322,63 @@ public final class MainActivity extends Activity {
     }
 
     private void renderPortfolio() {
-        heading("내 자산", "실계좌가 아닌 앱 내부 모의 포트폴리오입니다.");
+        PortfolioLedger.Snapshot snapshot = ledger.snapshot();
+        long marketValue = marketValue(snapshot);
+        long cost = costBasis(snapshot);
+        long pnl = marketValue - cost;
+        heading("내 자산", "앱 내부에 저장되는 모의 포트폴리오입니다.");
         LinearLayout summary = card();
-        label(summary, "모의 평가금액", MUTED, 12, false);
-        label(summary, "₩24,830,500", INK, 27, true);
-        label(summary, "누적 모의 손익  +₩1,240,500 (+5.26%)", GREEN, 13, true);
+        label(summary, "모의 총자산", MUTED, 12, false);
+        label(summary, formatWon(snapshot.cash() + marketValue), INK, 27, true);
+        label(summary, "주식 평가액 " + formatWon(marketValue), MUTED, 12, false);
+        label(summary, "주문 가능 현금 " + formatWon(snapshot.cash()), MUTED, 12, false);
+        label(summary, "평가손익 " + formatWonSigned(pnl), pnl >= 0 ? GREEN : RED, 13, true);
         page.addView(summary);
-        sectionTitle("보유 종목", "샘플 보유 수량");
-        addHolding("삼성전자", "005930", "12주", "₩868,800");
-        addHolding("SK하이닉스", "000660", "4주", "₩738,000");
-        addHolding("현대차", "005380", "2주", "₩496,000");
-        sectionTitle("테스트 주문", "주문 버튼은 앱 내부 숫자만 바꾸는 모의 기능입니다.");
-        action(page, "종목 선택 후 모의 주문", BLUE, () -> showStockDialog(stocks.get(0)));
-        label(page, "실제 증권사 계좌, 주문 API, 결제 기능은 연결되어 있지 않습니다.", MUTED, 11, false);
-        label(page, "모의 주문 실행 횟수: " + mockOrders, MUTED, 11, false);
+
+        sectionTitle("보유 종목", snapshot.positions().size() + "개 종목 · 현재 모의 시세 기준");
+        if (snapshot.positions().isEmpty()) label(page, "보유 종목이 없습니다.", MUTED, 13, false);
+        for (PortfolioLedger.Position position : snapshot.positions().values()) addHolding(position);
+
+        sectionTitle("모의 주문", "매수·매도 결과가 이 기기 안의 모의 원장에 저장됩니다.");
+        action(page, "삼성전자 모의 주문", BLUE, () -> showStockDialog(stocks.get(0)));
+        sectionTitle("최근 주문 내역", "실제 증권사로 전송되지 않은 모의 체결");
+        int count = 0;
+        for (PortfolioLedger.Order order : snapshot.orders()) {
+            if (count++ == 10) break;
+            LinearLayout c = card();
+            LinearLayout row = new LinearLayout(this);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            LinearLayout left = new LinearLayout(this);
+            left.setOrientation(LinearLayout.VERTICAL);
+            label(left, order.name() + " · " + (order.side() == PortfolioLedger.Side.BUY ? "매수" : "매도"), INK, 13, true);
+            label(left, order.id() + " · " + order.quantity() + "주 × " + formatWon(order.price()), MUTED, 11, false);
+            row.addView(left, new LinearLayout.LayoutParams(0, -2, 1));
+            label(row, formatWon(order.total()), INK, 13, true);
+            c.addView(row);
+            page.addView(c);
+        }
+        if (snapshot.orders().isEmpty()) label(page, "아직 모의 주문 내역이 없습니다.", MUTED, 12, false);
+        label(page, "실제 증권사 계좌·주문 API·결제 기능은 연결되어 있지 않습니다.", MUTED, 11, false);
     }
 
-    private void addHolding(String name, String code, String qty, String value) {
+    private void addHolding(PortfolioLedger.Position position) {
+        long price = marketPrice(position.symbol(), position.averagePrice());
+        long value = Math.multiplyExact(position.quantity(), price);
+        long pnl = value - position.costBasis();
         LinearLayout c = card();
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout left = new LinearLayout(this);
         left.setOrientation(LinearLayout.VERTICAL);
-        label(left, name, INK, 14, true);
-        label(left, code + " · " + qty, MUTED, 11, false);
+        label(left, position.name(), INK, 14, true);
+        label(left, position.symbol() + " · " + position.quantity() + "주 · 평단 " + formatWon(position.averagePrice()), MUTED, 11, false);
         row.addView(left, new LinearLayout.LayoutParams(0, -2, 1));
-        label(row, value, INK, 14, true);
+        LinearLayout right = new LinearLayout(this);
+        right.setOrientation(LinearLayout.VERTICAL);
+        right.setGravity(Gravity.RIGHT);
+        label(right, formatWon(value), INK, 14, true);
+        label(right, formatWonSigned(pnl), pnl >= 0 ? GREEN : RED, 11, true);
+        row.addView(right);
         c.addView(row);
         page.addView(c);
     }
@@ -348,35 +399,67 @@ public final class MainActivity extends Activity {
         label(right, stock.price(), INK, 14, true);
         label(right, stock.change(), stock.up() ? GREEN : RED, 12, true);
         row.addView(right);
+        boolean isWatched = ledger.snapshot().watchlist().contains(stock.code());
+        TextView favorite = text(isWatched ? "★" : "☆", 22, isWatched ? BLUE : MUTED, true);
+        favorite.setGravity(Gravity.CENTER);
+        favorite.setPadding(dp(12), 0, 0, 0);
+        favorite.setContentDescription("관심종목 " + stock.name() + " " + stock.code());
+        favorite.setOnClickListener(v -> {
+            boolean added = ledger.toggleWatchlist(stock.code());
+            Toast.makeText(this, added ? "관심종목에 추가했습니다." : "관심종목에서 삭제했습니다.", Toast.LENGTH_SHORT).show();
+            renderTab(selectedTab);
+        });
+        row.addView(favorite);
         c.addView(row);
         c.setOnClickListener(v -> showStockDialog(stock));
         parent.addView(c);
     }
 
     private void showStockDialog(Stock stock) {
+        LinearLayout form = new LinearLayout(this);
+        form.setOrientation(LinearLayout.VERTICAL);
+        form.setPadding(dp(22), dp(8), dp(22), dp(8));
+        label(form, "현재 모의 표시 가격  " + stock.price(), INK, 14, true);
+        label(form, "수량을 입력하면 예수금·보유 수량을 검증한 뒤 앱 내부 원장에 반영합니다.", MUTED, 11, false);
+        EditText quantity = new EditText(this);
+        quantity.setSingleLine(true);
+        quantity.setInputType(InputType.TYPE_CLASS_NUMBER);
+        quantity.setHint("주문 수량");
+        quantity.setText("1");
+        form.addView(quantity, matchWrap());
+
         AlertDialog dialog = new AlertDialog.Builder(this)
             .setTitle(stock.name() + " · " + stock.code())
-            .setMessage("현재 표시 가격: " + stock.price() + "\n변동률: " + stock.change()
-                + "\n\n샘플 시세입니다. 실제 주문은 전송되지 않습니다.")
+            .setView(form)
             .setNegativeButton("닫기", null)
             .setNeutralButton("모의 매도", null)
             .setPositiveButton("모의 매수", null)
             .create();
         dialog.setOnShowListener(v -> {
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(b -> {
-                mockOrders++;
-                dialog.dismiss();
-                Toast.makeText(this, stock.name() + " 모의 매수 처리 완료", Toast.LENGTH_SHORT).show();
-                if (selectedTab == 3) renderTab(3);
-            });
-            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(b -> {
-                mockOrders++;
-                dialog.dismiss();
-                Toast.makeText(this, stock.name() + " 모의 매도 처리 완료", Toast.LENGTH_SHORT).show();
-                if (selectedTab == 3) renderTab(3);
-            });
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(b ->
+                submitSimulatedOrder(dialog, quantity, stock, PortfolioLedger.Side.BUY));
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(b ->
+                submitSimulatedOrder(dialog, quantity, stock, PortfolioLedger.Side.SELL));
         });
         dialog.show();
+    }
+
+    private void submitSimulatedOrder(AlertDialog dialog, EditText quantity, Stock stock,
+                                      PortfolioLedger.Side side) {
+        try {
+            String raw = quantity.getText().toString().trim();
+            if (raw.isEmpty()) throw new IllegalArgumentException("주문 수량을 입력해 주세요.");
+            long amount = Long.parseLong(raw);
+            PortfolioLedger.Order order = ledger.placeOrder(side, stock.code(), stock.name(),
+                amount, parseWon(stock.price()));
+            dialog.dismiss();
+            String label = side == PortfolioLedger.Side.BUY ? "매수" : "매도";
+            Toast.makeText(this, order.id() + " " + stock.name() + " 모의 " + label + " 체결", Toast.LENGTH_SHORT).show();
+            renderTab(selectedTab);
+        } catch (RuntimeException e) {
+            Toast.makeText(this, e.getMessage() == null ? "주문을 처리하지 못했습니다." : e.getMessage(),
+                Toast.LENGTH_LONG).show();
+        }
     }
 
     private void heading(String title, String subtitle) {
@@ -460,6 +543,38 @@ public final class MainActivity extends Activity {
         v.setLayoutParams(new LinearLayout.LayoutParams(dp(width), 1));
         return v;
     }
+    private long marketPrice(String symbol, long fallback) {
+        for (Stock stock : stocks) if (stock.code().equals(symbol)) return parseWon(stock.price());
+        return fallback;
+    }
+
+    private long marketValue(PortfolioLedger.Snapshot snapshot) {
+        long total = 0;
+        for (PortfolioLedger.Position position : snapshot.positions().values()) {
+            total = Math.addExact(total, Math.multiplyExact(position.quantity(),
+                marketPrice(position.symbol(), position.averagePrice())));
+        }
+        return total;
+    }
+
+    private long costBasis(PortfolioLedger.Snapshot snapshot) {
+        long total = 0;
+        for (PortfolioLedger.Position position : snapshot.positions().values())
+            total = Math.addExact(total, position.costBasis());
+        return total;
+    }
+
+    private long parseWon(String value) {
+        String digits = value.replaceAll("[^0-9]", "");
+        if (digits.isEmpty()) throw new IllegalArgumentException("가격을 확인할 수 없습니다.");
+        return Long.parseLong(digits);
+    }
+
+    private String formatWon(long value) { return String.format(Locale.KOREA, "₩%,d", value); }
+    private String formatWonSigned(long value) {
+        return (value > 0 ? "+" : "") + formatWon(value);
+    }
+
     private int dp(int value) { return (int)(value * getResources().getDisplayMetrics().density + 0.5f); }
 
     @Override protected void onDestroy() {
