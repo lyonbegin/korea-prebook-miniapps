@@ -10,6 +10,7 @@ import json
 import os
 import re
 from pathlib import Path
+from datetime import datetime
 from urllib.parse import urlsplit
 
 import asyncpg
@@ -90,6 +91,14 @@ def _int_or_none(value):
     return int(value)
 
 
+def _datetime_or_none(value):
+    if not value:
+        return None
+    if isinstance(value, datetime):
+        return value
+    return datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+
+
 def _listed_total(metadata, route, suffix):
     fields = metadata.get(route, {}).get("pagination_fields", [])
     for field in fields:
@@ -131,7 +140,7 @@ def prepare_evidence(discovered, summary, attempts, pagination):
             "source_title": str(row.get("source_title") or "")[:500] or None,
             "sql_id": str(row.get("sql_id") or "")[:100] or None,
             "sql_title": str(row.get("sql_title") or "")[:500] or None,
-            "fetched_at": row.get("fetched_at") or None,
+            "fetched_at": _datetime_or_none(row.get("fetched_at")),
         })
 
     if counts != {"events": int(expected.get("events", -1)), "hospitals": int(expected.get("hospitals", -1))}:
