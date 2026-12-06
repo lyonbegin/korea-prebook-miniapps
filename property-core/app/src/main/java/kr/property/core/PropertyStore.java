@@ -1,0 +1,66 @@
+package kr.property.core;
+import android.content.*;
+import android.database.*;
+import android.database.sqlite.*;
+import java.util.*;
+import java.time.*;
+public final class PropertyStore extends SQLiteOpenHelper {
+ public PropertyStore(Context c){super(c,"property-lab.db",null,1);setWriteAheadLoggingEnabled(true);}
+ @Override public void onConfigure(SQLiteDatabase d){d.setForeignKeyConstraintsEnabled(true);}
+ @Override public void onCreate(SQLiteDatabase d){
+  d.execSQL("CREATE TABLE listing(id INTEGER PRIMARY KEY,owner TEXT NOT NULL,kind TEXT CHECK(kind IN ('HOME','SHOP')),region TEXT NOT NULL,title TEXT NOT NULL,deposit INTEGER CHECK(deposit>=0),rent INTEGER CHECK(rent>=0),status TEXT NOT NULL DEFAULT 'DRAFT')");
+  d.execSQL("CREATE TABLE condition(id INTEGER NOT NULL REFERENCES listing(id),name TEXT NOT NULL,value TEXT CHECK(value IN ('YES','NO','ASK','UNKNOWN')),source TEXT NOT NULL,stamp TEXT NOT NULL,PRIMARY KEY(id,name))");
+  d.execSQL("CREATE TABLE slot(id INTEGER PRIMARY KEY,listing INTEGER REFERENCES listing(id),at TEXT NOT NULL,blocked INTEGER DEFAULT 0,UNIQUE(listing,at))");
+  d.execSQL("CREATE TABLE visit(id INTEGER PRIMARY KEY,slot INTEGER REFERENCES slot(id),requester TEXT NOT NULL,state TEXT NOT NULL,reason TEXT)");
+  d.execSQL("CREATE UNIQUE INDEX active_slot ON visit(slot) WHERE state IN ('REQUESTED','CONFIRMED')");
+  d.execSQL("CREATE TABLE folder(id INTEGER PRIMARY KEY,user TEXT NOT NULL,name TEXT NOT NULL,UNIQUE(user,name))");
+  d.execSQL("CREATE TABLE favorite(folder INTEGER REFERENCES folder(id),listing INTEGER REFERENCES listing(id),PRIMARY KEY(folder,listing))");
+  d.execSQL("CREATE TABLE thread(id INTEGER PRIMARY KEY,listing INTEGER REFERENCES listing(id),requester TEXT NOT NULL,recipient TEXT NOT NULL,UNIQUE(listing,requester,recipient))");
+  d.execSQL("CREATE TABLE message(id INTEGER PRIMARY KEY,thread INTEGER REFERENCES thread(id),sender TEXT NOT NULL,body TEXT NOT NULL)");
+  d.execSQL("CREATE TABLE blocked(user TEXT,other TEXT,PRIMARY KEY(user,other))");
+  d.execSQL("CREATE TABLE contract(id INTEGER PRIMARY KEY,listing INTEGER REFERENCES listing(id),tenant TEXT NOT NULL,landlord TEXT NOT NULL,agent TEXT NOT NULL,deposit INTEGER,rent INTEGER,fee INTEGER,state TEXT,tenant_ok INTEGER DEFAULT 0,landlord_ok INTEGER DEFAULT 0)");
+  d.execSQL("CREATE TABLE wanted(id INTEGER PRIMARY KEY,user TEXT NOT NULL,kind TEXT,region TEXT,budget INTEGER,condition_name TEXT)");
+  d.execSQL("CREATE TABLE proposal(id INTEGER PRIMARY KEY,wanted INTEGER REFERENCES wanted(id),listing INTEGER REFERENCES listing(id),UNIQUE(wanted,listing))");
+  d.execSQL("CREATE TABLE report(id INTEGER PRIMARY KEY,listing INTEGER REFERENCES listing(id),author TEXT,category TEXT,body TEXT,state TEXT)");
+ }
+ @Override public void onUpgrade(SQLiteDatabase d,int a,int b){throw new IllegalStateException("no migration");}
+ private static void need(boolean v,String m){if(!v)throw new IllegalArgumentException(m);}
+ private static String clean(String s){need(s!=null&&!s.trim().isEmpty(),"required");return s.trim();}
+ private SQLiteDatabase db(){return getWritableDatabase();}
+ private long insert(String table,String[] keys,Object... values){ContentValues v=new ContentValues();for(int i=0;i<keys.length;i++){Object x=values[i];if(x instanceof Number)v.put(keys[i],((Number)x).longValue());else v.put(keys[i],String.valueOf(x));}return db().insertOrThrow(table,null,v);}
+ public long number(String sql,String...args){try(Cursor c=db().rawQuery(sql,args)){return c.moveToFirst()?c.getLong(0):0;}}
+ public String value(String sql,String...args){try(Cursor c=db().rawQuery(sql,args)){return c.moveToFirst()?c.getString(0):null;}}
+ private static String s(long x){return Long.toString(x);}
+ private void owner(long id,String user){need(user.equals(value("SELECT owner FROM listing WHERE id=?",s(id))),"owner required");}
+ private void publicListing(long id){need("PUBLIC".equals(value("SELECT status FROM listing WHERE id=?",s(id))),"listing unavailable");}
+ public long createListing(String owner,String kind,String region,String title,long deposit,long rent){need(Arrays.asList("HOME","SHOP").contains(kind),"rental kind");need(deposit>=0&&rent>=0,"price");return insert("listing",new String[]{"owner","kind","region","title","deposit","rent"},clean(owner),kind,clean(region),clean(title),deposit,rent);}
+ public void publish(long id,String user){owner(id,user);db().execSQL("UPDATE listing SET status='PUBLIC' WHERE id=? AND status IN ('DRAFT','PAUSED')",new Object[]{id});}
+ public void pause(long id,String user){owner(id,user);db().execSQL("UPDATE listing SET status='PAUSED' WHERE id=? AND status='PUBLIC'",new Object[]{id});}
+ public void closeListing(long id,String user){owner(id,user);db().execSQL("UPDATE listing SET status='CLOSED' WHERE id=?",new Object[]{id});}
+ public void setCondition(long id,String user,String name,String state,String source,String stamp){owner(id,user);need(Arrays.asList("YES","NO","ASK","UNKNOWN").contains(state),"state");LocalDate.parse(stamp);ContentValues v=new ContentValues();v.put("id",id);v.put("name",clean(name));v.put("value",state);v.put("source",clean(source));v.put("stamp",stamp);db().insertWithOnConflict("condition",null,v,SQLiteDatabase.CONFLICT_REPLACE);}
+ public List<Long> search(String kind,String region,long maxDeposit,long maxRent,Map<String,String> conditions){need(maxDeposit>=0&&maxRent>=0,"price");StringBuilder q=new StringBuilder("SELECT l.id FROM listing l WHERE l.status='PUBLIC' AND l.kind=? AND l.region LIKE ? AND l.deposit<=? AND l.rent<=?");ArrayList<String> a=new ArrayList<>(Arrays.asList(kind,"%"+region+"%",s(maxDeposit),s(maxRent)));for(Map.Entry<String,String> e:conditions.entrySet()){q.append(" AND EXISTS(SELECT 1 FROM condition c WHERE c.id=l.id AND c.name=? AND c.value=?)");a.add(e.getKey());a.add(e.getValue());}q.append(" ORDER BY l.rent,l.id");List<Long> out=new ArrayList<>();try(Cursor c=db().rawQuery(q.toString(),a.toArray(new String[0]))){while(c.moveToNext())out.add(c.getLong(0));}return out;}
+ public long slot(long id,String user,String at){owner(id,user);need(Instant.parse(at).isAfter(Instant.now()),"past");return insert("slot",new String[]{"listing","at"},id,at);}
+ private long slotListing(long slot){long id=number("SELECT listing FROM slot WHERE id=?",s(slot));need(id>0,"unknown slot");return id;}
+ public void blockSlot(long slot,String user){owner(slotListing(slot),user);need(number("SELECT COUNT(*) FROM visit WHERE slot=? AND state IN ('REQUESTED','CONFIRMED')",s(slot))==0,"active visit");db().execSQL("UPDATE slot SET blocked=1 WHERE id=?",new Object[]{slot});}
+ public long requestVisit(long slot,String user){publicListing(slotListing(slot));need(number("SELECT blocked FROM slot WHERE id=?",s(slot))==0,"blocked");need(Instant.parse(value("SELECT at FROM slot WHERE id=?",s(slot))).isAfter(Instant.now()),"past");return insert("visit",new String[]{"slot","requester","state"},slot,clean(user),"REQUESTED");}
+ private long visitListing(long v){return number("SELECT s.listing FROM visit v JOIN slot s ON s.id=v.slot WHERE v.id=?",s(v));}
+ public void acceptVisit(long v,String owner){owner(visitListing(v),owner);need("REQUESTED".equals(value("SELECT state FROM visit WHERE id=?",s(v))),"invalid state");db().execSQL("UPDATE visit SET state='CONFIRMED' WHERE id=?",new Object[]{v});}
+ public void cancelVisit(long v,String actor,String reason){need(actor.equals(value("SELECT requester FROM visit WHERE id=?",s(v)))||actor.equals(value("SELECT owner FROM listing WHERE id=?",s(visitListing(v)))),"denied");need(Arrays.asList("REQUESTED","CONFIRMED").contains(value("SELECT state FROM visit WHERE id=?",s(v))),"invalid state");db().execSQL("UPDATE visit SET state='CANCELLED',reason=? WHERE id=?",new Object[]{clean(reason),v});}
+ public void moveVisit(long v,String actor,long target){need(actor.equals(value("SELECT requester FROM visit WHERE id=?",s(v))),"denied");need(Arrays.asList("REQUESTED","CONFIRMED").contains(value("SELECT state FROM visit WHERE id=?",s(v))),"state");need(slotListing(target)==visitListing(v),"different listing");publicListing(slotListing(target));need(number("SELECT blocked FROM slot WHERE id=?",s(target))==0,"blocked");need(Instant.parse(value("SELECT at FROM slot WHERE id=?",s(target))).isAfter(Instant.now()),"past");db().execSQL("UPDATE visit SET slot=?,state='REQUESTED' WHERE id=?",new Object[]{target,v});}
+ public long folder(String user,String name){return insert("folder",new String[]{"user","name"},clean(user),clean(name));}
+ private void folderOwner(long f,String user){need(user.equals(value("SELECT user FROM folder WHERE id=?",s(f))),"denied");}
+ public void renameFolder(long f,String user,String name){folderOwner(f,user);db().execSQL("UPDATE folder SET name=? WHERE id=?",new Object[]{clean(name),f});}
+ public void favorite(long f,String user,long id){folderOwner(f,user);publicListing(id);insert("favorite",new String[]{"folder","listing"},f,id);}
+ public void unfavorite(long f,String user,long id){folderOwner(f,user);db().execSQL("DELETE FROM favorite WHERE folder=? AND listing=?",new Object[]{f,id});}
+ public long thread(long id,String user,String recipient){publicListing(id);owner(id,recipient);need(!user.equals(recipient),"self");return insert("thread",new String[]{"listing","requester","recipient"},id,clean(user),recipient);}
+ public void block(String user,String other){need(!user.equals(other),"self");insert("blocked",new String[]{"user","other"},clean(user),clean(other));}
+ public void send(long t,String user,String body){String a=value("SELECT requester FROM thread WHERE id=?",s(t)),b=value("SELECT recipient FROM thread WHERE id=?",s(t));need(user.equals(a)||user.equals(b),"denied");need(number("SELECT COUNT(*) FROM blocked WHERE (user=? AND other=?) OR (user=? AND other=?)",a,b,b,a)==0,"blocked");insert("message",new String[]{"thread","sender","body"},t,user,clean(body));}
+ public long contract(long l,String tenant,String landlord,String agent,long dep,long rent,long fee){publicListing(l);owner(l,landlord);need(!tenant.equals(landlord)&&!agent.equals(tenant)&&!agent.equals(landlord),"roles distinct");need(dep>=0&&rent>=0&&fee>=0,"price");return insert("contract",new String[]{"listing","tenant","landlord","agent","deposit","rent","fee","state"},l,clean(tenant),landlord,clean(agent),dep,rent,fee,"DRAFT");}
+ public void consent(long c,String actor){need("DRAFT".equals(value("SELECT state FROM contract WHERE id=?",s(c))),"state");String col;if(actor.equals(value("SELECT tenant FROM contract WHERE id=?",s(c))))col="tenant_ok";else if(actor.equals(value("SELECT landlord FROM contract WHERE id=?",s(c))))col="landlord_ok";else throw new IllegalArgumentException("denied");db().execSQL("UPDATE contract SET "+col+"=1 WHERE id=?",new Object[]{c});}
+ public void approveContract(long c,String agent){need(agent.equals(value("SELECT agent FROM contract WHERE id=?",s(c))),"denied");need("DRAFT".equals(value("SELECT state FROM contract WHERE id=?",s(c)))&&number("SELECT tenant_ok+landlord_ok FROM contract WHERE id=?",s(c))==2,"consents required");db().execSQL("UPDATE contract SET state='READY_FOR_EXTERNAL' WHERE id=?",new Object[]{c});}
+ public void reviseContract(long c,String agent,long dep,long rent,long fee){need(agent.equals(value("SELECT agent FROM contract WHERE id=?",s(c))),"denied");need(!"CANCELLED".equals(value("SELECT state FROM contract WHERE id=?",s(c))),"state");need(dep>=0&&rent>=0&&fee>=0,"price");db().execSQL("UPDATE contract SET deposit=?,rent=?,fee=?,tenant_ok=0,landlord_ok=0,state='DRAFT' WHERE id=?",new Object[]{dep,rent,fee,c});}
+ public void cancelContract(long c,String actor){need(actor.equals(value("SELECT tenant FROM contract WHERE id=?",s(c)))||actor.equals(value("SELECT landlord FROM contract WHERE id=?",s(c)))||actor.equals(value("SELECT agent FROM contract WHERE id=?",s(c))),"denied");db().execSQL("UPDATE contract SET state='CANCELLED' WHERE id=?",new Object[]{c});}
+ public long wanted(String user,String kind,String region,long budget,String condition){need(Arrays.asList("HOME","SHOP").contains(kind)&&budget>=0,"criteria");return insert("wanted",new String[]{"user","kind","region","budget","condition_name"},clean(user),kind,clean(region),budget,clean(condition));}
+ public long propose(long w,long l,String owner){owner(l,owner);publicListing(l);String kind=value("SELECT kind FROM wanted WHERE id=?",s(w)),region=value("SELECT region FROM wanted WHERE id=?",s(w)),cond=value("SELECT condition_name FROM wanted WHERE id=?",s(w));long budget=number("SELECT budget FROM wanted WHERE id=?",s(w));need(kind!=null&&search(kind,region,Long.MAX_VALUE,budget,Collections.singletonMap(cond,"YES")).contains(l),"not matching");return insert("proposal",new String[]{"wanted","listing"},w,l);}
+ public long report(long l,String author,String category,String body){need(number("SELECT COUNT(*) FROM listing WHERE id=?",s(l))==1,"missing");need(Arrays.asList("LIVING","BUSINESS","REPAIR","INSPECTION","CORRECTION","SAFETY").contains(category),"category");if(Arrays.asList("LIVING","BUSINESS","REPAIR","INSPECTION").contains(category))owner(l,author);return insert("report",new String[]{"listing","author","category","body","state"},l,clean(author),category,clean(body),"PENDING");}
+}

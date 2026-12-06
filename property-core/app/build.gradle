@@ -1,0 +1,13 @@
+plugins { id 'com.android.application' }
+android {
+ namespace 'kr.property.core'
+ compileSdk 35
+ defaultConfig {
+  applicationId 'kr.property.core'
+  minSdk 29
+  targetSdk 34
+  versionCode 1
+  versionName '0.1-lab'
+  testInstrumentationRunner 'kr.property.core.CoreRunner'
+ }
+}
