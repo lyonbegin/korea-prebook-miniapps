@@ -1,1 +1,63 @@
 ID,source_app,area,target_screen_or_state,source_screen_evidence,source_xml_paths,toss_base_mapping,target_module,navigation_entry,detail_spec_20,xml_ui_30,menu_20,runtime_20,user_review_10,score,status,evidence,change_note
+TOSS-001,toss,Toss MTS base,메인 증권 홈,,,Toss MTS base candidate — original route requires runtime confirmation,toss,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+TOSS-002,toss,Toss MTS base,메인 탭·내비게이션,,,Toss MTS base candidate — original route requires runtime confirmation,toss,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+TOSS-003,toss,Toss MTS base,자산·보유 요약,,,Toss MTS base candidate — original route requires runtime confirmation,toss,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+TOSS-004,toss,Toss MTS base,주식 발견·탐색,,,Toss MTS base candidate — original route requires runtime confirmation,toss,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+TOSS-005,toss,Toss MTS base,종목 검색 진입,,,Toss MTS base candidate — original route requires runtime confirmation,toss,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+TOSS-006,toss,Toss MTS base,검색 결과 목록,,,Toss MTS base candidate — original route requires runtime confirmation,toss,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+TOSS-007,toss,Toss MTS base,종목 상세·시세,,,Toss MTS base candidate — original route requires runtime confirmation,toss,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+TOSS-008,toss,Toss MTS base,가격 차트·기간,,,Toss MTS base candidate — original route requires runtime confirmation,toss,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+TOSS-009,toss,Toss MTS base,관심종목 목록,,,Toss MTS base candidate — original route requires runtime confirmation,toss,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+TOSS-010,toss,Toss MTS base,관심종목 그룹 관리,,,Toss MTS base candidate — original route requires runtime confirmation,toss,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+TOSS-011,toss,Toss MTS base,실시간 순위·시장 탐색,,,Toss MTS base candidate — original route requires runtime confirmation,toss,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+TOSS-012,toss,Toss MTS base,ETF·채권·IPO 탐색,,,Toss MTS base candidate — original route requires runtime confirmation,toss,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+TOSS-013,toss,Toss MTS base,실적 발표 목록,,,Toss MTS base candidate — original route requires runtime confirmation,toss,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+TOSS-014,toss,Toss MTS base,실적 발표 상세,,,Toss MTS base candidate — original route requires runtime confirmation,toss,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+TOSS-015,toss,Toss MTS base,종목 인텔리전스·분석,,,Toss MTS base candidate — original route requires runtime confirmation,toss,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+TOSS-016,toss,Toss MTS base,알림 센터,,,Toss MTS base candidate — original route requires runtime confirmation,toss,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+TOSS-017,toss,Toss MTS base,계좌 선택·계좌 관리,,,Toss MTS base candidate — original route requires runtime confirmation,toss,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+TOSS-018,toss,Toss MTS base,포트폴리오·보유 자산,,,Toss MTS base candidate — original route requires runtime confirmation,toss,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+TOSS-019,toss,Toss MTS base,주문 입력·확인,,,Toss MTS base candidate — original route requires runtime confirmation,toss,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+TOSS-020,toss,Toss MTS base,주문 결과·거래 이력,,,Toss MTS base candidate — original route requires runtime confirmation,toss,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+TV-001,tradingview,차트·기술 분석,차트 메인,,,Toss base + tradingview capability,tradingview,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+TV-002,tradingview,차트·기술 분석,차트 기간·주기,,,Toss base + tradingview capability,tradingview,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+TV-003,tradingview,차트·기술 분석,보조지표 선택,,,Toss base + tradingview capability,tradingview,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+TV-004,tradingview,차트·기술 분석,아이디어 피드,,,Toss base + tradingview capability,tradingview,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+TV-005,tradingview,차트·기술 분석,아이디어 상세,,,Toss base + tradingview capability,tradingview,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+TV-006,tradingview,차트·기술 분석,가격 알림 관리,,,Toss base + tradingview capability,tradingview,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+TV-007,tradingview,차트·기술 분석,심볼·관심목록 연동,,,Toss base + tradingview capability,tradingview,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+TICK-001,tickeron,AI 전략 에이전트,에이전트 카탈로그,,,Toss base + tickeron capability,tickeron,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+TICK-002,tickeron,AI 전략 에이전트,에이전트 상세,,,Toss base + tickeron capability,tickeron,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+TICK-003,tickeron,AI 전략 에이전트,신호 상세,,,Toss base + tickeron capability,tickeron,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+TICK-004,tickeron,AI 전략 에이전트,성과·리스크 분석,,,Toss base + tickeron capability,tickeron,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+TICK-005,tickeron,AI 전략 에이전트,선택 에이전트 관리,,,Toss base + tickeron capability,tickeron,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+ZULU-001,zulutrade,카피 트레이딩,트레이더 목록,,,Toss base + zulutrade capability,zulutrade,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+ZULU-002,zulutrade,카피 트레이딩,트레이더 프로필,,,Toss base + zulutrade capability,zulutrade,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+ZULU-003,zulutrade,카피 트레이딩,성과·위험 지표,,,Toss base + zulutrade capability,zulutrade,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+ZULU-004,zulutrade,카피 트레이딩,카피 설정,,,Toss base + zulutrade capability,zulutrade,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+ZULU-005,zulutrade,카피 트레이딩,위험 한도 설정,,,Toss base + zulutrade capability,zulutrade,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+ZULU-006,zulutrade,카피 트레이딩,팔로잉·중지 상태,,,Toss base + zulutrade capability,zulutrade,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+INV-001,investing,시장·뉴스·경제 일정,시장 개요,,,Toss base + investing capability,investing,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+INV-002,investing,시장·뉴스·경제 일정,종목 시세 상세,,,Toss base + investing capability,investing,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+INV-003,investing,시장·뉴스·경제 일정,뉴스 피드,,,Toss base + investing capability,investing,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+INV-004,investing,시장·뉴스·경제 일정,뉴스 기사 상세,,,Toss base + investing capability,investing,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+INV-005,investing,시장·뉴스·경제 일정,경제 캘린더,,,Toss base + investing capability,investing,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+INV-006,investing,시장·뉴스·경제 일정,경제 이벤트 상세,,,Toss base + investing capability,investing,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+SWS-001,simplywallst,기업·가치 분석,기업 검색,,,Toss base + simplywallst capability,simplywallst,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+SWS-002,simplywallst,기업·가치 분석,기업 개요,,,Toss base + simplywallst capability,simplywallst,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+SWS-003,simplywallst,기업·가치 분석,적정 가치 분석,,,Toss base + simplywallst capability,simplywallst,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+SWS-004,simplywallst,기업·가치 분석,재무 지표,,,Toss base + simplywallst capability,simplywallst,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+SWS-005,simplywallst,기업·가치 분석,성장·위험 분석,,,Toss base + simplywallst capability,simplywallst,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+SWS-006,simplywallst,기업·가치 분석,기업 비교,,,Toss base + simplywallst capability,simplywallst,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+RICH-001,therich,배당·포트폴리오,배당 요약,,,Toss base + therich capability,therich,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+RICH-002,therich,배당·포트폴리오,배당 캘린더,,,Toss base + therich capability,therich,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+RICH-003,therich,배당·포트폴리오,배당 내역,,,Toss base + therich capability,therich,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+RICH-004,therich,배당·포트폴리오,포트폴리오 구성,,,Toss base + therich capability,therich,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+RICH-005,therich,배당·포트폴리오,보유 종목 상세,,,Toss base + therich capability,therich,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+RICH-006,therich,배당·포트폴리오,배당 목표·현금흐름,,,Toss base + therich capability,therich,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+INT-001,integration,통합 기능,전략 비교,,,Toss base + integration capability,cross,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+INT-002,integration,통합 기능,선택 에이전트,,,Toss base + integration capability,cross,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+INT-003,integration,통합 기능,카피 위험 설정,,,Toss base + integration capability,cross,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+INT-004,integration,통합 기능,통합 포트폴리오,,,Toss base + integration capability,cross,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+INT-005,integration,통합 기능,종목 뉴스·실적 통합,,,Toss base + integration capability,cross,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
+INT-006,integration,통합 기능,모듈 전환·복귀,,,Toss base + integration capability,cross,,0,0,0,0,0,0,PLANNED_NOT_VERIFIED,,Initial candidate; not a confirmed source screen
