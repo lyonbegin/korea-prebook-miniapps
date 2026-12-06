@@ -372,7 +372,7 @@ def snapshot_count(value):
 
 def snapshot_jsonld_objects(value):
     """Read concatenated schema.org JSON-LD objects embedded in saved page text."""
-    marker_pattern = re.compile(r'"@context"\\s*:\\s*"https://schema\\.org"')
+    marker_pattern = re.compile(r'"@context"\s*:\s*"https://schema\.org"')
     if not isinstance(value, str) or not marker_pattern.search(value):
         return []
     decoder = json.JSONDecoder()
