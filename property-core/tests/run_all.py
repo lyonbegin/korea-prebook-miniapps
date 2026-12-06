@@ -9,6 +9,8 @@ with (e/'fixture-http.log').open('w') as f:
      if r.read()==b'ok':break
    except Exception:time.sleep(.25)
   else:raise RuntimeError("fixture server failed")
+  with (e/'backend-host.txt').open('w') as host:
+   subprocess.run([sys.executable,'tests/host_http_checks.py'],check=True,stdout=host,stderr=subprocess.STDOUT)
   subprocess.run([sys.executable,'tests/emulator.py'],check=True)
   subprocess.run([sys.executable,'tests/ui.py'],check=True)
  finally:server.terminate();server.wait(timeout=5)
