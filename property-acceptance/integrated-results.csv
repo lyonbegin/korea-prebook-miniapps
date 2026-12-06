@@ -18,7 +18,7 @@ B01,주택 임대 상세,NOT_TESTED,PARTIAL_PASS,,U001,screens/U001.png,screens/
 B02,상가 임대 상세,NOT_TESTED,PARTIAL_PASS,,U001,screens/U001.png,screens/route-screen_detail.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
 B03,전체 사진 갤러리,PARTIAL_PASS,PARTIAL_PASS,T041,U023,screens/U023.png,screens/route-screen_gallery_photo.xml screens/route-screen_media_detail.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
 B04,공간별 사진 순서,NOT_TESTED,PARTIAL_PASS,,U023,screens/U023.png,screens/route-screen_gallery_photo.xml screens/route-screen_media_detail.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
-B05,매물 동영상,NOT_TESTED,PARTIAL_PASS,,U024,screens/U024.png,screens/route-screen_gallery_video.xml,NOT_FULLY_VERIFIED,영상 없음 화면 및 선택 경로만; 실제 동영상 재생 미검증,BOUNDARY_ONLY
+B05,매물 동영상,NOT_TESTED,PARTIAL_PASS,,U024 U056,screens/U024.png screens/U056.png,screens/route-screen_gallery_video.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
 B06,평면도,PARTIAL_PASS,PARTIAL_PASS,T041,U023,screens/U023.png,screens/route-screen_gallery_floorplan.xml screens/route-screen_media_detail.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
 B07,전체 시설·옵션,NOT_TESTED,PARTIAL_PASS,,U026,screens/U026.png,screens/route-screen_detail.xml screens/route-screen_facility_conditions.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
 B08,허용·불가·협의 조건,NOT_TESTED,PARTIAL_PASS,,U026,screens/U026.png,screens/route-screen_detail.xml screens/route-screen_facility_conditions.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
@@ -58,13 +58,13 @@ D06,매물 공유,NOT_TESTED,PARTIAL_PASS,,U033,screens/U033.png,,NOT_FULLY_VERI
 D07,지인 연결,PARTIAL_PASS,PARTIAL_PASS,T054,U043,screens/U043.png,screens/route-screen_friends.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
 D08,관심 조건 추천,NOT_TESTED,PARTIAL_PASS,,U031,screens/U031.png,screens/route-screen_recommend.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
 E01,통합 문의함,PARTIAL_PASS,PARTIAL_PASS,T023 T036,U006 U014,screens/U006.png screens/U014.png,screens/route-screen_inbox.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
-E02,개별 대화,PARTIAL_PASS,PARTIAL_PASS,T023 T024,U006,screens/U006.png,screens/route-screen_chat.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
-E03,메시지 입력,PARTIAL_PASS,PARTIAL_PASS,T023 T024,U006,screens/U006.png,screens/route-screen_chat.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
+E02,개별 대화,PARTIAL_PASS,PARTIAL_PASS,T023 T024 T061,U006 U055,screens/U006.png screens/U055.png,screens/route-screen_server_chat.xml screens/route-screen_chat.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
+E03,메시지 입력,PARTIAL_PASS,PARTIAL_PASS,T023 T024 T061,U006 U055,screens/U006.png screens/U055.png,screens/route-screen_server_chat.xml screens/route-screen_chat.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
 E04,사진·문서 첨부,PARTIAL_PASS,PARTIAL_PASS,T049,U036,screens/U036.png,screens/route-screen_chat.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
 E05,첨부 내용 보기,PARTIAL_PASS,PARTIAL_PASS,T049,U036,screens/U036.png,screens/route-screen_attachment.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
 E06,대화 검색,NOT_TESTED,PARTIAL_PASS,,U021,screens/U021.png,screens/route-screen_inbox.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
-E07,현 임차인에게 연락,PARTIAL_PASS,PARTIAL_PASS,T023 T024 T037,U006,screens/U006.png,screens/route-screen_chat.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
-E08,임대인에게 문의,PARTIAL_PASS,PARTIAL_PASS,T037,U006,screens/U006.png,screens/route-screen_chat.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
+E07,현 임차인에게 연락,PARTIAL_PASS,PARTIAL_PASS,T023 T024 T037 T061,U006 U055,screens/U006.png screens/U055.png,screens/route-screen_server_chat.xml screens/route-screen_chat.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
+E08,임대인에게 문의,PARTIAL_PASS,PARTIAL_PASS,T037 T061,U006 U055,screens/U006.png screens/U055.png,screens/route-screen_server_chat.xml screens/route-screen_chat.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
 E09,이메일 문의,NOT_TESTED,PARTIAL_PASS,,U044,screens/U044.png,screens/route-screen_email_draft.xml,NOT_FULLY_VERIFIED,이메일 내용 초안 준비만; 검증된 수신처 및 실제 외부 앱 전송 없음,BOUNDARY_ONLY
 E10,공동 계약 대화,PARTIAL_PASS,PARTIAL_PASS,T050,U037,screens/U037.png,screens/route-screen_contract_chat.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
 E11,자주 묻는 질문 답변,NOT_TESTED,PARTIAL_PASS,,U031,screens/U031.png,screens/route-screen_chat.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
@@ -73,20 +73,20 @@ E13,메시지 번역 설정,NOT_TESTED,PARTIAL_PASS,,U041,screens/U041.png,scree
 E14,대화 신고/차단,PARTIAL_PASS,PARTIAL_PASS,T025,U007,screens/U007.png,screens/route-screen_chat.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
 E15,알림 센터,NOT_TESTED,PARTIAL_PASS,,U028,screens/U028.png,screens/route-screen_notifications.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
 F01,MY/프로필,NOT_TESTED,PARTIAL_PASS,,U010,screens/U010.png,screens/route-screen_my.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
-F02,로그인,PARTIAL_PASS,PARTIAL_PASS,T056,U047,screens/U047.png,screens/route-screen_account.xml,NOT_FULLY_VERIFIED,운영 인증 미연동,LOCAL_WORKFLOW
-F03,회원 등록,PARTIAL_PASS,PARTIAL_PASS,T056,U047,screens/U047.png,screens/route-screen_account.xml,NOT_FULLY_VERIFIED,회원 가입 서버 미연동,LOCAL_WORKFLOW
+F02,로그인,PARTIAL_PASS,PARTIAL_PASS,T056 T061,U047 U055,screens/U047.png screens/U055.png,screens/route-screen_server_account.xml screens/route-screen_account.xml,NOT_FULLY_VERIFIED,운영 인증 미연동,LOCAL_WORKFLOW
+F03,회원 등록,PARTIAL_PASS,PARTIAL_PASS,T056 T061,U047 U055,screens/U047.png screens/U055.png,screens/route-screen_server_account.xml screens/route-screen_account.xml,NOT_FULLY_VERIFIED,회원 가입 서버 미연동,LOCAL_WORKFLOW
 F04,이메일·전화 인증,PARTIAL_PASS,PARTIAL_PASS,T057,U047,screens/U047.png,screens/route-screen_account.xml,NOT_FULLY_VERIFIED,이메일 확인 요청 기록뿐; 이메일·전화 인증 실행하지 않음,BOUNDARY_ONLY
 F05,프로필 편집,NOT_TESTED,PARTIAL_PASS,,U030,screens/U030.png,screens/route-screen_edit_profile.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
 F06,본인 및 역할 인증,PARTIAL_PASS,PARTIAL_PASS,T057,U047,screens/U047.png,screens/route-screen_account.xml,NOT_FULLY_VERIFIED,본인·역할 확인 요청 기록뿐; 실제 신원 인증 없음,BOUNDARY_ONLY
 F07,등록자 모드 전환,NOT_TESTED,PARTIAL_PASS,,U010,screens/U010.png,screens/route-screen_my.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
 F08,개인 정보 관리,NOT_TESTED,PARTIAL_PASS,,U030,screens/U030.png,screens/route-screen_edit_profile.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
-F09,로그인·보안,PARTIAL_PASS,PARTIAL_PASS,T056,U047,screens/U047.png,screens/route-screen_account.xml,NOT_FULLY_VERIFIED,기기 내 비밀번호 해싱·세션 시험; 운영 인증·세션 보안 미연동,LOCAL_WORKFLOW
+F09,로그인·보안,PARTIAL_PASS,PARTIAL_PASS,T056 T061,U047 U055,screens/U047.png screens/U055.png,screens/route-screen_server_account.xml screens/route-screen_account.xml,NOT_FULLY_VERIFIED,기기 내 비밀번호 해싱·세션 시험; 운영 인증·세션 보안 미연동,LOCAL_WORKFLOW
 F10,개인정보·공개 범위,NOT_TESTED,PARTIAL_PASS,,U030,screens/U030.png,screens/route-screen_edit_profile.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
 F11,접근성·텍스트 설정,NOT_TESTED,PARTIAL_PASS,,U030,screens/U030.png,screens/route-screen_settings.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
 F12,언어·번역 설정,NOT_TESTED,PARTIAL_PASS,,U041,screens/U041.png,screens/route-screen_translation_settings.xml,NOT_FULLY_VERIFIED,언어 희망 및 번역 설정 저장만; 전체 언어 전환·번역 미검증,BOUNDARY_ONLY
 F13,알림 설정,NOT_TESTED,PARTIAL_PASS,,U016,screens/U016.png,screens/route-screen_settings.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
-F14,로그아웃,PARTIAL_PASS,PARTIAL_PASS,T056,U047,screens/U047.png,screens/route-screen_account.xml,NOT_FULLY_VERIFIED,운영 세션 미연동,LOCAL_WORKFLOW
-F15,계정 삭제,PARTIAL_PASS,NOT_TESTED,T057,,,screens/route-screen_account.xml,NOT_FULLY_VERIFIED,운영 계정 삭제 미연동,LOCAL_WORKFLOW
+F14,로그아웃,PARTIAL_PASS,PARTIAL_PASS,T056 T061,U047 U055,screens/U047.png screens/U055.png,screens/route-screen_server_account.xml screens/route-screen_account.xml,NOT_FULLY_VERIFIED,운영 세션 미연동,LOCAL_WORKFLOW
+F15,계정 삭제,PARTIAL_PASS,PARTIAL_PASS,T057,U057,screens/U057.png,screens/route-screen_account.xml,NOT_FULLY_VERIFIED,운영 계정 삭제 미연동,LOCAL_WORKFLOW
 F16,개인정보 요청,PARTIAL_PASS,PARTIAL_PASS,T057,U047,screens/U047.png,screens/route-screen_account.xml,NOT_FULLY_VERIFIED,개인정보 요청 처리 미연동,LOCAL_WORKFLOW
 F17,등록자 공개 프로필,NOT_TESTED,PARTIAL_PASS,,U030,screens/U030.png,screens/route-screen_publisher_profile.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
 G01,등록자 오늘,NOT_TESTED,PARTIAL_PASS,,U010,screens/U010.png,screens/route-screen_manage.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
@@ -109,33 +109,33 @@ G17,등록 완료,PARTIAL_PASS,PARTIAL_PASS,T009,U010 U022,screens/U010.png scre
 G18,매물 편집 홈,PARTIAL_PASS,PARTIAL_PASS,T009,U010 U022,screens/U010.png screens/U022.png,screens/route-screen_manage_detail.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
 G19,공개 범위·상태,PARTIAL_PASS,PARTIAL_PASS,T009,U010,screens/U010.png,screens/route-screen_manage_detail.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
 G20,매물 내리기,PARTIAL_PASS,PARTIAL_PASS,T009,U010,screens/U010.png,screens/route-screen_manage_detail.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
-G21,공동 관리 권한,PARTIAL_PASS,NOT_TESTED,T010,,,,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
+G21,공동 관리 권한,PARTIAL_PASS,PARTIAL_PASS,T010 T062,U058,screens/U058.png,screens/route-screen_collaborator_view.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
 G22,임장 요청 관리,PARTIAL_PASS,PARTIAL_PASS,T014 T015 T016,U004,screens/U004.png,screens/route-screen_visits.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
 G23,임장 요청 상세,NOT_TESTED,PARTIAL_PASS,,U028,screens/U028.png,screens/route-screen_visit.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
 G24,당일 예정 임장,NOT_TESTED,PARTIAL_PASS,,U032,screens/U032.png,screens/route-screen_today_visits.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
 G25,조회·찜·문의 통계,NOT_TESTED,PARTIAL_PASS,,U028,screens/U028.png,screens/route-screen_stats.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
 G26,주변 조건 임대료 비교,NOT_TESTED,PARTIAL_PASS,,U050,screens/U050.png,screens/route-screen_rent_comparison.xml,NOT_FULLY_VERIFIED,주변 임대료 데이터 미연동,LOCAL_WORKFLOW
 G27,등록자 초대,PARTIAL_PASS,PARTIAL_PASS,T054,U043,screens/U043.png,screens/route-screen_friends.xml screens/route-screen_collaborators.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
-G28,매물 및 등록 권한 검증,PARTIAL_PASS,NOT_TESTED,T010,,,,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
+G28,매물 및 등록 권한 검증,PARTIAL_PASS,PARTIAL_PASS,T010 T062 T063,U058 U059,screens/U058.png screens/U059.png,screens/route-screen_collaborator_view.xml screens/route-screen_tenancy_review.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
 H01,비용 내역,NOT_TESTED,PARTIAL_PASS,,U015,screens/U015.png,screens/route-screen_cost.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
 H02,사전 비용 명세,NOT_TESTED,PARTIAL_PASS,,U015,screens/U015.png,screens/route-screen_cost.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
 H03,정보제공료 이력,NOT_TESTED,PARTIAL_PASS,,U028,screens/U028.png,screens/route-screen_fee_history.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
-H04,정산·수령 정보,PARTIAL_PASS,PARTIAL_PASS,T058,U053,screens/U053.png,screens/route-screen_fee_record.xml,NOT_FULLY_VERIFIED,실제 정산 미연동,LOCAL_WORKFLOW
+H04,정산·수령 정보,PARTIAL_PASS,PARTIAL_PASS,T058,U053,screens/U053.png,screens/route-screen_fee_record.xml,NOT_FULLY_VERIFIED,가상 당사자 확인 기록; 실제 정산 미연동,LOCAL_WORKFLOW
 H05,거래 내역,PARTIAL_PASS,PARTIAL_PASS,T058,U053,screens/U053.png,screens/route-screen_fee_record.xml screens/route-screen_fee_events.xml,NOT_FULLY_VERIFIED,내부 가상 확인 이력; 실제 거래 내역 미연동,LOCAL_WORKFLOW
-H06,영수증/지급 확인,PARTIAL_PASS,PARTIAL_PASS,T058 T059,U053,screens/U053.png,screens/route-screen_fee_record.xml,NOT_FULLY_VERIFIED,실제 지급·증빙 미연동,LOCAL_WORKFLOW
-H07,비용 조정/환불 요청,PARTIAL_PASS,PARTIAL_PASS,T058,U053,screens/U053.png,screens/route-screen_fee_record.xml,NOT_FULLY_VERIFIED,실제 환불 업무 미연동,LOCAL_WORKFLOW
+H06,영수증/지급 확인,PARTIAL_PASS,PARTIAL_PASS,T058 T059,U053,screens/U053.png,screens/route-screen_fee_record.xml,NOT_FULLY_VERIFIED,가상 증빙 식별자 및 확인 기록; 실제 지급·증빙 미연동,LOCAL_WORKFLOW
+H07,비용 조정/환불 요청,PARTIAL_PASS,PARTIAL_PASS,T058,U053,screens/U053.png,screens/route-screen_fee_record.xml,NOT_FULLY_VERIFIED,가상 조정 요청 상태만; 실제 환불 업무 미연동,LOCAL_WORKFLOW
 H08,세무 관련 증빙,PARTIAL_PASS,PARTIAL_PASS,T058,U053,screens/U053.png,screens/route-screen_fee_events.xml,NOT_FULLY_VERIFIED,공식 세무 증빙 미발급 표시만; 발급 검증 없음,BOUNDARY_ONLY
 I01,도움말 홈,NOT_TESTED,PARTIAL_PASS,,U016,screens/U016.png,screens/route-screen_help.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
 I02,지원 문의,PARTIAL_PASS,PARTIAL_PASS,T047,U031,screens/U031.png,screens/route-screen_support.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
 I03,매물 신고,PARTIAL_PASS,PARTIAL_PASS,T034,U013,screens/U013.png,screens/route-screen_report.xml screens/route-screen_report_done.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
 I04,임장 안전 안내,NOT_TESTED,PARTIAL_PASS,,U016,screens/U016.png,screens/route-screen_safety.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
-I05,거래 분쟁 지원,PARTIAL_PASS,PARTIAL_PASS,T055,U045,screens/U045.png,screens/route-screen_dispute.xml,NOT_FULLY_VERIFIED,실제 분쟁지원 업무 미연동,LOCAL_WORKFLOW
+I05,거래 분쟁 지원,PARTIAL_PASS,PARTIAL_PASS,T055,U045,screens/U045.png,screens/route-screen_dispute.xml,NOT_FULLY_VERIFIED,내부 분쟁 기록만; 실제 분쟁지원 업무 미연동,LOCAL_WORKFLOW
 I06,인증·확인 상태,PARTIAL_PASS,PARTIAL_PASS,T057,U047,screens/U047.png,screens/route-screen_account.xml,NOT_FULLY_VERIFIED,내부 확인 요청 상태만; 실제 인증 확인 없음,BOUNDARY_ONLY
 I07,후기 정정 요청,PARTIAL_PASS,PARTIAL_PASS,T053,U041,screens/U041.png,screens/route-screen_experience_correction.xml screens/route-screen_correction_done.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
 I08,약관·운영 정책,NOT_TESTED,PARTIAL_PASS,,U046,screens/U046.png,screens/route-screen_policy.xml,NOT_FULLY_VERIFIED,시험용 안내만; 운영 약관 및 개인정보 처리방침 미확정,BOUNDARY_ONLY
 I09,계정/매물 제한 안내,NOT_TESTED,PARTIAL_PASS,,U046,screens/U046.png,screens/route-screen_restrictions.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
 J01,동네·공간 탐방,NOT_TESTED,PARTIAL_PASS,,U049,screens/U049.png,screens/route-screen_area_guide.xml,NOT_FULLY_VERIFIED,지역별 자체 등록 자료만; 실제 생활권 탐방 미검증,BOUNDARY_ONLY
-J02,이사·청소 관련 선택형 서비스,PARTIAL_PASS,PARTIAL_PASS,T060,U054,screens/U054.png,screens/route-screen_services.xml,NOT_FULLY_VERIFIED,선택 서비스 업체 미연동,LOCAL_WORKFLOW
+J02,이사·청소 관련 선택형 서비스,PARTIAL_PASS,PARTIAL_PASS,T060,U054,screens/U054.png,screens/route-screen_services.xml,NOT_FULLY_VERIFIED,선택 서비스 요청 초안만; 실제 서비스 업체 미연동,LOCAL_WORKFLOW
 J03,상가 시설·집기 인수,PARTIAL_PASS,PARTIAL_PASS,T042,U025,screens/U025.png,screens/route-screen_handover.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
 J04,등록자 안내 자료,NOT_TESTED,PARTIAL_PASS,,U032,screens/U032.png,screens/route-screen_provider_guide.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
 K01,시작/로딩,NOT_TESTED,PARTIAL_PASS,,U048,screens/U048.png,,NOT_FULLY_VERIFIED,재실행과 데이터 유지 검증; 시작/로딩 연출 검증 없음,BOUNDARY_ONLY
@@ -149,7 +149,7 @@ N01,특수 임대 조건 전체 분류,PARTIAL_PASS,PARTIAL_PASS,T002 T048,U002 
 N02,조건별 컬렉션,PARTIAL_PASS,PARTIAL_PASS,T002,U002 U017,screens/U002.png screens/U017.png,screens/route-screen_explore.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
 N03,원문 근거와 출처,PARTIAL_PASS,PARTIAL_PASS,T004 T011 T048,U002 U011 U017 U035,screens/U002.png screens/U011.png screens/U017.png screens/U035.png,screens/route-screen_detail.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
 N04,현 임차인 등록 유형,PARTIAL_PASS,PARTIAL_PASS,T046,U029,screens/U029.png,screens/route-screen_departure_edit.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
-N05,임차인 인증 및 증빙,PARTIAL_PASS,NOT_TESTED,T010,,,,NOT_FULLY_VERIFIED,내부 소유자 권한 거부만; 실제 임차인 본인·서류 인증 없음,BOUNDARY_ONLY
+N05,임차인 인증 및 증빙,PARTIAL_PASS,PARTIAL_PASS,T010 T063,U059,screens/U059.png,screens/route-screen_tenancy_review.xml screens/route-screen_tenancy_admin.xml screens/route-screen_tenancy_detail.xml,NOT_FULLY_VERIFIED,내부 권한 또는 가상 자료 검토만; 실제 임차인 본인·서류 인증 없음,BOUNDARY_ONLY
 N06,실거주 보고서 작성,PARTIAL_PASS,PARTIAL_PASS,T033 T040 T043,U018 U026,screens/U018.png screens/U026.png,screens/route-screen_management_reports.xml screens/route-screen_management_detail.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
 N07,실영업 보고서 작성,PARTIAL_PASS,PARTIAL_PASS,T033 T040 T043,U018,screens/U018.png,screens/route-screen_management_reports.xml screens/route-screen_management_detail.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
 N08,퇴거 예정 등록,PARTIAL_PASS,PARTIAL_PASS,T046,U029,screens/U029.png,screens/route-screen_departure_edit.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
@@ -158,7 +158,7 @@ N10,구합니다 상세,PARTIAL_PASS,PARTIAL_PASS,T031,U012,screens/U012.png,scr
 N11,역방향 매물 제안,PARTIAL_PASS,PARTIAL_PASS,T031 T032,U012,screens/U012.png,screens/route-screen_wanted_detail.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
 N12,제안함,PARTIAL_PASS,PARTIAL_PASS,T031,U012,screens/U012.png,screens/route-screen_wanted_detail.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
 N13,정보제공료 조건 등록,PARTIAL_PASS,PARTIAL_PASS,T026,U008,screens/U008.png,screens/route-screen_contract.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
-N14,정보제공료 직접 지급 확인,PARTIAL_PASS,PARTIAL_PASS,T058 T059,U053,screens/U053.png,screens/route-screen_fee_record.xml,NOT_FULLY_VERIFIED,실제 직접 지급 확인 미연동,LOCAL_WORKFLOW
+N14,정보제공료 직접 지급 확인,PARTIAL_PASS,PARTIAL_PASS,T058 T059,U053,screens/U053.png,screens/route-screen_fee_record.xml,NOT_FULLY_VERIFIED,가상 당사자 확인 기록; 실제 직접 지급 확인 미연동,LOCAL_WORKFLOW
 N15,공인중개법인 계약 요청,PARTIAL_PASS,PARTIAL_PASS,T026 T027 T028 T038,U008,screens/U008.png,screens/route-screen_contract.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
 N16,계약 담당자 업무 목록,PARTIAL_PASS,PARTIAL_PASS,T028,U008,screens/U008.png,screens/route-screen_contracts.xml,NOT_FULLY_VERIFIED,내부 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료,LOCAL_WORKFLOW
 N17,출처 통합 및 매물 연결,PARTIAL_PASS,PARTIAL_PASS,T048,U035,screens/U035.png,screens/route-screen_source_import.xml,NOT_FULLY_VERIFIED,사용 권한 확보된 외부 매물 데이터 미연동,LOCAL_WORKFLOW
