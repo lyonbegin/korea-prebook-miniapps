@@ -1,0 +1,21 @@
+candidate_id,class_name,package_path,candidate_role,status
+TOSS-DEX-001,TossSecMainViewModel,Lim/toss/tosssecurities/features/main/ui/,Main securities navigation state,DEX_CANDIDATE_NOT_RUNTIME_CONFIRMED
+TOSS-DEX-002,TossSecHomeViewModel,Lim/toss/tosssecurities/features/main/home/ui/,Securities home state,DEX_CANDIDATE_NOT_RUNTIME_CONFIRMED
+TOSS-DEX-003,SecuritiesDiscoveryViewModel,Lim/toss/tosssecurities/features/main/discovery/ui/,Discovery and market sections,DEX_CANDIDATE_NOT_RUNTIME_CONFIRMED
+TOSS-DEX-004,FeedViewModel,Lim/toss/tosssecurities/features/main/feed/,Feed state,DEX_CANDIDATE_NOT_RUNTIME_CONFIRMED
+TOSS-DEX-005,WatchlistScreenViewModel,Lim/toss/tosssecurities/features/main/watchlistv2/ui/v2/,Watchlist screen state,DEX_CANDIDATE_NOT_RUNTIME_CONFIRMED
+TOSS-DEX-006,WatchlistGuestScreenViewModel,Lim/toss/tosssecurities/features/main/watchlistv2/ui/v2/guest/,Guest watchlist state,DEX_CANDIDATE_NOT_RUNTIME_CONFIRMED
+TOSS-DEX-007,WatchlistPagerViewModel,Lim/toss/tosssecurities/features/main/watchlistv2/ui/v2/pager/,Watchlist paging state,DEX_CANDIDATE_NOT_RUNTIME_CONFIRMED
+TOSS-DEX-008,AccountEditSheetViewModel,Lim/toss/tosssecurities/features/main/home/ui/accountedit/,Account edit sheet,DEX_CANDIDATE_NOT_RUNTIME_CONFIRMED
+TOSS-DEX-009,AccountOpeningSheetViewModel,Lim/toss/tosssecurities/features/main/home/ui/accountopening/,Account opening sheet,DEX_CANDIDATE_NOT_RUNTIME_CONFIRMED
+TOSS-DEX-010,AccountTopSheetViewModel,Lim/toss/tosssecurities/features/main/home/ui/topsheet/,Account selection top sheet,DEX_CANDIDATE_NOT_RUNTIME_CONFIRMED
+TOSS-DEX-011,GlobalAlertComposeView,Lim/toss/tosssecurities/features/global_alert/ui/,Global alert surface,DEX_CANDIDATE_NOT_RUNTIME_CONFIRMED
+TOSS-DEX-012,EarningCallHomeViewModel,Lim/toss/tosssecurities/features/earning_call/home/ui/,Earnings call home/list,DEX_CANDIDATE_NOT_RUNTIME_CONFIRMED
+TOSS-DEX-013,EarningCallHomeDetailV2ViewModel,Lim/toss/tosssecurities/features/earning_call/home/ui/detail/,Earnings call detail V2,DEX_CANDIDATE_NOT_RUNTIME_CONFIRMED
+TOSS-DEX-014,EarningCallDetailViewModel,Lim/toss/tosssecurities/features/earning_call/detail/ui/,Earnings call detail,DEX_CANDIDATE_NOT_RUNTIME_CONFIRMED
+TOSS-DEX-015,EarningCallDetailWatchPointsReferenceViewModel,Lim/toss/tosssecurities/features/earning_call/detail/ui/screen/,Earnings call watch-points reference,DEX_CANDIDATE_NOT_RUNTIME_CONFIRMED
+TOSS-DEX-016,JapanMtsGlobalHomeFragment,Lim/toss/tosssecurities/features/japan/mts/home/ui/,Japan MTS home; regional only,DEX_CANDIDATE_NOT_RUNTIME_CONFIRMED
+TOSS-DEX-017,TossSecBaseActivity,Lim/toss/tosssecurities/singlepage/,Securities single-page activity base,DEX_CANDIDATE_NOT_RUNTIME_CONFIRMED
+TOSS-DEX-018,TossSecuritiesSinglePageBaseFragment,Lim/toss/tosssecurities/singlepage/,Securities single-page fragment base,DEX_CANDIDATE_NOT_RUNTIME_CONFIRMED
+TOSS-DEX-019,TossSecuritiesWebView,Lim/toss/tosssecurities/webview/,Securities WebView surface,DEX_CANDIDATE_NOT_RUNTIME_CONFIRMED
+TOSS-DEX-020,TossSecuritiesDummyWebView,Lim/toss/tosssecurities/singlepage/,Securities dummy WebView surface,DEX_CANDIDATE_NOT_RUNTIME_CONFIRMED
