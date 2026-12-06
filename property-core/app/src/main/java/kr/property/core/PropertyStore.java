@@ -5,7 +5,7 @@ import android.database.sqlite.*;
 import java.util.*;
 import java.time.*;
 public final class PropertyStore extends SQLiteOpenHelper {
- public PropertyStore(Context c){super(c,"property-lab.db",null,2);setWriteAheadLoggingEnabled(true);}
+ public PropertyStore(Context c){super(c,"property-lab.db",null,3);setWriteAheadLoggingEnabled(true);}
  @Override public void onConfigure(SQLiteDatabase d){d.setForeignKeyConstraintsEnabled(true);}
  @Override public void onCreate(SQLiteDatabase d){
   d.execSQL("CREATE TABLE listing(id INTEGER PRIMARY KEY,owner TEXT NOT NULL,landlord TEXT,kind TEXT CHECK(kind IN ('HOME','SHOP')),region TEXT NOT NULL,title TEXT NOT NULL,deposit INTEGER CHECK(deposit>=0),rent INTEGER CHECK(rent>=0),status TEXT NOT NULL DEFAULT 'DRAFT')");
@@ -23,9 +23,14 @@ public final class PropertyStore extends SQLiteOpenHelper {
   d.execSQL("CREATE TABLE proposal(id INTEGER PRIMARY KEY,wanted INTEGER REFERENCES wanted(id),listing INTEGER REFERENCES listing(id),UNIQUE(wanted,listing))");
   d.execSQL("CREATE TABLE report(id INTEGER PRIMARY KEY,listing INTEGER REFERENCES listing(id),author TEXT,category TEXT,body TEXT,state TEXT)");
   createMedia(d);
+  createHandover(d);
  }
  private void createMedia(SQLiteDatabase d){d.execSQL("CREATE TABLE IF NOT EXISTS media(id INTEGER PRIMARY KEY,listing INTEGER NOT NULL REFERENCES listing(id),kind TEXT NOT NULL CHECK(kind IN ('PHOTO','FLOORPLAN','VIDEO')),label TEXT NOT NULL,path TEXT NOT NULL,UNIQUE(listing,path))");}
- @Override public void onUpgrade(SQLiteDatabase d,int a,int b){if(a==1&&b==2){createMedia(d);return;}throw new IllegalStateException("no migration");}
+ private void createHandover(SQLiteDatabase d){d.execSQL("CREATE TABLE IF NOT EXISTS handover(id INTEGER PRIMARY KEY,listing INTEGER NOT NULL REFERENCES listing(id),kind TEXT NOT NULL CHECK(kind IN ('RIGHTS','EQUIPMENT','FIXTURE')),title TEXT NOT NULL,amount INTEGER NOT NULL CHECK(amount>=0),details TEXT NOT NULL)");}
+ @Override public void onUpgrade(SQLiteDatabase d,int a,int b){if(a>=1&&a<b&&b==3){if(a<2)createMedia(d);createHandover(d);return;}if(a==1&&b==2){createMedia(d);return;}throw new IllegalStateException("no migration");}
+ public long addHandover(long l,String actor,String kind,String title,long amount,String details){owner(l,actor);need("SHOP".equals(value("SELECT kind FROM listing WHERE id=?",s(l))),"commercial only");need(Arrays.asList("RIGHTS","EQUIPMENT","FIXTURE").contains(kind)&&amount>=0,"invalid item");return insert("handover",new String[]{"listing","kind","title","amount","details"},l,kind,clean(title),amount,clean(details));}
+ public void removeHandover(long item,String actor){long l=number("SELECT listing FROM handover WHERE id=?",s(item));owner(l,actor);db().execSQL("DELETE FROM handover WHERE id=?",new Object[]{item});}
+
  public long addMedia(long l,String actor,String kind,String label,String path){owner(l,actor);need(Arrays.asList("PHOTO","FLOORPLAN","VIDEO").contains(kind),"media kind");return insert("media",new String[]{"listing","kind","label","path"},l,kind,clean(label),clean(path));}
  public void removeMedia(long m,String actor){long l=number("SELECT listing FROM media WHERE id=?",s(m));owner(l,actor);db().execSQL("DELETE FROM media WHERE id=?",new Object[]{m});}
 
@@ -72,4 +77,5 @@ public final class PropertyStore extends SQLiteOpenHelper {
  public long propose(long w,long l,String owner){owner(l,owner);publicListing(l);String kind=value("SELECT kind FROM wanted WHERE id=?",s(w)),region=value("SELECT region FROM wanted WHERE id=?",s(w)),cond=value("SELECT condition_name FROM wanted WHERE id=?",s(w));long budget=number("SELECT budget FROM wanted WHERE id=?",s(w));need(kind!=null&&search(kind,region,Long.MAX_VALUE,budget,Collections.singletonMap(cond,"YES")).contains(l),"not matching");return insert("proposal",new String[]{"wanted","listing"},w,l);}
  public long report(long l,String author,String category,String body){need(number("SELECT COUNT(*) FROM listing WHERE id=?",s(l))==1,"missing");need(Arrays.asList("LIVING","BUSINESS","REPAIR","INSPECTION","CORRECTION","SAFETY").contains(category),"category");if(Arrays.asList("LIVING","BUSINESS","REPAIR","INSPECTION").contains(category))owner(l,author);return insert("report",new String[]{"listing","author","category","body","state"},l,clean(author),category,clean(body),"PENDING");}
  public void reviewReport(long report,String actor,String next){String category=value("SELECT category FROM report WHERE id=?",s(report));need(Arrays.asList("REPAIR","INSPECTION").contains(category),"not a management report");long l=number("SELECT listing FROM report WHERE id=?",s(report));landlord(l,actor);String current=value("SELECT state FROM report WHERE id=?",s(report));need(("PENDING".equals(current)&&"ACKNOWLEDGED".equals(next))||("ACKNOWLEDGED".equals(current)&&"RESOLVED".equals(next)),"invalid transition");db().execSQL("UPDATE report SET state=? WHERE id=?",new Object[]{next,report});}
+ public void publishExperience(long id,String actor){need(actor.equals(value("SELECT author FROM report WHERE id=?",s(id))),"author required");need(Arrays.asList("LIVING","BUSINESS").contains(value("SELECT category FROM report WHERE id=?",s(id))),"experience required");db().execSQL("UPDATE report SET state='PUBLIC' WHERE id=? AND state='PENDING'",new Object[]{id});}
 }

@@ -11,7 +11,7 @@ routes={
  'explore':'A01 A02 A03 A10 K02 N01 N02',
  'filters':'A04 A05 A08 A09',
  'recent':'A14','compare':'A15','similar':'A13 B16',
- 'detail':'B01 B02 B07 B08 N03','gallery_photo':'B03 B04','gallery_floorplan':'B06','gallery_video':'B05','media_detail':'B03 B04 B06','manage_media':'G06',
+ 'detail':'B01 B02 B07 B08 N03','gallery_photo':'B03 B04','gallery_floorplan':'B06','gallery_video':'B05','media_detail':'B03 B04 B06','manage_media':'G06','handover':'J03 N19','reports_view':'B10','facility_conditions':'B07 B08',
  'contact_info':'B11 B12','slots':'C01 C02 C04','visits':'C06 C18 G22',
  'visit':'C05 C07 C08 C09 G23','calendar':'C10',
  'favorites':'D01 D02','folder':'D03 D04','inbox':'E01 E06',
