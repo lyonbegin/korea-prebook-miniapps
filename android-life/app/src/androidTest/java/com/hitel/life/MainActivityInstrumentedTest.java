@@ -176,7 +176,7 @@ public final class MainActivityInstrumentedTest {
                 + "if(!request)return 'FAIL:no-request-'+i; request.click();"
                 + "let select=document.querySelector('#screen select'); if(!select)return 'FAIL:no-type-select-'+i;"
                 + "for(const type of types){select.value=type;select.dispatchEvent(new Event('change',{bubbles:true}));"
-                + "if(!document.querySelector('#screen .draft'))return 'FAIL:no-form-'+i+'-'+type;"
+                + "if(!document.querySelector('#screen .draft'))return 'FAIL:no-form-'+i+'-'+type;const form=document.querySelector('#screen .draft');if(form.querySelectorAll('input').length===0){if(!form.textContent.includes('공급자 요청 항목')||form.querySelector('button[type=submit]'))return 'FAIL:empty-form-guard-'+i+'-'+type;}else if(!form.querySelector('button[type=submit]'))return 'FAIL:no-submit-'+i+'-'+type;"
                 + "tested++;}"
                 + "let back=[...document.querySelectorAll('#screen button')].find(x=>x.textContent.includes('‹ 상세'));"
                 + "if(!back)return 'FAIL:no-back-detail-'+i;back.click();"
@@ -192,6 +192,9 @@ public final class MainActivityInstrumentedTest {
     @Test
     public void importSearchDetailProductScheduleAndRequestDraftWork() throws Exception {
         importTestPayload();
+        eval("location.reload(); true");
+        awaitJs("document.getElementById('source').textContent.includes('가져온 업체 15개')");
+        assertEquals("15", eval("String(document.querySelectorAll('#screen .place').length)"));
         eval("document.querySelectorAll('.category-grid button')[2].click()");
         awaitJs("document.querySelector('#screen h1') && document.querySelector('#screen h1').textContent.includes('뷰티')");
         eval("document.getElementById('query').value='TEST_ONLY_beauty';"
@@ -212,7 +215,15 @@ public final class MainActivityInstrumentedTest {
                 + "f.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));");
         awaitJs("document.querySelector('#screen').textContent.includes('전송되지 않은 초안')");
         assertEquals("true", eval("String(document.querySelector('#screen').textContent.includes('TEST_ONLY_beauty'))"));
+        eval("location.reload(); true");
+        awaitJs("document.querySelector('.welcome-card')");
+        eval("document.querySelectorAll('#nav button')[3].click()");
+        awaitJs("document.querySelector('#screen').textContent.includes('TEST_ONLY_beauty')");
         eval("[...document.querySelectorAll('#screen button')].find(b=>b.textContent==='삭제').click()");
         assertEquals("true", eval("String(document.querySelector('#screen').textContent.includes('저장된 요청 초안 없음'))"));
+        eval("location.reload(); true");
+        awaitJs("document.querySelector('.welcome-card')");
+        eval("document.querySelectorAll('#nav button')[3].click()");
+        awaitJs("document.querySelector('#screen').textContent.includes('저장된 요청 초안 없음')");
     }
 }
