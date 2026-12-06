@@ -757,15 +757,39 @@ async def ingest_saved_catalog_snapshot(pool, catalog_path, details_dir):
                     clinic = clinic_rows[0] if clinic_rows and isinstance(clinic_rows[0], dict) else {}
                     hospital_id = str(clinic.get("id") or "")
                     clinic_name = str(clinic.get("title") or "").strip()
-                    if hospital_id.isdigit() and clinic_name:
-                        await _snapshot_upsert_hospital(
-                            conn, hospital_id, clinic_name, observed_at,
-                            address=(str(payload.get("clinicAddress") or "").strip() or None),
-                            attributes={"source_record": "saved_event_detail_reference"},
+                    if hospital_id.isdigit():
+                        hospital_exists = await conn.fetchval(
+                            "SELECT 1 FROM unni_clone.hospitals WHERE original_hospital_id=$1",
+                            hospital_id,
                         )
-                        imported_hospitals.add(hospital_id)
+                        if clinic_name:
+                            await _snapshot_upsert_hospital(
+                                conn, hospital_id, clinic_name, observed_at,
+                                address=(str(payload.get("clinicAddress") or "").strip() or None),
+                                attributes={"source_record": "saved_event_detail_reference"},
+                            )
+                            imported_hospitals.add(hospital_id)
+                        elif not hospital_exists:
+                            hospital_id = ""
+                    if not hospital_id.isdigit():
+                        hospital_id = None
 
                     option_rows = payload.get("options") if isinstance(payload.get("options"), list) else []
+                    event_title = str(payload.get("pageTitle") or "").strip()
+                    event_attrs = {
+                        "saved_snapshot_detail_path": relative_path,
+                        "option_count": len(option_rows),
+                        "source_record": "saved_event_detail",
+                    }
+                    # Ensure the parent event exists before inserting FK-linked options,
+                    # including detail records that are absent from the listing-card map.
+                    await _snapshot_upsert_event(
+                        conn, entity_id, event_title, observed_at,
+                        hospital_id=hospital_id, rating=payload.get("rating"),
+                        review_count=payload.get("reviewCount"), attributes=event_attrs,
+                    )
+                    imported_events.add(entity_id)
+
                     sale_prices = []
                     for option in option_rows:
                         if not isinstance(option, dict):
@@ -775,18 +799,13 @@ async def ingest_saved_catalog_snapshot(pool, catalog_path, details_dir):
                         if sale is not None:
                             sale_prices.append(sale)
 
-                    await _snapshot_upsert_event(
-                        conn, entity_id, str(payload.get("pageTitle") or "").strip(),
-                        observed_at, hospital_id=hospital_id if hospital_id.isdigit() else None,
-                        rating=payload.get("rating"), review_count=payload.get("reviewCount"),
-                        min_price=min(sale_prices) if sale_prices else None,
-                        attributes={
-                            "saved_snapshot_detail_path": relative_path,
-                            "option_count": len(option_rows),
-                            "source_record": "saved_event_detail",
-                        },
-                    )
-                    imported_events.add(entity_id)
+                    if sale_prices:
+                        await _snapshot_upsert_event(
+                            conn, entity_id, event_title, observed_at,
+                            hospital_id=hospital_id, rating=payload.get("rating"),
+                            review_count=payload.get("reviewCount"),
+                            min_price=min(sale_prices), attributes=event_attrs,
+                        )
                     detail_obj = payload.get("detail") if isinstance(payload.get("detail"), dict) else {}
                     media_obj = detail_obj.get("media") if isinstance(detail_obj.get("media"), dict) else {}
                     hero_obj = media_obj.get("hero") if isinstance(media_obj.get("hero"), dict) else {}
