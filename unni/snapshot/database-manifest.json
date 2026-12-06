@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-06T03:12:26.482779+00:00",
-  "sha256": "9a00747a239a7f96968d85efd5fd5083ce68b10b4ab5d038c89f233eb5d362b8",
-  "bytes": 5137993,
+  "observedAt": "2026-12-06T03:15:42.212286+00:00",
+  "sha256": "cf8e85a9c9d767b17709c747e73161234e90f774a8ee1976bb45a70d1aff0339",
+  "bytes": 5139343,
   "counts": {
     "categories": 102,
     "hospitals": 570,
@@ -10,7 +10,7 @@
     "events": 384,
     "event_categories": 250,
     "event_options": 822,
-    "option_price_history": 845,
+    "option_price_history": 852,
     "media_assets": 5827,
     "source_provenance": 978,
     "catalog_page_refs": 998,
