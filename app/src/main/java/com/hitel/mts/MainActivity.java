@@ -428,23 +428,22 @@ public final class MainActivity extends Activity {
     }
 
     private void showLayoutPreview(SourceUiRecord r) {
-        String source = readOriginalXml(r);
-        SourceLayoutPreview renderer = new SourceLayoutPreview(this, path -> readOriginalXmlPath(r.app, r.split, path));
-        SourceLayoutPreview.Result result = renderer.render(source);
+        OriginalResourcePreview.Result result = OriginalResourcePreview.inflate(this, r.app, r.resourceId, r.title);
         LinearLayout body = new LinearLayout(this);
         body.setOrientation(LinearLayout.VERTICAL);
-        body.setPadding(dp(12), dp(12), dp(12), dp(12));
-        label(body, "원본 구조 기반 미리보기 (읽기 전용)", BLUE, 14, true);
-        label(body, "노드 " + result.nodes + " · 누락 속성 " + result.unknownAttributes +
-            " · 대체 요소 " + result.substitutes + " · 미해결 참조 " + result.unresolved, MUTED, 11, false);
-        label(body, "원본 앱의 실제 실행 화면과 동일하지 않습니다. 미확인 속성·커스텀 뷰·이미지는 대체하거나 생략합니다.", MUTED, 11, false);
+        label(body, "원본 리소스 기반 UI · 읽기 전용 · 거래 기능 없음", BLUE, 12, true);
         if (result.view != null) {
-            LinearLayout frame = new LinearLayout(this);
-            frame.setOrientation(LinearLayout.VERTICAL);
-            frame.setBackgroundColor(WHITE);
-            frame.addView(result.view, matchWrap());
+            android.widget.FrameLayout frame = new android.widget.FrameLayout(this) {
+                @Override public boolean onInterceptTouchEvent(android.view.MotionEvent event) { return true; }
+                @Override public boolean onTouchEvent(android.view.MotionEvent event) { return true; }
+            };
+            frame.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
+            frame.addView(result.view);
             body.addView(frame, matchWrap());
-        } else label(body, "렌더링 실패: " + result.error, RED, 12, true);
+            label(body, "원본 화면 대조 검증 전 · 앱별 테마 및 동적 데이터는 미검증", MUTED, 11, false);
+        } else {
+            label(body, "원본 리소스 렌더링 실패 (대체 화면으로 인정하지 않음): " + result.error, RED, 12, true);
+        }
         ScrollView scroll = new ScrollView(this);
         scroll.addView(body);
         new AlertDialog.Builder(this).setTitle(r.id + " · " + sourceAppLabel(r.app))
