@@ -1,5 +1,14 @@
-name: MTS unified original UI catalog build and emulator acceptance
+name: MTS seven-app unified UI build and emulator acceptance
 on:
+  push:
+    branches: [feature/toss-mts-apk-analysis-20261201]
+    paths:
+      - 'app/**'
+      - 'tools/**'
+      - 'build.gradle'
+      - 'settings.gradle'
+      - 'gradle.properties'
+      - '.github/workflows/mts-android-build.yml'
   workflow_dispatch:
 permissions:
   contents: write
@@ -7,7 +16,7 @@ permissions:
 jobs:
   unit-and-apk:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -17,60 +26,60 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Download all seven original source-app analysis artifacts
-        if: \${{ hashFiles('app/src/main/assets/mts-source-ui-catalog.jsonl.gz') == '' }}
+      - name: Prepare source artifact directories
+        if: ${{ hashFiles('app/src/main/assets/mts-source-ui-catalog.jsonl.gz') == '' }}
         run: mkdir -p source-artifacts/{toss,tradingview,tickeron,zulutrade,investing,simplywallst,therich}
       - uses: actions/download-artifact@v4
-        if: \${{ hashFiles('app/src/main/assets/mts-source-ui-catalog.jsonl.gz') == '' }}
+        if: ${{ hashFiles('app/src/main/assets/mts-source-ui-catalog.jsonl.gz') == '' }}
         with:
           name: mts-toss-report
-          run-id: 47610855226
-          github-token: \${{ github.token }}
+          run-id: 47630819086
+          github-token: ${{ github.token }}
           path: source-artifacts/toss
       - uses: actions/download-artifact@v4
-        if: \${{ hashFiles('app/src/main/assets/mts-source-ui-catalog.jsonl.gz') == '' }}
+        if: ${{ hashFiles('app/src/main/assets/mts-source-ui-catalog.jsonl.gz') == '' }}
         with:
           name: mts-tradingview-report
-          run-id: 47610855226
-          github-token: \${{ github.token }}
+          run-id: 47630819086
+          github-token: ${{ github.token }}
           path: source-artifacts/tradingview
       - uses: actions/download-artifact@v4
-        if: \${{ hashFiles('app/src/main/assets/mts-source-ui-catalog.jsonl.gz') == '' }}
+        if: ${{ hashFiles('app/src/main/assets/mts-source-ui-catalog.jsonl.gz') == '' }}
         with:
           name: mts-tickeron-report
-          run-id: 47610855226
-          github-token: \${{ github.token }}
+          run-id: 47630819086
+          github-token: ${{ github.token }}
           path: source-artifacts/tickeron
       - uses: actions/download-artifact@v4
-        if: \${{ hashFiles('app/src/main/assets/mts-source-ui-catalog.jsonl.gz') == '' }}
+        if: ${{ hashFiles('app/src/main/assets/mts-source-ui-catalog.jsonl.gz') == '' }}
         with:
           name: mts-zulutrade-report
-          run-id: 47610855226
-          github-token: \${{ github.token }}
+          run-id: 47630819086
+          github-token: ${{ github.token }}
           path: source-artifacts/zulutrade
       - uses: actions/download-artifact@v4
-        if: \${{ hashFiles('app/src/main/assets/mts-source-ui-catalog.jsonl.gz') == '' }}
+        if: ${{ hashFiles('app/src/main/assets/mts-source-ui-catalog.jsonl.gz') == '' }}
         with:
           name: mts-investing-report
-          run-id: 47610855226
-          github-token: \${{ github.token }}
+          run-id: 47630819086
+          github-token: ${{ github.token }}
           path: source-artifacts/investing
       - uses: actions/download-artifact@v4
-        if: \${{ hashFiles('app/src/main/assets/mts-source-ui-catalog.jsonl.gz') == '' }}
+        if: ${{ hashFiles('app/src/main/assets/mts-source-ui-catalog.jsonl.gz') == '' }}
         with:
           name: mts-simplywallst-report
-          run-id: 47610855226
-          github-token: \${{ github.token }}
+          run-id: 47630819086
+          github-token: ${{ github.token }}
           path: source-artifacts/simplywallst
       - uses: actions/download-artifact@v4
-        if: \${{ hashFiles('app/src/main/assets/mts-source-ui-catalog.jsonl.gz') == '' }}
+        if: ${{ hashFiles('app/src/main/assets/mts-source-ui-catalog.jsonl.gz') == '' }}
         with:
           name: mts-therich-report
-          run-id: 47610855226
-          github-token: \${{ github.token }}
+          run-id: 47630819086
+          github-token: ${{ github.token }}
           path: source-artifacts/therich
-      - name: Generate merged seven-app UI catalog asset
-        if: \${{ hashFiles('app/src/main/assets/mts-source-ui-catalog.jsonl.gz') == '' }}
+      - name: Generate one full UI catalog and raw XML source bundle
+        if: ${{ hashFiles('app/src/main/assets/mts-source-ui-catalog.jsonl.gz') == '' }}
         run: |
           mkdir -p app/src/main/assets
           python tools/build_source_ui_catalog.py source-artifacts app/src/main/assets/mts-source-ui-catalog.jsonl.gz
@@ -78,36 +87,61 @@ jobs:
           import gzip
           p='app/src/main/assets/mts-source-ui-catalog.jsonl.gz'
           with gzip.open(p,'rt',encoding='utf-8') as f:
-              n=sum(1 for _ in f)
-          assert n == 19445, f'Expected 19445 source records, got {n}'
-          print(f'Validated {n} original UI records')
+              count=sum(1 for _ in f)
+          assert count == 19445, f'Expected 19445 source records, got {count}'
+          print(f'Validated {count} original UI records')
           PY
-      - name: Persist catalog asset in the MTS branch
+          python tools/package_original_xml.py source-artifacts app/src/main/assets/mts-original-xml-source.zip
+      - name: Persist both complete source bundles in branch
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add app/src/main/assets/mts-source-ui-catalog.jsonl.gz
+          git add app/src/main/assets/mts-source-ui-catalog.jsonl.gz app/src/main/assets/mts-original-xml-source.zip
           if ! git diff --cached --quiet; then
-            git commit -m "chore(mts): embed complete seven-app original UI catalog"
+            git commit -m "chore(mts): embed all seven source UI inventories and XML"
             git push
           fi
+      - name: Configure Android SDK for build
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager 2>/dev/null | sort -V | tail -n 1)"
+          test -x "$SDKMANAGER"
+          export ANDROID_HOME="$SDK_ROOT"
+          export ANDROID_SDK_ROOT="$SDK_ROOT"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" --install "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+          export PATH="$SDK_ROOT/platform-tools:$SDK_ROOT/build-tools/35.0.0:$(dirname "$SDKMANAGER"):$PATH"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
+          echo "$SDK_ROOT/build-tools/35.0.0" >> "$GITHUB_PATH"
+          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+          command -v adb
+          command -v apksigner
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Compile, run JVM tests and assemble APK
+      - name: Compile, run JVM tests and assemble one unified APK
         run: gradle --no-daemon clean testDebugUnitTest assembleDebug
-      - name: Upload merged catalog for emulator job
+      - name: Verify APK package and compute SHA-256
+        run: |
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose app/build/outputs/apk/debug/app-debug.apk
+          sha256sum app/build/outputs/apk/debug/app-debug.apk
+      - name: Upload merged source bundle for emulator job
         uses: actions/upload-artifact@v4
         with:
-          name: mts-source-ui-catalog
-          path: app/src/main/assets/mts-source-ui-catalog.jsonl.gz
+          name: mts-source-ui-bundle
+          path: |
+            app/src/main/assets/mts-source-ui-catalog.jsonl.gz
+            app/src/main/assets/mts-original-xml-source.zip
           if-no-files-found: error
           retention-days: 30
       - name: Upload APK and JVM reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: mts-android-build-\${{ github.sha }}
+          name: mts-seven-app-unified-ui-${{ github.sha }}
           path: |
             app/build/outputs/apk/debug/*.apk
             app/build/reports/tests/testDebugUnitTest/**
@@ -117,7 +151,7 @@ jobs:
   emulator:
     needs: unit-and-apk
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -126,11 +160,27 @@ jobs:
           java-version: '17'
       - uses: actions/download-artifact@v4
         with:
-          name: mts-source-ui-catalog
+          name: mts-source-ui-bundle
           path: app/src/main/assets
-      - uses: android-actions/setup-android@v3
-        with:
-          packages: 'platform-tools platforms;android-35 build-tools;35.0.0 system-images;android-35;google_apis;x86_64'
+      - name: Configure Android SDK and emulator image
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager 2>/dev/null | sort -V | tail -n 1)"
+          test -x "$SDKMANAGER"
+          export ANDROID_HOME="$SDK_ROOT"
+          export ANDROID_SDK_ROOT="$SDK_ROOT"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" --install "platforms;android-35" "build-tools;35.0.0" "platform-tools" "emulator" "system-images;android-35;google_apis;x86_64"
+          export PATH="$SDK_ROOT/platform-tools:$SDK_ROOT/emulator:$SDK_ROOT/build-tools/35.0.0:$(dirname "$SDKMANAGER"):$PATH"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
+          echo "$SDK_ROOT/emulator" >> "$GITHUB_PATH"
+          echo "$SDK_ROOT/build-tools/35.0.0" >> "$GITHUB_PATH"
+          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+          command -v adb
+          command -v emulator
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
@@ -142,12 +192,13 @@ jobs:
           arch: x86_64
           profile: pixel_2
           disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: gradle --no-daemon connectedDebugAndroidTest
       - name: Upload emulator reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: mts-android-emulator-\${{ github.sha }}
+          name: mts-android-emulator-${{ github.sha }}
           path: |
             app/build/reports/androidTests/**
             app/build/outputs/androidTest-results/**
