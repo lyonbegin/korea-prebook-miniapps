@@ -11,7 +11,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: mts-ui-inventory-\${{ github.ref }}
+  group: mts-ui-inventory-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   preflight:
@@ -56,8 +56,8 @@ jobs:
       - name: Retrieve latest package and verify package identity
         id: source
         env:
-          APP: \${{ matrix.name }}
-          PACKAGE: \${{ matrix.package }}
+          APP: ${{ matrix.name }}
+          PACKAGE: ${{ matrix.package }}
         shell: bash
         run: |
           set -euo pipefail
@@ -184,17 +184,17 @@ jobs:
           test "$base_ok" -eq 1
       - name: Extract XML, manifest, DEX and hybrid asset inventory
         env:
-          APP: \${{ matrix.name }}
-          PACKAGE: \${{ matrix.package }}
-          VERSION: \${{ steps.source.outputs.version }}
-          BASE_APK: \${{ steps.source.outputs.base_apk }}
+          APP: ${{ matrix.name }}
+          PACKAGE: ${{ matrix.package }}
+          VERSION: ${{ steps.source.outputs.version }}
+          BASE_APK: ${{ steps.source.outputs.base_apk }}
         run: |
           set -euo pipefail
           args=()
           while IFS= read -r root; do args+=(--decoded-root "$root"); done < work/decoded-roots.txt
           python mts-ui/extract_ui_inventory.py \
             --app "$APP" --package "$PACKAGE" --version "$VERSION" \
-            --base-apk "$BASE_APK" "\${args[@]}" --output-dir report/ui
+            --base-apk "$BASE_APK" "${args[@]}" --output-dir report/ui
           python mts-analysis/static_inventory.py --package "$PACKAGE" \
             --output report/static-inventory.json work/parts/*.apk
           python mts-analysis/module_scan.py \
@@ -202,8 +202,8 @@ jobs:
       - name: Build concise inventory summary
         if: always()
         env:
-          APP: \${{ matrix.name }}
-          PACKAGE: \${{ matrix.package }}
+          APP: ${{ matrix.name }}
+          PACKAGE: ${{ matrix.package }}
         run: |
           python - <<'PY'
           import json, pathlib
@@ -218,7 +218,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: mts-ui-\${{ matrix.name }}-inventory
+          name: mts-ui-${{ matrix.name }}-inventory
           path: report/
           if-no-files-found: warn
           retention-days: 30
