@@ -372,32 +372,33 @@ def snapshot_count(value):
 
 def snapshot_jsonld_objects(value):
     """Read concatenated schema.org JSON-LD objects embedded in saved page text."""
-    if not isinstance(value, str) or '"@context":"https://schema.org"' not in value:
+    marker_pattern = re.compile(r'"@context"\\s*:\\s*"https://schema\\.org"')
+    if not isinstance(value, str) or not marker_pattern.search(value):
         return []
     decoder = json.JSONDecoder()
-    marker = '"@context":"https://schema.org"'
     objects = []
     seen = set()
     position = 0
     while True:
-        marker_at = value.find(marker, position)
-        if marker_at < 0:
+        marker_match = marker_pattern.search(value, position)
+        if not marker_match:
             break
+        marker_at = marker_match.start()
         start = value.rfind("{", 0, marker_at + 1)
         if start < 0:
-            position = marker_at + len(marker)
+            position = marker_match.end()
             continue
         try:
             obj, end = decoder.raw_decode(value, start)
         except (ValueError, TypeError):
-            position = marker_at + len(marker)
+            position = marker_match.end()
             continue
         if isinstance(obj, dict) and obj.get("@context") == "https://schema.org":
             identity = (str(obj.get("@type")), str(obj.get("@id") or obj.get("name") or ""))
             if identity not in seen:
                 seen.add(identity)
                 objects.append(obj)
-        position = max(end, marker_at + len(marker))
+        position = max(end, marker_match.end())
     return objects
 
 
@@ -786,10 +787,12 @@ async def ingest_saved_catalog_snapshot(pool, catalog_path, details_dir):
                         },
                     )
                     imported_events.add(entity_id)
+                    detail_obj = payload.get("detail") if isinstance(payload.get("detail"), dict) else {}
+                    media_obj = detail_obj.get("media") if isinstance(detail_obj.get("media"), dict) else {}
+                    hero_obj = media_obj.get("hero") if isinstance(media_obj.get("hero"), dict) else {}
                     imported_media += await _snapshot_insert_media(
                         conn, "event", entity_id,
-                        list(payload.get("images") or []) +
-                        [((payload.get("detail") or {}).get("media") or {}).get("hero", {}).get("url")],
+                        list(payload.get("images") or []) + [hero_obj.get("url")],
                     )
                     await _snapshot_provenance(conn, "events", entity_id, observed_at)
 
