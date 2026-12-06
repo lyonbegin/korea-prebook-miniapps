@@ -1,0 +1,8 @@
+app,package,version,apk_parts,xml_entries,layout_xml,dex_class_definitions,ui_class_candidates,activity_count,activity_alias_count,service_count,receiver_count,provider_count,evidence_status,limitations
+toss,viva.republica.toss,5.287.0,3,5649,3245,273748,554,1270,1,61,70,21,M0/M1 and DEX graph retained,Manifest component counts via AAPT fallback; names not retained in artifact
+tradingview,com.tradingview.tradingviewapp,1.20.87.2.1002610,1,3878,1631,NOT_RETAINED,NOT_RETAINED,NOT_RETAINED,NOT_RETAINED,NOT_RETAINED,NOT_RETAINED,NOT_RETAINED,M0 package/decoded resource inventory,DEX graph and manifest component names not retained
+tickeron,com.tickeron.mobile,1.58-stocks,1,1051,180,NOT_RETAINED,NOT_RETAINED,NOT_RETAINED,NOT_RETAINED,NOT_RETAINED,NOT_RETAINED,NOT_RETAINED,M0 package/decoded resource inventory,DEX graph and manifest component names not retained
+zulutrade,zulu.trade.app,5.0.29,5,748,216,NOT_RETAINED,NOT_RETAINED,NOT_RETAINED,NOT_RETAINED,NOT_RETAINED,NOT_RETAINED,NOT_RETAINED,M0 package/decoded resource inventory,DEX graph and manifest component names not retained
+investing,com.fusionmedia.investing,6.53.1,20,2390,1182,NOT_RETAINED,NOT_RETAINED,NOT_RETAINED,NOT_RETAINED,NOT_RETAINED,NOT_RETAINED,NOT_RETAINED,M0 package/decoded resource inventory,DEX graph and manifest component names not retained
+simplywallst,com.simplywallst.app,2.15.20,1,406,96,9276,1,14,0,7,7,6,M2 DEX graph and manifest counts retained,Framework hints: Capacitor/Cordova; class counts include dependencies
+therich,io.therich.app,7.2.0,1,1280,216,49611,1,73,0,22,20,21,M2 DEX graph and manifest counts retained,Framework hints: React Native; class counts include dependencies
