@@ -28,6 +28,53 @@ CREATE TABLE IF NOT EXISTS unni_clone.observed_category_events (
  observed_at TIMESTAMPTZ NOT NULL DEFAULT now(),
  PRIMARY KEY(category_id,original_event_id,source_path)
 );
+CREATE TABLE IF NOT EXISTS unni_clone.catalog_discovery_batches (
+ evidence_run_id BIGINT PRIMARY KEY,
+ artifact_id BIGINT NOT NULL,
+ source_commit TEXT NOT NULL,
+ attempted_events INTEGER NOT NULL,
+ attempted_hospitals INTEGER NOT NULL,
+ unique_event_ids INTEGER NOT NULL,
+ unique_hospital_ids INTEGER NOT NULL,
+ verified_hospitals INTEGER NOT NULL,
+ failed_attempts INTEGER NOT NULL,
+ listed_event_total INTEGER,
+ listed_hospital_total INTEGER,
+ verified_pagination INTEGER NOT NULL,
+ unvisited_pagination INTEGER NOT NULL,
+ complete BOOLEAN NOT NULL,
+ limitations JSONB NOT NULL DEFAULT '[]'::jsonb,
+ pagination_metadata JSONB NOT NULL DEFAULT '{}'::jsonb,
+ imported_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS unni_clone.catalog_discovery_attempts (
+ evidence_run_id BIGINT NOT NULL REFERENCES unni_clone.catalog_discovery_batches(evidence_run_id) ON DELETE CASCADE,
+ attempt_index INTEGER NOT NULL,
+ entity_type TEXT NOT NULL CHECK(entity_type IN ('events','hospitals')),
+ original_entity_id TEXT NOT NULL,
+ source_http_status INTEGER,
+ cache_status TEXT,
+ sql_http_status INTEGER,
+ sql_verified BOOLEAN NOT NULL DEFAULT FALSE,
+ related_count INTEGER,
+ options_count INTEGER,
+ source_title TEXT,
+ sql_id TEXT,
+ sql_title TEXT,
+ fetched_at TIMESTAMPTZ,
+ imported_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+ PRIMARY KEY(evidence_run_id,attempt_index)
+);
+CREATE INDEX IF NOT EXISTS idx_catalog_discovery_attempt_entity
+ ON unni_clone.catalog_discovery_attempts(entity_type,original_entity_id);
+CREATE TABLE IF NOT EXISTS unni_clone.catalog_discovery_links (
+ evidence_run_id BIGINT NOT NULL REFERENCES unni_clone.catalog_discovery_batches(evidence_run_id) ON DELETE CASCADE,
+ target_path TEXT NOT NULL,
+ target_kind TEXT NOT NULL,
+ target_id TEXT,
+ imported_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+ PRIMARY KEY(evidence_run_id,target_path)
+);
 """
 DETAIL=re.compile(r"^/us/(events|hospitals|doctors)/([0-9]+)$")
 ARTICLE=re.compile(r"^/us/contents/([a-zA-Z0-9-]{8,80})$")
