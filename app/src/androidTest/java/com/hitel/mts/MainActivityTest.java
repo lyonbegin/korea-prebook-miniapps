@@ -81,7 +81,7 @@ public final class MainActivityTest {
             onView(withContentDescription("탭 원본 UI")).perform(click());
             onView(withText("assets/mbridge_download_dialog_view.xml")).perform(click());
             onView(withText("실제 화면 렌더링 상태")).check(matches(isDisplayed()));
-            onView(withText(containsString("XML 본문이 아닌 경로와 구조 인덱스"))).check(matches(isDisplayed()));
+            onView(withText(containsString("<RelativeLayout"))).check(matches(isDisplayed()));
         }
     }
 
