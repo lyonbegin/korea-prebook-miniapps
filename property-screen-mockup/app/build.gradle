@@ -1,0 +1,13 @@
+plugins { id 'com.android.application' }
+android {
+ namespace 'kr.property.mockup'
+ compileSdk 35
+ defaultConfig {
+  applicationId 'kr.property.mockup'
+  minSdk 29
+  targetSdk 34
+  versionCode 1
+  versionName '0.1-screen-atlas'
+  testInstrumentationRunner 'kr.property.mockup.RouteRunner'
+ }
+}
