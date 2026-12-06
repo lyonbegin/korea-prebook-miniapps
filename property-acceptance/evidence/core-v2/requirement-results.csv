@@ -1,0 +1,169 @@
+﻿ID,screen,local_case_pass,local_case_fail,case_ids,full_feature_status,reason
+A01,메인 탐색,1,0,T001,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+A02,주거/상가/구합니다 전환,1,0,T001,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+A03,LH·SH 등 조건 컬렉션,1,0,T002,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+A04,통합 검색 시작,1,0,T006,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+A05,지역·역·동네 검색,1,0,T006,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+A06,입주 희망일·계약 기간,0,0,,NOT_TESTED,No full UI/server E2E evidence
+A07,입주 인원·사용 용도,0,0,,NOT_TESTED,No full UI/server E2E evidence
+A08,특수 조건 복합 필터,3,0,T002 T003 T004,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+A09,전세·월세·보증금 범위,1,0,T005,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+A10,검색 결과 목록,2,0,T001 T005,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+A11,지도 탐색,0,0,,NOT_TESTED,No full UI/server E2E evidence
+A12,지도 매물 미리보기,0,0,,NOT_TESTED,No full UI/server E2E evidence
+A13,비슷한 조건 매물,0,0,,NOT_TESTED,No full UI/server E2E evidence
+A14,최근 본 매물,0,0,,NOT_TESTED,No full UI/server E2E evidence
+A15,매물 비교,0,0,,NOT_TESTED,No full UI/server E2E evidence
+B01,주택 임대 상세,0,0,,NOT_TESTED,No full UI/server E2E evidence
+B02,상가 임대 상세,0,0,,NOT_TESTED,No full UI/server E2E evidence
+B03,전체 사진 갤러리,0,0,,NOT_TESTED,No full UI/server E2E evidence
+B04,공간별 사진 순서,0,0,,NOT_TESTED,No full UI/server E2E evidence
+B05,매물 동영상,0,0,,NOT_TESTED,No full UI/server E2E evidence
+B06,평면도,0,0,,NOT_TESTED,No full UI/server E2E evidence
+B07,전체 시설·옵션,0,0,,NOT_TESTED,No full UI/server E2E evidence
+B08,허용·불가·협의 조건,0,0,,NOT_TESTED,No full UI/server E2E evidence
+B09,접근성·장애인 편의,0,0,,NOT_TESTED,No full UI/server E2E evidence
+B10,실거주·실영업 경험,0,0,,NOT_TESTED,No full UI/server E2E evidence
+B11,현 임차인 프로필,1,0,T037,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+B12,임대인 및 담당자 정보,1,0,T037,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+B13,주소·주변 교통,0,0,,NOT_TESTED,No full UI/server E2E evidence
+B14,생활권·지역 안내,0,0,,NOT_TESTED,No full UI/server E2E evidence
+B15,계약 필수 사항·주의,0,0,,NOT_TESTED,No full UI/server E2E evidence
+B16,추천 매물,0,0,,NOT_TESTED,No full UI/server E2E evidence
+C01,임장 가능 날짜,1,0,T012,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+C02,방문 가능 시간,1,0,T012,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+C03,임장 방식 선택,0,0,,NOT_TESTED,No full UI/server E2E evidence
+C04,임장 요청,3,0,T014 T015 T039,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+C05,임장 확인,2,0,T014 T016,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+C06,예정 임장,1,0,T036,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+C07,임장 상세,0,0,,NOT_TESTED,No full UI/server E2E evidence
+C08,임장 일정 변경,2,0,T017 T018,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+C09,임장 취소,1,0,T019,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+C10,임장 일정 달력,0,0,,NOT_TESTED,No full UI/server E2E evidence
+C11,방문 예정 매물 지도,0,0,,NOT_TESTED,No full UI/server E2E evidence
+C12,임장 일정 내보내기,0,0,,NOT_TESTED,No full UI/server E2E evidence
+C13,임대 계약 요청,3,0,T026 T027 T038,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+C14,임대 조건 및 비용 확인,1,0,T026,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+C15,계약 진행 확인,1,0,T028,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+C16,계약 조건 변경,1,0,T029,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+C17,계약 진행 취소 요청,1,0,T030,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+C18,완료된 임장·계약,1,0,T019,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+C19,계약 관련 문서,0,0,,NOT_TESTED,No full UI/server E2E evidence
+D01,찜 목록,2,0,T020 T036,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+D02,관심 매물 폴더 추가,2,0,T020 T022,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+D03,관심 목록 상세,3,0,T020 T021 T022,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+D04,목록 이름 수정,1,0,T021,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+D05,공동 후보 목록,0,0,,NOT_TESTED,No full UI/server E2E evidence
+D06,매물 공유,0,0,,NOT_TESTED,No full UI/server E2E evidence
+D07,지인 연결,0,0,,NOT_TESTED,No full UI/server E2E evidence
+D08,관심 조건 추천,0,0,,NOT_TESTED,No full UI/server E2E evidence
+E01,통합 문의함,2,0,T023 T036,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+E02,개별 대화,2,0,T023 T024,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+E03,메시지 입력,2,0,T023 T024,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+E04,사진·문서 첨부,0,0,,NOT_TESTED,No full UI/server E2E evidence
+E05,첨부 내용 보기,0,0,,NOT_TESTED,No full UI/server E2E evidence
+E06,대화 검색,0,0,,NOT_TESTED,No full UI/server E2E evidence
+E07,현 임차인에게 연락,3,0,T023 T024 T037,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+E08,임대인에게 문의,1,0,T037,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+E09,이메일 문의,0,0,,NOT_TESTED,No full UI/server E2E evidence
+E10,공동 계약 대화,0,0,,NOT_TESTED,No full UI/server E2E evidence
+E11,자주 묻는 질문 답변,0,0,,NOT_TESTED,No full UI/server E2E evidence
+E12,등록자 응답 관리,0,0,,NOT_TESTED,No full UI/server E2E evidence
+E13,메시지 번역 설정,0,0,,NOT_TESTED,No full UI/server E2E evidence
+E14,대화 신고/차단,1,0,T025,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+E15,알림 센터,0,0,,NOT_TESTED,No full UI/server E2E evidence
+F01,MY/프로필,0,0,,NOT_TESTED,No full UI/server E2E evidence
+F02,로그인,0,0,,NOT_TESTED,No full UI/server E2E evidence
+F03,회원 등록,0,0,,NOT_TESTED,No full UI/server E2E evidence
+F04,이메일·전화 인증,0,0,,NOT_TESTED,No full UI/server E2E evidence
+F05,프로필 편집,0,0,,NOT_TESTED,No full UI/server E2E evidence
+F06,본인 및 역할 인증,0,0,,NOT_TESTED,No full UI/server E2E evidence
+F07,등록자 모드 전환,0,0,,NOT_TESTED,No full UI/server E2E evidence
+F08,개인 정보 관리,0,0,,NOT_TESTED,No full UI/server E2E evidence
+F09,로그인·보안,0,0,,NOT_TESTED,No full UI/server E2E evidence
+F10,개인정보·공개 범위,0,0,,NOT_TESTED,No full UI/server E2E evidence
+F11,접근성·텍스트 설정,0,0,,NOT_TESTED,No full UI/server E2E evidence
+F12,언어·번역 설정,0,0,,NOT_TESTED,No full UI/server E2E evidence
+F13,알림 설정,0,0,,NOT_TESTED,No full UI/server E2E evidence
+F14,로그아웃,0,0,,NOT_TESTED,No full UI/server E2E evidence
+F15,계정 삭제,0,0,,NOT_TESTED,No full UI/server E2E evidence
+F16,개인정보 요청,0,0,,NOT_TESTED,No full UI/server E2E evidence
+F17,등록자 공개 프로필,0,0,,NOT_TESTED,No full UI/server E2E evidence
+G01,등록자 오늘,0,0,,NOT_TESTED,No full UI/server E2E evidence
+G02,내 매물,0,0,,NOT_TESTED,No full UI/server E2E evidence
+G03,매물 등록 시작,2,0,T007 T008,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+G04,주소·위치,0,0,,NOT_TESTED,No full UI/server E2E evidence
+G05,건축물 유형,1,0,T007,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+G06,사진·영상 등록,0,0,,NOT_TESTED,No full UI/server E2E evidence
+G07,제목·설명 입력,1,0,T007,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+G08,시설·옵션 편집,1,0,T011,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+G09,허용/불가/협의 조건 편집,1,0,T011,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+G10,보증금·전세·월세·관리비,2,0,T007 T008,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+G11,임장 가능일 설정,1,0,T012,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+G12,임장 가능 시간·마감,2,0,T012 T013,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+G13,불가 일정 차단,3,0,T013 T015 T039,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+G14,복수 매물 일정,0,0,,NOT_TESTED,No full UI/server E2E evidence
+G15,외부 일정 연동,0,0,,NOT_TESTED,No full UI/server E2E evidence
+G16,게시 전 미리보기,0,0,,NOT_TESTED,No full UI/server E2E evidence
+G17,등록 완료,1,0,T009,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+G18,매물 편집 홈,1,0,T009,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+G19,공개 범위·상태,1,0,T009,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+G20,매물 내리기,1,0,T009,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+G21,공동 관리 권한,1,0,T010,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+G22,임장 요청 관리,3,0,T014 T015 T016,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+G23,임장 요청 상세,0,0,,NOT_TESTED,No full UI/server E2E evidence
+G24,당일 예정 임장,0,0,,NOT_TESTED,No full UI/server E2E evidence
+G25,조회·찜·문의 통계,0,0,,NOT_TESTED,No full UI/server E2E evidence
+G26,주변 조건 임대료 비교,0,0,,NOT_TESTED,No full UI/server E2E evidence
+G27,등록자 초대,0,0,,NOT_TESTED,No full UI/server E2E evidence
+G28,매물 및 등록 권한 검증,1,0,T010,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+H01,비용 내역,0,0,,NOT_TESTED,No full UI/server E2E evidence
+H02,사전 비용 명세,0,0,,NOT_TESTED,No full UI/server E2E evidence
+H03,정보제공료 이력,0,0,,NOT_TESTED,No full UI/server E2E evidence
+H04,정산·수령 정보,0,0,,NOT_TESTED,No full UI/server E2E evidence
+H05,거래 내역,0,0,,NOT_TESTED,No full UI/server E2E evidence
+H06,영수증/지급 확인,0,0,,NOT_TESTED,No full UI/server E2E evidence
+H07,비용 조정/환불 요청,0,0,,NOT_TESTED,No full UI/server E2E evidence
+H08,세무 관련 증빙,0,0,,NOT_TESTED,No full UI/server E2E evidence
+I01,도움말 홈,0,0,,NOT_TESTED,No full UI/server E2E evidence
+I02,지원 문의,0,0,,NOT_TESTED,No full UI/server E2E evidence
+I03,매물 신고,1,0,T034,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+I04,임장 안전 안내,0,0,,NOT_TESTED,No full UI/server E2E evidence
+I05,거래 분쟁 지원,0,0,,NOT_TESTED,No full UI/server E2E evidence
+I06,인증·확인 상태,0,0,,NOT_TESTED,No full UI/server E2E evidence
+I07,후기 정정 요청,0,0,,NOT_TESTED,No full UI/server E2E evidence
+I08,약관·운영 정책,0,0,,NOT_TESTED,No full UI/server E2E evidence
+I09,계정/매물 제한 안내,0,0,,NOT_TESTED,No full UI/server E2E evidence
+J01,동네·공간 탐방,0,0,,NOT_TESTED,No full UI/server E2E evidence
+J02,이사·청소 관련 선택형 서비스,0,0,,NOT_TESTED,No full UI/server E2E evidence
+J03,상가 시설·집기 인수,0,0,,NOT_TESTED,No full UI/server E2E evidence
+J04,등록자 안내 자료,0,0,,NOT_TESTED,No full UI/server E2E evidence
+K01,시작/로딩,0,0,,NOT_TESTED,No full UI/server E2E evidence
+K02,매물 없음/문의 없음,2,0,T003 T006,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+K03,네트워크 오류/재시도,0,0,,NOT_TESTED,No full UI/server E2E evidence
+K04,카메라·사진 등 접근 요청,0,0,,NOT_TESTED,No full UI/server E2E evidence
+K05,앱 버전 안내,0,0,,NOT_TESTED,No full UI/server E2E evidence
+K06,외부 공식 링크 및 문서,0,0,,NOT_TESTED,No full UI/server E2E evidence
+K07,파일 선택·업로드,0,0,,NOT_TESTED,No full UI/server E2E evidence
+N01,특수 임대 조건 전체 분류,1,0,T002,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+N02,조건별 컬렉션,1,0,T002,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+N03,원문 근거와 출처,2,0,T004 T011,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+N04,현 임차인 등록 유형,0,0,,NOT_TESTED,No full UI/server E2E evidence
+N05,임차인 인증 및 증빙,1,0,T010,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+N06,실거주 보고서 작성,1,0,T033,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+N07,실영업 보고서 작성,1,0,T033,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+N08,퇴거 예정 등록,0,0,,NOT_TESTED,No full UI/server E2E evidence
+N09,구합니다 게시판,2,0,T031 T036,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+N10,구합니다 상세,1,0,T031,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+N11,역방향 매물 제안,2,0,T031 T032,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+N12,제안함,1,0,T031,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+N13,정보제공료 조건 등록,1,0,T026,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+N14,정보제공료 직접 지급 확인,0,0,,NOT_TESTED,No full UI/server E2E evidence
+N15,공인중개법인 계약 요청,4,0,T026 T027 T028 T038,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+N16,계약 담당자 업무 목록,1,0,T028,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+N17,출처 통합 및 매물 연결,0,0,,NOT_TESTED,No full UI/server E2E evidence
+N18,일반 매물 등록 전환,0,0,,NOT_TESTED,No full UI/server E2E evidence
+N19,상가 권리/시설·집기 인수,0,0,,NOT_TESTED,No full UI/server E2E evidence
+N20,조건 오류 정정,1,0,T034,PARTIAL_LOCAL_ONLY,No full UI/server E2E evidence
+N21,조건 분류 관리자,0,0,,NOT_TESTED,No full UI/server E2E evidence
+N22,출처·최신성 관리자,0,0,,NOT_TESTED,No full UI/server E2E evidence
