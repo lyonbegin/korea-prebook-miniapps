@@ -36,7 +36,8 @@ jobs:
           disk-size: 4096M
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 2 -partition-size 4096
-          script: bash -e -c 'mkdir -p xos-native-evidence; adb devices -l | tee xos-native-evidence/devices.txt; adb shell getprop > xos-native-evidence/properties.txt; adb shell getprop ro.product.cpu.abilist; adb shell getprop ro.dalvik.vm.native.bridge; adb shell getprop sys.boot_completed | tr -d "\r" | grep -x 1; adb shell ls -l /system/lib64/libndk_translation.so /system/lib64/libhoudini.so > xos-native-evidence/native-bridge-files.txt 2>&1 || true; adb shell df -h > xos-native-evidence/storage.txt; adb exec-out screencap -p > xos-native-evidence/emulator.png; adb logcat -d -t 2000 > xos-native-evidence/logcat.txt; echo "ENVIRONMENT_ONLY: no original or merged APK installed"'
+          script: |
+            bash -e -c 'mkdir -p xos-native-evidence; adb devices -l | tee xos-native-evidence/devices.txt; adb shell getprop > xos-native-evidence/properties.txt; adb shell getprop ro.product.cpu.abilist; adb shell getprop ro.dalvik.vm.native.bridge; adb shell getprop sys.boot_completed | tr -d "\r" | grep -x 1; adb shell ls -l /system/lib64/libndk_translation.so /system/lib64/libhoudini.so > xos-native-evidence/native-bridge-files.txt 2>&1 || true; adb shell df -h > xos-native-evidence/storage.txt; adb exec-out screencap -p > xos-native-evidence/emulator.png; adb logcat -d -t 2000 > xos-native-evidence/logcat.txt; echo "ENVIRONMENT_ONLY: no original or merged APK installed"'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
