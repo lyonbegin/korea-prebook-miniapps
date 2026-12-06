@@ -27,12 +27,12 @@ with (p/'ui-requirements.csv').open('w',newline='',encoding='utf-8-sig') as f:
   passed=sum(x[2]=='PASS' for x in matched);failed=sum(x[2]=='FAIL' for x in matched)
   w.writerow([r['ID'],r['부동산 화면·상태'],passed,failed,' '.join(x[0] for x in matched),'LOCAL_UI_PARTIAL' if passed and not failed else 'UI_FAIL' if failed else 'NOT_UI_TESTED'])
 print((p/'ui-cases.csv').read_text())
-assert set(cases)=={f'U{i:03}' for i in range(1,58)},raw
+assert set(cases)=={f'U{i:03}' for i in range(1,60)},raw
 assert all(x[2]=='PASS' for x in cases.values()),[x for x in cases.values() if x[2]!='PASS']
-assert 'PROPERTY_UI_SUMMARY|57|0' in raw,raw
-assert all((shots/f'U{i:03}.png').stat().st_size>1024 for i in range(1,58))
+assert 'PROPERTY_UI_SUMMARY|59|0' in raw,raw
+assert all((shots/f'U{i:03}.png').stat().st_size>1024 for i in range(1,60))
 routes={x.stem for x in shots.glob('route-*.png')}
 xml_routes={x.stem for x in shots.glob('route-*.xml')}
 assert routes==xml_routes and len(routes)>=20,(routes,xml_routes)
 (p/'route-captures.txt').write_text('\n'.join(sorted(routes))+'\n')
-print('PROPERTY_UI_57_CASES_PASS',len(routes),'unique runtime route images and XML')
+print('PROPERTY_UI_59_CASES_PASS',len(routes),'unique runtime route images and XML')
