@@ -16,7 +16,7 @@ permissions:
 jobs:
   unit-and-apk:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 110
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -122,8 +122,45 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Fetch all seven verified full-resource archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN: '47634234764'
+        shell: bash
+        run: |
+          set -euo pipefail
+          apps=(toss tradingview tickeron zulutrade investing simplywallst therich)
+          for ((attempt=0;attempt<120;attempt++)); do
+            names="$(gh api --paginate "repos/${{ github.repository }}/actions/runs/$SOURCE_RUN/artifacts" --jq '.artifacts[] | select(.expired == false) | .name')"
+            missing=()
+            for app in "${apps[@]}"; do
+              if ! grep -Fxq "mts-$app-full-ui-resources" <<< "$names"; then missing+=("$app"); fi
+            done
+            if (( ${#missing[@]} == 0 )); then break; fi
+            status="$(gh api "repos/${{ github.repository }}/actions/runs/$SOURCE_RUN" --jq '.status')"
+            if [[ "$status" == completed ]]; then printf 'Missing exact source resources: %s\n' "${missing[*]}"; exit 1; fi
+            printf 'Awaiting exact resource archives: %s\n' "${missing[*]}"
+            sleep 30
+          done
+          (( ${#missing[@]} == 0 ))
+          for app in "${apps[@]}"; do
+            gh run download "$SOURCE_RUN" --name "mts-$app-full-ui-resources" --dir "resource-source/$app" --repo "${{ github.repository }}"
+          done
+          python mts-ui-acceptance/prepare_resource_containers.py resource-source app/src/main/assets/original-ui
       - name: Compile, run JVM tests and assemble one unified APK
         run: gradle --no-daemon clean testDebugUnitTest assembleDebug
+      - name: Verify all seven resource containers embedded in APK
+        run: |
+          python - <<'PY'
+          import hashlib,json,zipfile
+          with zipfile.ZipFile('app/build/outputs/apk/debug/app-debug.apk') as apk:
+              index=json.loads(apk.read('assets/original-ui/index.json'))
+              assert set(index)=={'toss','tradingview','tickeron','zulutrade','investing','simplywallst','therich'}
+              for app,row in index.items():
+                  for entry in row['containers']:
+                      assert hashlib.sha256(apk.read('assets/original-ui/'+entry['asset'])).hexdigest()==entry['sha256'],app
+              print('All seven compiled resource sets embedded and checksum verified')
+          PY
       - name: Verify APK package and compute SHA-256
         run: |
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose app/build/outputs/apk/debug/app-debug.apk
@@ -135,6 +172,7 @@ jobs:
           path: |
             app/src/main/assets/mts-source-ui-catalog.jsonl.gz
             app/src/main/assets/mts-original-xml-source.zip
+            app/src/main/assets/original-ui/**
           if-no-files-found: error
           retention-days: 30
       - name: Upload APK and JVM reports
