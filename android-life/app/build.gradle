@@ -7,6 +7,7 @@ android {
         applicationId "com.hitel.life"
         minSdk 23
         targetSdk 34
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         versionCode 2
         versionName "0.1.1"
     }
@@ -17,6 +18,10 @@ android {
 }
 dependencies {
     implementation "androidx.webkit:webkit:1.12.1"
+    androidTestImplementation "androidx.test:runner:1.6.2"
+    androidTestImplementation "androidx.test:rules:1.6.1"
+    androidTestImplementation "androidx.test.ext:junit:1.2.1"
+    androidTestImplementation "androidx.test.espresso:espresso-core:3.6.1"
 }
 def portalDir = file("../../naver-place-analysis/portal")
 tasks.register("syncLifeAssets", Copy) {
