@@ -212,3 +212,104 @@ jobs:
           name: mts-${{ matrix.name }}-report
           path: report/
           retention-days: 30
+
+  unified-ui-app:
+    needs: collect
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Download all seven source app reports from this run
+        run: mkdir -p source-artifacts/{toss,tradingview,tickeron,zulutrade,investing,simplywallst,therich}
+      - uses: actions/download-artifact@v4
+        with:
+          name: mts-toss-report
+          path: source-artifacts/toss
+      - uses: actions/download-artifact@v4
+        with:
+          name: mts-tradingview-report
+          path: source-artifacts/tradingview
+      - uses: actions/download-artifact@v4
+        with:
+          name: mts-tickeron-report
+          path: source-artifacts/tickeron
+      - uses: actions/download-artifact@v4
+        with:
+          name: mts-zulutrade-report
+          path: source-artifacts/zulutrade
+      - uses: actions/download-artifact@v4
+        with:
+          name: mts-investing-report
+          path: source-artifacts/investing
+      - uses: actions/download-artifact@v4
+        with:
+          name: mts-simplywallst-report
+          path: source-artifacts/simplywallst
+      - uses: actions/download-artifact@v4
+        with:
+          name: mts-therich-report
+          path: source-artifacts/therich
+      - name: Generate one duplicate-preserving source UI catalog
+        run: |
+          mkdir -p app/src/main/assets
+          python tools/build_source_ui_catalog.py source-artifacts app/src/main/assets/mts-source-ui-catalog.jsonl.gz
+          python - <<'PY'
+          import gzip
+          p='app/src/main/assets/mts-source-ui-catalog.jsonl.gz'
+          with gzip.open(p,'rt',encoding='utf-8') as f:
+              count=sum(1 for _ in f)
+          assert count == 19445, f'Expected 19445 records, got {count}'
+          print('Validated all 19,445 source UI records')
+          PY
+      - name: Install Android SDK and accept SDK package licenses
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK_ROOT="\${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager 2>/dev/null | sort -V | tail -n 1)"
+          test -x "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses >/dev/null
+          "$SDKMANAGER" --install "platforms;android-35" "build-tools;35.0.0" "platform-tools" "system-images;android-35;google_apis;x86_64"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
+          echo "$SDK_ROOT/emulator" >> "$GITHUB_PATH"
+          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+          command -v adb
+          command -v emulator
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Compile app, run JVM tests and assemble APK
+        run: gradle --no-daemon clean testDebugUnitTest assembleDebug
+      - name: Run integrated source catalog and portfolio flows in Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: gradle --no-daemon connectedDebugAndroidTest
+      - name: Upload integrated APK and emulator evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mts-seven-app-unified-ui-\${{ github.sha }}
+          path: |
+            app/build/outputs/apk/debug/*.apk
+            app/build/reports/tests/testDebugUnitTest/**
+            app/build/test-results/testDebugUnitTest/**
+            app/build/reports/androidTests/**
+            app/build/outputs/androidTest-results/**
+            app/build/outputs/connected_android_test_additional_output/**
+            app/src/main/assets/mts-source-ui-catalog.jsonl.gz
+          if-no-files-found: warn
+          retention-days: 30
