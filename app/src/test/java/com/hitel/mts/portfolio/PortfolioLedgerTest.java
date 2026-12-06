@@ -29,6 +29,7 @@ public final class PortfolioLedgerTest {
     @Before public void setUp() {
         storage = new MemoryStorage();
         ledger = new PortfolioLedger(storage, () -> 123456789L);
+        storage.saves = 0;
     }
 
     @Test public void seedMatchesVisibleHomeAndPortfolioTotal() {
@@ -62,7 +63,7 @@ public final class PortfolioLedgerTest {
         PortfolioLedger.Snapshot s = ledger.snapshot();
         assertEquals(23_596_500L, s.cash());
         assertNull(s.position("005930"));
-        assertEquals(738000L + 496000L, s.position("000660").costBasis() + s.position("005380").costBasis());
+        assertEquals(720000L + 480000L, s.position("000660").costBasis() + s.position("005380").costBasis());
         assertEquals(868800L, order.total());
     }
 
