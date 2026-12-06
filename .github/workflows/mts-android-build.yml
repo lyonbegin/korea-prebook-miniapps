@@ -1,14 +1,5 @@
 name: MTS unified original UI catalog build and emulator acceptance
 on:
-  push:
-    branches: [feature/toss-mts-apk-analysis-20261201]
-    paths:
-      - 'app/**'
-      - 'tools/**'
-      - 'build.gradle'
-      - 'settings.gradle'
-      - 'gradle.properties'
-      - '.github/workflows/mts-android-build.yml'
   workflow_dispatch:
 permissions:
   contents: write
