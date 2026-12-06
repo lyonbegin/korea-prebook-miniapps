@@ -48,17 +48,48 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -wipe-data -memory 4096
           emulator-boot-timeout: 900
           script: |
-            set -o pipefail
+            set +e
             mkdir -p artifacts
+            adb wait-for-device
+
+            BOOT_OK=0
+            for i in $(seq 1 90); do
+              BOOT_STATE="$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')"
+              if [ "$BOOT_STATE" = "1" ]; then BOOT_OK=1; break; fi
+              sleep 2
+            done
+
+            echo "BOOT_OK=$BOOT_OK" | tee artifacts/emulator-boot-status.txt
+            adb shell getprop ro.build.version.release > artifacts/android-version.txt 2>&1
+            adb shell getprop ro.build.version.sdk >> artifacts/android-version.txt 2>&1
+            adb shell df -h /sdcard > artifacts/emulator-storage.txt 2>&1
+            adb shell ls -ld /sdcard /sdcard/Android /sdcard/Android/media > artifacts/emulator-storage-paths.txt 2>&1
+            adb shell mkdir -p /sdcard/Android/media/com.hitel.life/additional_test_output
+            adb shell ls -ld /sdcard/Android/media/com.hitel.life/additional_test_output >> artifacts/emulator-storage-paths.txt 2>&1
+
+            if [ "$BOOT_OK" != "1" ]; then
+              adb logcat -d -v threadtime > artifacts/android-emulator-logcat.txt 2>&1
+              adb shell dumpsys activity activities > artifacts/android-emulator-activities.txt 2>&1
+              exit 90
+            fi
+
             gradle -p android-life :app:connectedDebugAndroidTest --stacktrace 2>&1 | tee artifacts/android-emulator-tests.log
-            adb shell monkey -p com.hitel.life 1
-            sleep 3
-            adb exec-out screencap -p > artifacts/hitel-home-after-tests.png
-            adb logcat -d -t 12000 > artifacts/android-emulator-logcat.txt
-            adb shell dumpsys activity activities > artifacts/android-emulator-activities.txt
+            TEST_EXIT=${PIPESTATUS[0]}
+
+            if [ "$TEST_EXIT" -ne 0 ]; then
+              adb install -r android-life/app/build/outputs/apk/debug/app-debug.apk > artifacts/reinstall-after-test-failure.txt 2>&1
+              adb shell monkey -p com.hitel.life 1 > artifacts/launch-after-test-failure.txt 2>&1
+              sleep 5
+            fi
+
+            adb logcat -d -v threadtime > artifacts/android-emulator-logcat.txt 2>&1
+            adb shell dumpsys activity activities > artifacts/android-emulator-activities.txt 2>&1
+            adb shell dumpsys package com.hitel.life > artifacts/hitel-package-state.txt 2>&1
+            adb exec-out screencap -p > artifacts/hitel-home-after-tests.png 2> artifacts/screencap-error.txt
+            exit "$TEST_EXIT"
       - name: Upload emulator APK (only after instrumentation tests pass)
         if: success()
         uses: actions/upload-artifact@v4
