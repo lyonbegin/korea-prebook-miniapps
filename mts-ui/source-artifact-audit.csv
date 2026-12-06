@@ -1,0 +1,4 @@
+artifact,observed_package,observed_version,decision,reason
+the-rich.apk,cm.aptoide.pt,10.0.3,REJECTED_WRONG_PACKAGE,"This file is Aptoide, not The Rich. Correct The Rich package is io.therich.app."
+moomoo-16-40-27608.apk,com.moomoo.trade,16.40.27608,EXCLUDED_BY_USER,"User removed moomoo from the active scope."
+eToro__Trade._Invest._Connect._v651.1145.1_arm64-v8a.xapk,com.etoro.openbook,651.1145.1,EXCLUDED_BY_USER,"User removed eToro from the active scope."
