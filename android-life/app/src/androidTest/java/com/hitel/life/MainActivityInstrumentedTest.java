@@ -194,7 +194,9 @@ public final class MainActivityInstrumentedTest {
         importTestPayload();
         eval("location.reload(); true");
         awaitJs("document.getElementById('source').textContent.includes('가져온 업체 15개')");
-        assertEquals("15", eval("String(document.querySelectorAll('#screen .place').length)"));
+        eval("document.querySelectorAll('#nav button')[1].click()");
+        awaitJs("document.querySelectorAll('#screen .place').length===15");
+        eval("document.querySelectorAll('#nav button')[0].click()");
         eval("document.querySelectorAll('.category-grid button')[2].click()");
         awaitJs("document.querySelector('#screen h1') && document.querySelector('#screen h1').textContent.includes('뷰티')");
         eval("document.getElementById('query').value='TEST_ONLY_beauty';"
