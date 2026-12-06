@@ -35,3 +35,11 @@ These IDs are product requirements for discovery. Each remains NOT VERIFIED unti
 - Cross-feature integration candidates: INT-001 through INT-006.
 
 These 62 IDs are a starting acceptance backlog, not a claim that the source apps contain exactly 62 screens. Runtime-discovered source screens must be added; duplicate source layouts may map to one screen, and one screen may compose several XMLs.
+
+## Toss APK 5.287.0 static evidence checkpoint
+
+The retained DEX graph identifies a securities namespace `Lim/toss/tosssecurities/` with 2,400 classes. The `features/main` subtree contains home, discovery, feed, intelligence, watchlist and main navigation controllers. Named candidates include `TossSecMainViewModel`, `TossSecHomeViewModel`, `SecuritiesDiscoveryViewModel`, `FeedViewModel`, `WatchlistScreenViewModel`, `WatchlistGuestScreenViewModel` and `WatchlistPagerViewModel`. Additional named states include account edit/opening/top-sheet view models, global alerts and earnings-call views. The `JapanMtsGlobalHomeFragment` is regional Japan UI and is not assumed to be the Korean base.
+
+The app-specific securities namespace currently has three explicit `R$layout` call sites (Japan MTS home and the single-page Activity/Fragment base). Therefore XML file counts alone cannot recover the Toss MTS UI. The source also has WebView/single-page classes and APK-wide Compose/React Native indicators. The inventory must correlate `public.xml` resource IDs, `R$layout` references, Compose/ViewModel classes, WebView routes, navigation/menu resources and actual runtime UI dumps.
+
+No source screen is marked confirmed from DEX names alone.
