@@ -60,8 +60,18 @@ jobs:
           if git ls-remote --exit-code --heads "$remote" unni-db-state >/dev/null 2>&1; then
             git clone --depth=1 --branch unni-db-state "$remote" /tmp/unni-db-state
             if test -s /tmp/unni-db-state/db/unni-catalog.dump; then
+              test -s /tmp/unni-db-state/db/unni-catalog.dump.sha256
+              expected="$(awk '{print $1}' /tmp/unni-db-state/db/unni-catalog.dump.sha256)"
+              actual="$(sha256sum /tmp/unni-db-state/db/unni-catalog.dump | awk '{print $1}')"
+              if test "$expected" != "$actual"; then
+                echo "POSTGRES_SNAPSHOT_SHA256_MISMATCH expected=$expected actual=$actual"
+                exit 1
+              fi
+              echo "VERIFIED_GITHUB_POSTGRES_SNAPSHOT_SHA256 $actual"
               pg_restore --clean --if-exists --no-owner --no-acl --dbname="$DATABASE_URL" /tmp/unni-db-state/db/unni-catalog.dump
               echo "RESTORED_GITHUB_POSTGRES_SNAPSHOT"
+            else
+              echo "NO_EXISTING_POSTGRES_DUMP; initializing from saved GitHub Pages catalog"
             fi
           else
             mkdir -p /tmp/unni-db-state/db
@@ -95,12 +105,10 @@ jobs:
             --out "$GITHUB_WORKSPACE/github-only-evidence/saved-snapshot-import.json"
           curl -fsS http://127.0.0.1:8000/catalog/status > "$GITHUB_WORKSPACE/github-only-evidence/post-import-db-status.json"
       - name: Export allowlisted PostgreSQL catalog to GitHub Pages
-        if: always()
         working-directory: unni-global-clone/backend
         run: |
           python -u scripts/db_export_pages.py --out /tmp/unni-pages/unni/snapshot/database.json
       - name: Persist PostgreSQL catalog dump in GitHub
-        if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -111,7 +119,7 @@ jobs:
             --exclude-table=unni_clone.inquiry_messages \
             --exclude-table=unni_clone.original_response_cache \
             --file=/tmp/unni-db-state/db/unni-catalog.dump "$DATABASE_URL"
-          sha256sum /tmp/unni-db-state/db/unni-catalog.dump > /tmp/unni-db-state/db/unni-catalog.dump.sha256
+          (cd /tmp/unni-db-state && sha256sum db/unni-catalog.dump > db/unni-catalog.dump.sha256)
           curl -fsS http://127.0.0.1:8000/catalog/status > /tmp/unni-db-state/db/manifest.json
           git -C /tmp/unni-db-state config user.name "github-actions[bot]"
           git -C /tmp/unni-db-state config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -121,7 +129,6 @@ jobs:
             git -C /tmp/unni-db-state push -u origin HEAD:unni-db-state
           fi
       - name: Publish catalog JSON to GitHub Pages
-        if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
