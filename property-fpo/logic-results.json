@@ -1,0 +1,10 @@
+{
+  "harness": "Node VM + minimal DOM test double (not browser/emulator)",
+  "pages_passed": 168,
+  "xml_trees_passed": 626,
+  "proposed_navigation_passed": 99,
+  "mock_choice_pages_passed": 15,
+  "filter_search_passed": 3,
+  "real_browser_test": "blocked: installed Chromium launcher references missing executable",
+  "native_android_test": "not performed"
+}

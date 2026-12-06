@@ -1,0 +1,984 @@
+<?xml version='1.0' encoding='utf-8'?>
+<research-atlas project="부동산" purpose="FPO 구조 비교" source-sha256="955ff99916be4b1d8c4292535834ecc078f3431b3330c78f065dbe7557d324e0">
+  <page id="A01" title="메인 탐색" scope="기존 대응" status="unconfirmed">
+    <intent>임차인 매물·특수 조건 큐레이션</intent>
+    <proposed-navigation target="A02" />
+    <proposed-navigation target="A03" />
+    <proposed-navigation target="A04" />
+    <proposed-navigation target="A10" />
+    <proposed-navigation target="A11" />
+    <proposed-navigation target="D01" />
+    <proposed-navigation target="E01" />
+    <proposed-navigation target="F01" />
+  </page>
+  <page id="A02" title="주거/상가/구합니다 전환" scope="기존 대응" status="unconfirmed">
+    <intent>역할/상품 분기</intent>
+  </page>
+  <page id="A03" title="LH·SH 등 조건 컬렉션" scope="기존 대응" status="unconfirmed">
+    <intent>조건 선택→목록</intent>
+    <proposed-navigation target="N01" />
+    <proposed-navigation target="A10" />
+  </page>
+  <page id="A04" title="통합 검색 시작" scope="기존 대응" status="static-candidate">
+    <intent>지역·입주일·조건</intent>
+    <source-candidate ref="X513" path="res/layout/n2_search_input_field.xml" />
+    <source-candidate ref="X613" path="res/layout/view_search_input.xml" />
+    <role-observation kind="기타 요소" count="1" />
+    <role-observation kind="컨테이너" count="2" />
+    <role-observation kind="미디어" count="4" />
+    <role-observation kind="텍스트" count="2" />
+    <role-observation kind="연결 요소" count="1" />
+    <role-observation kind="입력" count="1" />
+    <proposed-navigation target="A05" />
+    <proposed-navigation target="A06" />
+    <proposed-navigation target="A07" />
+    <proposed-navigation target="A08" />
+    <proposed-navigation target="A09" />
+    <proposed-navigation target="A10" />
+  </page>
+  <page id="A05" title="지역·역·동네 검색" scope="기존 대응" status="static-candidate">
+    <intent>최근/인기/지도 선택</intent>
+    <source-candidate ref="X513" path="res/layout/n2_search_input_field.xml" />
+    <source-candidate ref="X613" path="res/layout/view_search_input.xml" />
+    <role-observation kind="기타 요소" count="1" />
+    <role-observation kind="컨테이너" count="2" />
+    <role-observation kind="미디어" count="4" />
+    <role-observation kind="텍스트" count="2" />
+    <role-observation kind="연결 요소" count="1" />
+    <role-observation kind="입력" count="1" />
+  </page>
+  <page id="A06" title="입주 희망일·계약 기간" scope="기존 대응" status="unconfirmed">
+    <intent>날짜·기간 선택</intent>
+  </page>
+  <page id="A07" title="입주 인원·사용 용도" scope="기존 대응" status="unconfirmed">
+    <intent>희망 사용 정보</intent>
+  </page>
+  <page id="A08" title="특수 조건 복합 필터" scope="기존 대응" status="static-candidate">
+    <intent>가능/협의/미확인</intent>
+    <source-candidate ref="X183" path="res/layout/fragment_search_settings.xml" />
+    <source-candidate ref="X512" path="res/layout/n2_search_filter_input_bar.xml" />
+    <source-candidate ref="X588" path="res/layout/search_filter_bar.xml" />
+    <role-observation kind="컨테이너" count="6" />
+    <role-observation kind="선택·동작" count="7" />
+    <role-observation kind="기타 요소" count="3" />
+    <role-observation kind="입력" count="1" />
+    <role-observation kind="텍스트" count="3" />
+    <role-observation kind="미디어" count="1" />
+  </page>
+  <page id="A09" title="전세·월세·보증금 범위" scope="기존 대응" status="static-candidate">
+    <intent>금액 조건</intent>
+    <source-candidate ref="X183" path="res/layout/fragment_search_settings.xml" />
+    <source-candidate ref="X512" path="res/layout/n2_search_filter_input_bar.xml" />
+    <source-candidate ref="X588" path="res/layout/search_filter_bar.xml" />
+    <role-observation kind="컨테이너" count="6" />
+    <role-observation kind="선택·동작" count="7" />
+    <role-observation kind="기타 요소" count="3" />
+    <role-observation kind="입력" count="1" />
+    <role-observation kind="텍스트" count="3" />
+    <role-observation kind="미디어" count="1" />
+  </page>
+  <page id="A10" title="검색 결과 목록" scope="기존 대응" status="static-candidate">
+    <intent>정렬·조건 변경</intent>
+    <source-candidate ref="X453" path="res/layout/n2_listing_search_result.xml" />
+    <role-observation kind="컨테이너" count="1" />
+    <role-observation kind="기타 요소" count="1" />
+    <role-observation kind="연결 요소" count="1" />
+    <role-observation kind="텍스트" count="2" />
+    <proposed-navigation target="A11" />
+    <proposed-navigation target="B01" />
+    <proposed-navigation target="B02" />
+    <proposed-navigation target="A15" />
+  </page>
+  <page id="A11" title="지도 탐색" scope="기존 대응" status="static-candidate">
+    <intent>지도 이동 후 재검색</intent>
+    <source-candidate ref="X237" path="res/layout/map_view.xml" />
+    <source-candidate ref="X238" path="res/layout/map_view_v2.xml" />
+    <source-candidate ref="X456" path="res/layout/n2_lite_map_row.xml" />
+    <source-candidate ref="X462" path="res/layout/n2_map_redo_search_button.xml" />
+    <source-candidate ref="X463" path="res/layout/n2_map_row.xml" />
+    <source-candidate ref="X464" path="res/layout/n2_map_toolbar.xml" />
+    <role-observation kind="연결 요소" count="2" />
+    <role-observation kind="컨테이너" count="12" />
+    <role-observation kind="기타 요소" count="11" />
+    <role-observation kind="미디어" count="3" />
+    <role-observation kind="텍스트" count="6" />
+    <role-observation kind="선택·동작" count="1" />
+    <proposed-navigation target="A12" />
+    <proposed-navigation target="A10" />
+  </page>
+  <page id="A12" title="지도 매물 미리보기" scope="기존 대응" status="static-candidate">
+    <intent>목록/상세 연결</intent>
+    <source-candidate ref="X100" path="res/layout/base_map_marker_view.xml" />
+    <source-candidate ref="X236" path="res/layout/map_row_marker.xml" />
+    <source-candidate ref="X237" path="res/layout/map_view.xml" />
+    <source-candidate ref="X238" path="res/layout/map_view_v2.xml" />
+    <source-candidate ref="X382" path="res/layout/n2_flex_map_card.xml" />
+    <source-candidate ref="X392" path="res/layout/n2_global_map_card.xml" />
+    <source-candidate ref="X456" path="res/layout/n2_lite_map_row.xml" />
+    <source-candidate ref="X461" path="res/layout/n2_map_info_window.xml" />
+    <source-candidate ref="X463" path="res/layout/n2_map_row.xml" />
+    <source-candidate ref="X464" path="res/layout/n2_map_toolbar.xml" />
+    <role-observation kind="연결 요소" count="4" />
+    <role-observation kind="미디어" count="9" />
+    <role-observation kind="텍스트" count="23" />
+    <role-observation kind="컨테이너" count="16" />
+    <role-observation kind="기타 요소" count="17" />
+    <role-observation kind="목록" count="1" />
+    <role-observation kind="선택·동작" count="1" />
+    <proposed-navigation target="B01" />
+    <proposed-navigation target="B02" />
+  </page>
+  <page id="A13" title="비슷한 조건 매물" scope="기존 대응" status="unconfirmed">
+    <intent>대체 매물 비교</intent>
+  </page>
+  <page id="A14" title="최근 본 매물" scope="기존 대응" status="unconfirmed">
+    <intent>탐색 이력</intent>
+  </page>
+  <page id="A15" title="매물 비교" scope="기존 대응" status="unconfirmed">
+    <intent>조건·비용·일정 비교</intent>
+  </page>
+  <page id="B01" title="주택 임대 상세" scope="기존 대응" status="unconfirmed">
+    <intent>매물 전체 정보</intent>
+    <proposed-navigation target="B03" />
+    <proposed-navigation target="B06" />
+    <proposed-navigation target="B07" />
+    <proposed-navigation target="B08" />
+    <proposed-navigation target="B10" />
+    <proposed-navigation target="B11" />
+    <proposed-navigation target="B12" />
+    <proposed-navigation target="B13" />
+    <proposed-navigation target="C01" />
+    <proposed-navigation target="E07" />
+    <proposed-navigation target="E08" />
+    <proposed-navigation target="D01" />
+  </page>
+  <page id="B02" title="상가 임대 상세" scope="기존 대응" status="unconfirmed">
+    <intent>시설·업종·임대료</intent>
+    <proposed-navigation target="B03" />
+    <proposed-navigation target="B06" />
+    <proposed-navigation target="B08" />
+    <proposed-navigation target="B10" />
+    <proposed-navigation target="C01" />
+    <proposed-navigation target="N19" />
+    <proposed-navigation target="E08" />
+  </page>
+  <page id="B03" title="전체 사진 갤러리" scope="기존 대응" status="static-candidate">
+    <intent>확대·사진 넘김</intent>
+    <source-candidate ref="X122" path="res/layout/detail_photo_viewer_fragment.xml" />
+    <source-candidate ref="X359" path="res/layout/n2_detail_photo_view.xml" />
+    <source-candidate ref="X484" path="res/layout/n2_photo_carousel_item.xml" />
+    <source-candidate ref="X485" path="res/layout/n2_photo_carousel_marquee.xml" />
+    <source-candidate ref="X486" path="res/layout/n2_photo_marquee.xml" />
+    <source-candidate ref="X508" path="res/layout/n2_rounded_photo_carousel_item.xml" />
+    <source-candidate ref="X509" path="res/layout/n2_rounded_photo_carousel_row.xml" />
+    <role-observation kind="컨테이너" count="10" />
+    <role-observation kind="미디어" count="6" />
+    <role-observation kind="기타 요소" count="3" />
+    <role-observation kind="연결 요소" count="3" />
+    <role-observation kind="스크롤" count="1" />
+    <role-observation kind="텍스트" count="7" />
+    <role-observation kind="선택·동작" count="1" />
+  </page>
+  <page id="B04" title="공간별 사진 순서" scope="기존 대응" status="static-candidate">
+    <intent>방/주방/시설</intent>
+    <source-candidate ref="X122" path="res/layout/detail_photo_viewer_fragment.xml" />
+    <source-candidate ref="X359" path="res/layout/n2_detail_photo_view.xml" />
+    <source-candidate ref="X484" path="res/layout/n2_photo_carousel_item.xml" />
+    <source-candidate ref="X485" path="res/layout/n2_photo_carousel_marquee.xml" />
+    <source-candidate ref="X486" path="res/layout/n2_photo_marquee.xml" />
+    <source-candidate ref="X508" path="res/layout/n2_rounded_photo_carousel_item.xml" />
+    <source-candidate ref="X509" path="res/layout/n2_rounded_photo_carousel_row.xml" />
+    <role-observation kind="컨테이너" count="10" />
+    <role-observation kind="미디어" count="6" />
+    <role-observation kind="기타 요소" count="3" />
+    <role-observation kind="연결 요소" count="3" />
+    <role-observation kind="스크롤" count="1" />
+    <role-observation kind="텍스트" count="7" />
+    <role-observation kind="선택·동작" count="1" />
+  </page>
+  <page id="B05" title="매물 동영상" scope="기존 대응" status="static-candidate">
+    <intent>영상 확인</intent>
+    <source-candidate ref="X358" path="res/layout/n2_detail_photo_video_view.xml" />
+    <role-observation kind="미디어" count="1" />
+  </page>
+  <page id="B06" title="평면도" scope="기존 대응" status="unconfirmed">
+    <intent>구조·면적 확인</intent>
+  </page>
+  <page id="B07" title="전체 시설·옵션" scope="기존 대응" status="unconfirmed">
+    <intent>구조화 조건 목록</intent>
+  </page>
+  <page id="B08" title="허용·불가·협의 조건" scope="기존 대응" status="unconfirmed">
+    <intent>상세 조건의 원문 확인</intent>
+  </page>
+  <page id="B09" title="접근성·장애인 편의" scope="기존 대응" status="unconfirmed">
+    <intent>시설별 명시 정보</intent>
+  </page>
+  <page id="B10" title="실거주·실영업 경험" scope="기존 대응" status="static-candidate">
+    <intent>장단점 보고서</intent>
+    <source-candidate ref="X452" path="res/layout/n2_listing_review_card.xml" />
+    <role-observation kind="기타 요소" count="3" />
+    <role-observation kind="컨테이너" count="3" />
+    <role-observation kind="텍스트" count="9" />
+    <role-observation kind="미디어" count="1" />
+  </page>
+  <page id="B11" title="현 임차인 프로필" scope="기존 대응" status="unconfirmed">
+    <intent>인증/연락</intent>
+  </page>
+  <page id="B12" title="임대인 및 담당자 정보" scope="기존 대응" status="unconfirmed">
+    <intent>연결된 연락 방법</intent>
+  </page>
+  <page id="B13" title="주소·주변 교통" scope="기존 대응" status="static-candidate">
+    <intent>지도·동선</intent>
+    <source-candidate ref="X487" path="res/layout/n2_place_map_row.xml" />
+    <role-observation kind="기타 요소" count="2" />
+    <role-observation kind="컨테이너" count="1" />
+    <role-observation kind="미디어" count="1" />
+  </page>
+  <page id="B14" title="생활권·지역 안내" scope="기존 대응" status="unconfirmed">
+    <intent>편의시설/동네</intent>
+  </page>
+  <page id="B15" title="계약 필수 사항·주의" scope="기존 대응" status="unconfirmed">
+    <intent>임대 조건 확인</intent>
+  </page>
+  <page id="B16" title="추천 매물" scope="기존 대응" status="unconfirmed">
+    <intent>대체 후보 연결</intent>
+  </page>
+  <page id="C01" title="임장 가능 날짜" scope="기존 대응" status="static-candidate">
+    <intent>확인된 공개 일정</intent>
+    <source-candidate ref="X101" path="res/layout/calendar_check_in_tooltip.xml" />
+    <source-candidate ref="X176" path="res/layout/fragment_pdp_calendar.xml" />
+    <role-observation kind="컨테이너" count="2" />
+    <role-observation kind="텍스트" count="1" />
+    <role-observation kind="기타 요소" count="3" />
+    <proposed-navigation target="C02" />
+    <proposed-navigation target="C03" />
+    <proposed-navigation target="C04" />
+  </page>
+  <page id="C02" title="방문 가능 시간" scope="기존 대응" status="static-candidate">
+    <intent>시간 슬롯</intent>
+    <source-candidate ref="X101" path="res/layout/calendar_check_in_tooltip.xml" />
+    <source-candidate ref="X176" path="res/layout/fragment_pdp_calendar.xml" />
+    <role-observation kind="컨테이너" count="2" />
+    <role-observation kind="텍스트" count="1" />
+    <role-observation kind="기타 요소" count="3" />
+  </page>
+  <page id="C03" title="임장 방식 선택" scope="기존 대응" status="unconfirmed">
+    <intent>셀프/등록자 안내</intent>
+  </page>
+  <page id="C04" title="임장 요청" scope="기존 대응" status="unconfirmed">
+    <intent>요청 전송·승인 대기</intent>
+    <proposed-navigation target="C05" />
+  </page>
+  <page id="C05" title="임장 확인" scope="기존 대응" status="unconfirmed">
+    <intent>장소·시간·담당자</intent>
+    <proposed-navigation target="C06" />
+    <proposed-navigation target="C07" />
+  </page>
+  <page id="C06" title="예정 임장" scope="기존 대응" status="static-candidate">
+    <intent>앞으로의 방문 목록</intent>
+    <source-candidate ref="X165" path="res/layout/fragment_generic_reservation.xml" />
+    <role-observation kind="컨테이너" count="4" />
+    <role-observation kind="목록" count="1" />
+    <role-observation kind="기타 요소" count="1" />
+    <role-observation kind="연결 요소" count="1" />
+  </page>
+  <page id="C07" title="임장 상세" scope="기존 대응" status="static-candidate">
+    <intent>문의·안내·일정</intent>
+    <source-candidate ref="X165" path="res/layout/fragment_generic_reservation.xml" />
+    <role-observation kind="컨테이너" count="4" />
+    <role-observation kind="목록" count="1" />
+    <role-observation kind="기타 요소" count="1" />
+    <role-observation kind="연결 요소" count="1" />
+    <proposed-navigation target="C08" />
+    <proposed-navigation target="C09" />
+    <proposed-navigation target="C13" />
+  </page>
+  <page id="C08" title="임장 일정 변경" scope="기존 대응" status="unconfirmed">
+    <intent>변경 요청</intent>
+  </page>
+  <page id="C09" title="임장 취소" scope="기존 대응" status="unconfirmed">
+    <intent>사유/상태</intent>
+  </page>
+  <page id="C10" title="임장 일정 달력" scope="기존 대응" status="static-candidate">
+    <intent>여러 일정 탐색</intent>
+    <source-candidate ref="X287" path="res/layout/n2_calendar_footer_view_bingo.xml" />
+    <source-candidate ref="X288" path="res/layout/n2_calendar_header_view_bingo.xml" />
+    <source-candidate ref="X315" path="res/layout/n2_comp_calendarview__n2_calendar_day_view.xml" />
+    <source-candidate ref="X316" path="res/layout/n2_comp_calendarview__n2_calendar_view.xml" />
+    <role-observation kind="연결 요소" count="1" />
+    <role-observation kind="기타 요소" count="5" />
+    <role-observation kind="컨테이너" count="5" />
+    <role-observation kind="텍스트" count="2" />
+    <role-observation kind="목록" count="1" />
+  </page>
+  <page id="C11" title="방문 예정 매물 지도" scope="기존 대응" status="unconfirmed">
+    <intent>하루 방문 경로</intent>
+  </page>
+  <page id="C12" title="임장 일정 내보내기" scope="기존 대응" status="unconfirmed">
+    <intent>달력·문서</intent>
+  </page>
+  <page id="C13" title="임대 계약 요청" scope="기존 대응" status="static-candidate">
+    <intent>계약 담당자 연결</intent>
+    <source-candidate ref="X158" path="res/layout/fragment_checkout_loading_overlay.xml" />
+    <source-candidate ref="X160" path="res/layout/fragment_checkout_transparent_overlay.xml" />
+    <source-candidate ref="X296" path="res/layout/n2_checkout_action_button_row.xml" />
+    <role-observation kind="컨테이너" count="7" />
+    <role-observation kind="기타 요소" count="2" />
+    <role-observation kind="텍스트" count="2" />
+    <role-observation kind="미디어" count="1" />
+    <role-observation kind="선택·동작" count="1" />
+    <proposed-navigation target="C14" />
+    <proposed-navigation target="C15" />
+    <proposed-navigation target="N15" />
+  </page>
+  <page id="C14" title="임대 조건 및 비용 확인" scope="기존 대응" status="static-candidate">
+    <intent>보증금 월세 정보제공료 비용 분리</intent>
+    <source-candidate ref="X158" path="res/layout/fragment_checkout_loading_overlay.xml" />
+    <source-candidate ref="X159" path="res/layout/fragment_checkout_payment_options.xml" />
+    <source-candidate ref="X160" path="res/layout/fragment_checkout_transparent_overlay.xml" />
+    <source-candidate ref="X296" path="res/layout/n2_checkout_action_button_row.xml" />
+    <role-observation kind="컨테이너" count="12" />
+    <role-observation kind="기타 요소" count="3" />
+    <role-observation kind="목록" count="1" />
+    <role-observation kind="연결 요소" count="3" />
+    <role-observation kind="텍스트" count="2" />
+    <role-observation kind="미디어" count="1" />
+    <role-observation kind="선택·동작" count="1" />
+  </page>
+  <page id="C15" title="계약 진행 확인" scope="기존 대응" status="static-candidate">
+    <intent>단계별 상태</intent>
+    <source-candidate ref="X158" path="res/layout/fragment_checkout_loading_overlay.xml" />
+    <source-candidate ref="X160" path="res/layout/fragment_checkout_transparent_overlay.xml" />
+    <source-candidate ref="X296" path="res/layout/n2_checkout_action_button_row.xml" />
+    <role-observation kind="컨테이너" count="7" />
+    <role-observation kind="기타 요소" count="2" />
+    <role-observation kind="텍스트" count="2" />
+    <role-observation kind="미디어" count="1" />
+    <role-observation kind="선택·동작" count="1" />
+  </page>
+  <page id="C16" title="계약 조건 변경" scope="기존 대응" status="unconfirmed">
+    <intent>수정·양측 확인</intent>
+  </page>
+  <page id="C17" title="계약 진행 취소 요청" scope="기존 대응" status="unconfirmed">
+    <intent>진행 단계/정책 안내</intent>
+  </page>
+  <page id="C18" title="완료된 임장·계약" scope="기존 대응" status="unconfirmed">
+    <intent>이력 조회</intent>
+  </page>
+  <page id="C19" title="계약 관련 문서" scope="기존 대응" status="static-candidate">
+    <intent>권한부여 문서 접근</intent>
+    <source-candidate ref="X369" path="res/layout/n2_document_preview.xml" />
+    <role-observation kind="컨테이너" count="2" />
+    <role-observation kind="미디어" count="1" />
+    <proposed-navigation target="K06" />
+  </page>
+  <page id="D01" title="찜 목록" scope="기존 대응" status="static-candidate">
+    <intent>관심 매물</intent>
+    <source-candidate ref="X171" path="res/layout/fragment_new_pick_wish_list.xml" />
+    <source-candidate ref="X172" path="res/layout/fragment_new_pick_wish_list_popover.xml" />
+    <source-candidate ref="X203" path="res/layout/fragment_wish_list_details_map_v2.xml" />
+    <source-candidate ref="X204" path="res/layout/fragment_wishlist_combined_filter.xml" />
+    <source-candidate ref="X205" path="res/layout/fragment_wishlist_date_picker_full_screen_compose.xml" />
+    <source-candidate ref="X206" path="res/layout/fragment_wishlist_date_picker_popover_compose.xml" />
+    <source-candidate ref="X208" path="res/layout/fragment_wishlist_guest_picker_full_screen.xml" />
+    <source-candidate ref="X209" path="res/layout/fragment_wishlist_guest_picker_popover.xml" />
+    <source-candidate ref="X570" path="res/layout/n2_wish_list_view.xml" />
+    <source-candidate ref="X571" path="res/layout/n2_wishlist_note_row.xml" />
+    <source-candidate ref="X617" path="res/layout/wishlist_combined_filter_tab_view.xml" />
+    <role-observation kind="컨테이너" count="25" />
+    <role-observation kind="기타 요소" count="11" />
+    <role-observation kind="목록" count="7" />
+    <role-observation kind="연결 요소" count="4" />
+    <role-observation kind="텍스트" count="5" />
+    <role-observation kind="미디어" count="5" />
+    <role-observation kind="입력" count="1" />
+    <proposed-navigation target="D02" />
+    <proposed-navigation target="D03" />
+    <proposed-navigation target="D05" />
+  </page>
+  <page id="D02" title="관심 매물 폴더 추가" scope="기존 대응" status="static-candidate">
+    <intent>목적별 그룹</intent>
+    <source-candidate ref="X080" path="res/layout/activity_new_pick_wishlist.xml" />
+    <source-candidate ref="X081" path="res/layout/activity_new_pick_wishlist_tablet.xml" />
+    <role-observation kind="컨테이너" count="3" />
+    <role-observation kind="페이지 연결" count="1" />
+  </page>
+  <page id="D03" title="관심 목록 상세" scope="기존 대응" status="static-candidate">
+    <intent>비교·공유</intent>
+    <source-candidate ref="X171" path="res/layout/fragment_new_pick_wish_list.xml" />
+    <source-candidate ref="X172" path="res/layout/fragment_new_pick_wish_list_popover.xml" />
+    <source-candidate ref="X173" path="res/layout/fragment_new_wishlist_details.xml" />
+    <source-candidate ref="X203" path="res/layout/fragment_wish_list_details_map_v2.xml" />
+    <source-candidate ref="X204" path="res/layout/fragment_wishlist_combined_filter.xml" />
+    <source-candidate ref="X205" path="res/layout/fragment_wishlist_date_picker_full_screen_compose.xml" />
+    <source-candidate ref="X206" path="res/layout/fragment_wishlist_date_picker_popover_compose.xml" />
+    <source-candidate ref="X207" path="res/layout/fragment_wishlist_details_map_parent.xml" />
+    <source-candidate ref="X208" path="res/layout/fragment_wishlist_guest_picker_full_screen.xml" />
+    <source-candidate ref="X209" path="res/layout/fragment_wishlist_guest_picker_popover.xml" />
+    <source-candidate ref="X570" path="res/layout/n2_wish_list_view.xml" />
+    <source-candidate ref="X571" path="res/layout/n2_wishlist_note_row.xml" />
+    <source-candidate ref="X617" path="res/layout/wishlist_combined_filter_tab_view.xml" />
+    <role-observation kind="컨테이너" count="36" />
+    <role-observation kind="기타 요소" count="14" />
+    <role-observation kind="목록" count="8" />
+    <role-observation kind="연결 요소" count="4" />
+    <role-observation kind="텍스트" count="7" />
+    <role-observation kind="미디어" count="5" />
+    <role-observation kind="입력" count="1" />
+  </page>
+  <page id="D04" title="목록 이름 수정" scope="기존 대응" status="unconfirmed">
+    <intent>관리</intent>
+  </page>
+  <page id="D05" title="공동 후보 목록" scope="기존 대응" status="unconfirmed">
+    <intent>동거인/동업자 초대</intent>
+  </page>
+  <page id="D06" title="매물 공유" scope="기존 대응" status="static-candidate">
+    <intent>링크 및 공유</intent>
+    <source-candidate ref="X498" path="res/layout/n2_product_share_preview.xml" />
+    <source-candidate ref="X511" path="res/layout/n2_screenshot_share_preview.xml" />
+    <role-observation kind="컨테이너" count="3" />
+    <role-observation kind="기타 요소" count="3" />
+    <role-observation kind="연결 요소" count="2" />
+    <role-observation kind="미디어" count="2" />
+    <role-observation kind="텍스트" count="1" />
+  </page>
+  <page id="D07" title="지인 연결" scope="기존 대응" status="unconfirmed">
+    <intent>선택적 교류</intent>
+  </page>
+  <page id="D08" title="관심 조건 추천" scope="기존 대응" status="unconfirmed">
+    <intent>새로운 매물</intent>
+  </page>
+  <page id="E01" title="통합 문의함" scope="기존 대응" status="unconfirmed">
+    <intent>임차인/임대인/담당자</intent>
+    <proposed-navigation target="E02" />
+    <proposed-navigation target="E06" />
+  </page>
+  <page id="E02" title="개별 대화" scope="기존 대응" status="static-candidate">
+    <intent>텍스트 채팅</intent>
+    <source-candidate ref="X110" path="res/layout/contact_host_date_picker_fragment.xml" />
+    <source-candidate ref="X162" path="res/layout/fragment_contact_host_landing.xml" />
+    <source-candidate ref="X350" path="res/layout/n2_contact_host_listing_card.xml" />
+    <role-observation kind="컨테이너" count="8" />
+    <role-observation kind="기타 요소" count="3" />
+    <role-observation kind="목록" count="1" />
+    <role-observation kind="연결 요소" count="2" />
+    <role-observation kind="텍스트" count="3" />
+    <role-observation kind="미디어" count="1" />
+    <proposed-navigation target="E03" />
+    <proposed-navigation target="E04" />
+    <proposed-navigation target="E07" />
+    <proposed-navigation target="E08" />
+    <proposed-navigation target="E09" />
+  </page>
+  <page id="E03" title="메시지 입력" scope="기존 대응" status="unconfirmed">
+    <intent>첨부/전송</intent>
+  </page>
+  <page id="E04" title="사진·문서 첨부" scope="기존 대응" status="unconfirmed">
+    <intent>선택</intent>
+  </page>
+  <page id="E05" title="첨부 내용 보기" scope="기존 대응" status="static-candidate">
+    <intent>보안 처리</intent>
+    <source-candidate ref="X369" path="res/layout/n2_document_preview.xml" />
+    <role-observation kind="컨테이너" count="2" />
+    <role-observation kind="미디어" count="1" />
+  </page>
+  <page id="E06" title="대화 검색" scope="기존 대응" status="unconfirmed">
+    <intent>키워드</intent>
+  </page>
+  <page id="E07" title="현 임차인에게 연락" scope="기존 대응" status="static-candidate">
+    <intent>실거주·영업 문의</intent>
+    <source-candidate ref="X110" path="res/layout/contact_host_date_picker_fragment.xml" />
+    <source-candidate ref="X162" path="res/layout/fragment_contact_host_landing.xml" />
+    <source-candidate ref="X350" path="res/layout/n2_contact_host_listing_card.xml" />
+    <role-observation kind="컨테이너" count="8" />
+    <role-observation kind="기타 요소" count="3" />
+    <role-observation kind="목록" count="1" />
+    <role-observation kind="연결 요소" count="2" />
+    <role-observation kind="텍스트" count="3" />
+    <role-observation kind="미디어" count="1" />
+  </page>
+  <page id="E08" title="임대인에게 문의" scope="기존 대응" status="unconfirmed">
+    <intent>임대 조건·동의</intent>
+  </page>
+  <page id="E09" title="이메일 문의" scope="기존 대응" status="unconfirmed">
+    <intent>공개/동의된 연락처</intent>
+  </page>
+  <page id="E10" title="공동 계약 대화" scope="기존 대응" status="unconfirmed">
+    <intent>임차인·임대인·담당자</intent>
+  </page>
+  <page id="E11" title="자주 묻는 질문 답변" scope="기존 대응" status="unconfirmed">
+    <intent>템플릿</intent>
+  </page>
+  <page id="E12" title="등록자 응답 관리" scope="기존 대응" status="unconfirmed">
+    <intent>예약 응답 검토</intent>
+  </page>
+  <page id="E13" title="메시지 번역 설정" scope="기존 대응" status="unconfirmed">
+    <intent>선택적 언어 지원</intent>
+  </page>
+  <page id="E14" title="대화 신고/차단" scope="기존 대응" status="static-candidate">
+    <intent>안전</intent>
+    <source-candidate ref="X196" path="res/layout/fragment_trust_messaging_context_sheet.xml" />
+    <role-observation kind="컨테이너" count="4" />
+    <role-observation kind="목록" count="1" />
+    <role-observation kind="연결 요소" count="1" />
+  </page>
+  <page id="E15" title="알림 센터" scope="기존 대응" status="static-candidate">
+    <intent>요청·응답·상태</intent>
+    <source-candidate ref="X174" path="res/layout/fragment_notification_center.xml" />
+    <source-candidate ref="X471" path="res/layout/n2_notification_center_row.xml" />
+    <source-candidate ref="X575" path="res/layout/notification_center_tab_container.xml" />
+    <role-observation kind="컨테이너" count="12" />
+    <role-observation kind="목록" count="2" />
+    <role-observation kind="연결 요소" count="4" />
+    <role-observation kind="미디어" count="1" />
+    <role-observation kind="텍스트" count="2" />
+    <role-observation kind="기타 요소" count="2" />
+  </page>
+  <page id="F01" title="MY/프로필" scope="기존 대응" status="static-candidate">
+    <intent>정보·역할</intent>
+    <source-candidate ref="X582" path="res/layout/profile_info_fragment.xml" />
+    <role-observation kind="컨테이너" count="1" />
+    <role-observation kind="입력" count="1" />
+    <role-observation kind="텍스트" count="1" />
+    <proposed-navigation target="F07" />
+    <proposed-navigation target="F05" />
+    <proposed-navigation target="F09" />
+    <proposed-navigation target="F13" />
+    <proposed-navigation target="I01" />
+  </page>
+  <page id="F02" title="로그인" scope="기존 대응" status="static-candidate">
+    <intent>자체 인증</intent>
+    <source-candidate ref="X235" path="res/layout/login_select_bottom_sheet.xml" />
+    <source-candidate ref="X573" path="res/layout/nlogin_browser_view.xml" />
+    <role-observation kind="컨테이너" count="7" />
+    <role-observation kind="기타 요소" count="5" />
+    <role-observation kind="텍스트" count="1" />
+    <role-observation kind="선택·동작" count="2" />
+    <role-observation kind="미디어" count="3" />
+    <role-observation kind="웹 연결" count="1" />
+  </page>
+  <page id="F03" title="회원 등록" scope="기존 대응" status="unconfirmed">
+    <intent>계정 생성</intent>
+  </page>
+  <page id="F04" title="이메일·전화 인증" scope="기존 대응" status="static-candidate">
+    <intent>본인 확인</intent>
+    <source-candidate ref="X002" path="res/layout-land/activity_oob_challenge_view.xml" />
+    <source-candidate ref="X003" path="res/layout-land/activity_otp_challenge_view.xml" />
+    <source-candidate ref="X014" path="res/layout-sw600dp-v13/activity_oob_challenge_view.xml" />
+    <source-candidate ref="X015" path="res/layout-sw600dp-v13/activity_otp_challenge_view.xml" />
+    <source-candidate ref="X027" path="res/layout-sw720dp-v13/activity_oob_challenge_view.xml" />
+    <source-candidate ref="X028" path="res/layout-sw720dp-v13/activity_otp_challenge_view.xml" />
+    <source-candidate ref="X082" path="res/layout/activity_oob_challenge_view.xml" />
+    <source-candidate ref="X083" path="res/layout/activity_otp_challenge_view.xml" />
+    <source-candidate ref="X107" path="res/layout/challenge_otp_body_view.xml" />
+    <role-observation kind="컨테이너" count="57" />
+    <role-observation kind="연결 요소" count="33" />
+    <role-observation kind="스크롤" count="8" />
+    <role-observation kind="기타 요소" count="27" />
+  </page>
+  <page id="F05" title="프로필 편집" scope="기존 대응" status="unconfirmed">
+    <intent>사진·소개</intent>
+  </page>
+  <page id="F06" title="본인 및 역할 인증" scope="기존 대응" status="unconfirmed">
+    <intent>인증 상태</intent>
+  </page>
+  <page id="F07" title="등록자 모드 전환" scope="기존 대응" status="unconfirmed">
+    <intent>관리 페이지 이동</intent>
+    <proposed-navigation target="G01" />
+    <proposed-navigation target="G02" />
+  </page>
+  <page id="F08" title="개인 정보 관리" scope="기존 대응" status="unconfirmed">
+    <intent>수정</intent>
+  </page>
+  <page id="F09" title="로그인·보안" scope="기존 대응" status="unconfirmed">
+    <intent>보안 설정</intent>
+  </page>
+  <page id="F10" title="개인정보·공개 범위" scope="기존 대응" status="unconfirmed">
+    <intent>동의/가시성</intent>
+  </page>
+  <page id="F11" title="접근성·텍스트 설정" scope="기존 대응" status="unconfirmed">
+    <intent>앱 사용 편의</intent>
+  </page>
+  <page id="F12" title="언어·번역 설정" scope="기존 대응" status="unconfirmed">
+    <intent>현지화</intent>
+  </page>
+  <page id="F13" title="알림 설정" scope="기존 대응" status="static-candidate">
+    <intent>유형별 설정</intent>
+    <source-candidate ref="X174" path="res/layout/fragment_notification_center.xml" />
+    <source-candidate ref="X471" path="res/layout/n2_notification_center_row.xml" />
+    <source-candidate ref="X575" path="res/layout/notification_center_tab_container.xml" />
+    <role-observation kind="컨테이너" count="12" />
+    <role-observation kind="목록" count="2" />
+    <role-observation kind="연결 요소" count="4" />
+    <role-observation kind="미디어" count="1" />
+    <role-observation kind="텍스트" count="2" />
+    <role-observation kind="기타 요소" count="2" />
+  </page>
+  <page id="F14" title="로그아웃" scope="기존 대응" status="unconfirmed">
+    <intent>세션 종료</intent>
+  </page>
+  <page id="F15" title="계정 삭제" scope="기존 대응" status="unconfirmed">
+    <intent>별도 확인</intent>
+  </page>
+  <page id="F16" title="개인정보 요청" scope="기존 대응" status="unconfirmed">
+    <intent>요청 및 처리</intent>
+  </page>
+  <page id="F17" title="등록자 공개 프로필" scope="기존 대응" status="unconfirmed">
+    <intent>인증·기여 이력</intent>
+  </page>
+  <page id="G01" title="등록자 오늘" scope="기존 대응" status="unconfirmed">
+    <intent>임장 및 문의 할 일</intent>
+  </page>
+  <page id="G02" title="내 매물" scope="기존 대응" status="unconfirmed">
+    <intent>공개/작성중/종료</intent>
+    <proposed-navigation target="G03" />
+    <proposed-navigation target="G18" />
+  </page>
+  <page id="G03" title="매물 등록 시작" scope="기존 대응" status="unconfirmed">
+    <intent>역할·주거/상가 선택</intent>
+    <proposed-navigation target="G04" />
+    <proposed-navigation target="G05" />
+    <proposed-navigation target="G06" />
+    <proposed-navigation target="G07" />
+    <proposed-navigation target="G08" />
+    <proposed-navigation target="G09" />
+    <proposed-navigation target="G10" />
+    <proposed-navigation target="G11" />
+    <proposed-navigation target="G16" />
+    <proposed-navigation target="G17" />
+  </page>
+  <page id="G04" title="주소·위치" scope="기존 대응" status="unconfirmed">
+    <intent>주소 확인</intent>
+  </page>
+  <page id="G05" title="건축물 유형" scope="기존 대응" status="unconfirmed">
+    <intent>기본 정보</intent>
+  </page>
+  <page id="G06" title="사진·영상 등록" scope="기존 대응" status="static-candidate">
+    <intent>권한 확보된 미디어</intent>
+    <source-candidate ref="X085" path="res/layout/activity_photo_picker.xml" />
+    <source-candidate ref="X177" path="res/layout/fragment_photo_markup_editor.xml" />
+    <role-observation kind="컨테이너" count="7" />
+    <role-observation kind="기타 요소" count="5" />
+    <role-observation kind="미디어" count="3" />
+    <role-observation kind="선택·동작" count="1" />
+  </page>
+  <page id="G07" title="제목·설명 입력" scope="기존 대응" status="unconfirmed">
+    <intent>특수 조건 언급</intent>
+  </page>
+  <page id="G08" title="시설·옵션 편집" scope="기존 대응" status="unconfirmed">
+    <intent>구조화 입력</intent>
+  </page>
+  <page id="G09" title="허용/불가/협의 조건 편집" scope="기존 대응" status="unconfirmed">
+    <intent>조건별 상태</intent>
+  </page>
+  <page id="G10" title="보증금·전세·월세·관리비" scope="기존 대응" status="unconfirmed">
+    <intent>금액</intent>
+  </page>
+  <page id="G11" title="임장 가능일 설정" scope="기존 대응" status="unconfirmed">
+    <intent>날짜</intent>
+  </page>
+  <page id="G12" title="임장 가능 시간·마감" scope="기존 대응" status="unconfirmed">
+    <intent>슬롯</intent>
+  </page>
+  <page id="G13" title="불가 일정 차단" scope="기존 대응" status="unconfirmed">
+    <intent>일정 겹침 방지</intent>
+  </page>
+  <page id="G14" title="복수 매물 일정" scope="기존 대응" status="unconfirmed">
+    <intent>일정 관리</intent>
+  </page>
+  <page id="G15" title="외부 일정 연동" scope="기존 대응" status="unconfirmed">
+    <intent>선택</intent>
+  </page>
+  <page id="G16" title="게시 전 미리보기" scope="기존 대응" status="static-candidate">
+    <intent>검토·수정</intent>
+    <source-candidate ref="X451" path="res/layout/n2_listing_preview_card.xml" />
+    <role-observation kind="컨테이너" count="1" />
+    <role-observation kind="기타 요소" count="1" />
+    <role-observation kind="미디어" count="1" />
+    <role-observation kind="텍스트" count="2" />
+  </page>
+  <page id="G17" title="등록 완료" scope="기존 대응" status="unconfirmed">
+    <intent>공개</intent>
+    <proposed-navigation target="G02" />
+    <proposed-navigation target="G22" />
+  </page>
+  <page id="G18" title="매물 편집 홈" scope="기존 대응" status="unconfirmed">
+    <intent>항목 이동</intent>
+  </page>
+  <page id="G19" title="공개 범위·상태" scope="기존 대응" status="static-candidate">
+    <intent>일시중지/종료</intent>
+    <source-candidate ref="X448" path="res/layout/n2_listing_card_status_pill.xml" />
+    <role-observation kind="컨테이너" count="1" />
+    <role-observation kind="미디어" count="1" />
+    <role-observation kind="텍스트" count="2" />
+    <role-observation kind="기타 요소" count="2" />
+  </page>
+  <page id="G20" title="매물 내리기" scope="기존 대응" status="unconfirmed">
+    <intent>상태 변경</intent>
+  </page>
+  <page id="G21" title="공동 관리 권한" scope="기존 대응" status="unconfirmed">
+    <intent>권한별 협업</intent>
+  </page>
+  <page id="G22" title="임장 요청 관리" scope="기존 대응" status="static-candidate">
+    <intent>수락·거절·변경</intent>
+    <source-candidate ref="X325" path="res/layout/n2_comp_hostreservations__bullet_text_list.xml" />
+    <source-candidate ref="X326" path="res/layout/n2_comp_hostreservations__call_to_action_row.xml" />
+    <source-candidate ref="X327" path="res/layout/n2_comp_hostreservations__user_info_row.xml" />
+    <role-observation kind="컨테이너" count="3" />
+    <role-observation kind="텍스트" count="10" />
+    <role-observation kind="미디어" count="5" />
+    <role-observation kind="선택·동작" count="4" />
+  </page>
+  <page id="G23" title="임장 요청 상세" scope="기존 대응" status="static-candidate">
+    <intent>연락 및 상태</intent>
+    <source-candidate ref="X325" path="res/layout/n2_comp_hostreservations__bullet_text_list.xml" />
+    <source-candidate ref="X326" path="res/layout/n2_comp_hostreservations__call_to_action_row.xml" />
+    <source-candidate ref="X327" path="res/layout/n2_comp_hostreservations__user_info_row.xml" />
+    <role-observation kind="컨테이너" count="3" />
+    <role-observation kind="텍스트" count="10" />
+    <role-observation kind="미디어" count="5" />
+    <role-observation kind="선택·동작" count="4" />
+  </page>
+  <page id="G24" title="당일 예정 임장" scope="기존 대응" status="unconfirmed">
+    <intent>일정 확인</intent>
+  </page>
+  <page id="G25" title="조회·찜·문의 통계" scope="기존 대응" status="static-candidate">
+    <intent>매물 성과</intent>
+    <source-candidate ref="X328" path="res/layout/n2_comp_hoststats__highlightable_listing_tip_row.xml" />
+    <source-candidate ref="X329" path="res/layout/n2_comp_hoststats__label_view.xml" />
+    <source-candidate ref="X330" path="res/layout/n2_comp_hoststats__listing_info_row.xml" />
+    <source-candidate ref="X331" path="res/layout/n2_comp_hoststats__listing_tip_row.xml" />
+    <source-candidate ref="X332" path="res/layout/n2_comp_hoststats__simple_progress_row.xml" />
+    <source-candidate ref="X454" path="res/layout/n2_listing_stats_result_row.xml" />
+    <role-observation kind="컨테이너" count="7" />
+    <role-observation kind="기타 요소" count="9" />
+    <role-observation kind="텍스트" count="12" />
+    <role-observation kind="선택·동작" count="1" />
+    <role-observation kind="미디어" count="4" />
+    <role-observation kind="연결 요소" count="1" />
+  </page>
+  <page id="G26" title="주변 조건 임대료 비교" scope="기존 대응" status="static-candidate">
+    <intent>참고 정보</intent>
+    <source-candidate ref="X008" path="res/layout-land/feat_pricingcompset__fragment_pricingcompset_map.xml" />
+    <source-candidate ref="X145" path="res/layout/feat_pricingcompset__fragment_pricingcompset_map.xml" />
+    <role-observation kind="컨테이너" count="20" />
+    <role-observation kind="기타 요소" count="8" />
+    <role-observation kind="목록" count="2" />
+    <role-observation kind="텍스트" count="2" />
+  </page>
+  <page id="G27" title="등록자 초대" scope="기존 대응" status="unconfirmed">
+    <intent>신규 등록 유입</intent>
+  </page>
+  <page id="G28" title="매물 및 등록 권한 검증" scope="기존 대응" status="unconfirmed">
+    <intent>증빙·검토 상태</intent>
+  </page>
+  <page id="H01" title="비용 내역" scope="기존 대응" status="static-candidate">
+    <intent>정보제공료·계약비 구분</intent>
+    <source-candidate ref="X084" path="res/layout/activity_payment_sheet.xml" />
+    <source-candidate ref="X214" path="res/layout/item_payment_sheet.xml" />
+    <source-candidate ref="X215" path="res/layout/item_payment_sheet_more.xml" />
+    <source-candidate ref="X216" path="res/layout/item_payment_sheet_top.xml" />
+    <source-candidate ref="X578" path="res/layout/payments_activity_webview.xml" />
+    <role-observation kind="컨테이너" count="14" />
+    <role-observation kind="미디어" count="7" />
+    <role-observation kind="목록" count="1" />
+    <role-observation kind="입력" count="1" />
+    <role-observation kind="텍스트" count="9" />
+    <role-observation kind="기타 요소" count="3" />
+    <role-observation kind="웹 연결" count="1" />
+  </page>
+  <page id="H02" title="사전 비용 명세" scope="기존 대응" status="static-candidate">
+    <intent>청구처/수령처</intent>
+    <source-candidate ref="X084" path="res/layout/activity_payment_sheet.xml" />
+    <source-candidate ref="X159" path="res/layout/fragment_checkout_payment_options.xml" />
+    <source-candidate ref="X214" path="res/layout/item_payment_sheet.xml" />
+    <source-candidate ref="X215" path="res/layout/item_payment_sheet_more.xml" />
+    <source-candidate ref="X216" path="res/layout/item_payment_sheet_top.xml" />
+    <source-candidate ref="X578" path="res/layout/payments_activity_webview.xml" />
+    <role-observation kind="컨테이너" count="19" />
+    <role-observation kind="미디어" count="7" />
+    <role-observation kind="목록" count="2" />
+    <role-observation kind="입력" count="1" />
+    <role-observation kind="텍스트" count="9" />
+    <role-observation kind="연결 요소" count="3" />
+    <role-observation kind="기타 요소" count="4" />
+    <role-observation kind="웹 연결" count="1" />
+  </page>
+  <page id="H03" title="정보제공료 이력" scope="기존 대응" status="unconfirmed">
+    <intent>직접 지급 확인</intent>
+  </page>
+  <page id="H04" title="정산·수령 정보" scope="기존 대응" status="unconfirmed">
+    <intent>검토 및 승인 후</intent>
+  </page>
+  <page id="H05" title="거래 내역" scope="기존 대응" status="unconfirmed">
+    <intent>상태 확인</intent>
+  </page>
+  <page id="H06" title="영수증/지급 확인" scope="기존 대응" status="unconfirmed">
+    <intent>문서</intent>
+  </page>
+  <page id="H07" title="비용 조정/환불 요청" scope="기존 대응" status="static-candidate">
+    <intent>정책에 따른 검토</intent>
+    <source-candidate ref="X340" path="res/layout/n2_comp_processrefund__footer_row.xml" />
+    <source-candidate ref="X341" path="res/layout/n2_comp_processrefund__refund_info_row.xml" />
+    <source-candidate ref="X342" path="res/layout/n2_comp_processrefund__reservation_row.xml" />
+    <source-candidate ref="X503" path="res/layout/n2_refund_breakdown_info_row.xml" />
+    <source-candidate ref="X504" path="res/layout/n2_refund_summary_row.xml" />
+    <role-observation kind="컨테이너" count="8" />
+    <role-observation kind="미디어" count="2" />
+    <role-observation kind="텍스트" count="13" />
+    <role-observation kind="선택·동작" count="1" />
+  </page>
+  <page id="H08" title="세무 관련 증빙" scope="기존 대응" status="unconfirmed">
+    <intent>역할별 자료</intent>
+  </page>
+  <page id="I01" title="도움말 홈" scope="기존 대응" status="unconfirmed">
+    <intent>FAQ</intent>
+  </page>
+  <page id="I02" title="지원 문의" scope="기존 대응" status="unconfirmed">
+    <intent>요청 접수</intent>
+  </page>
+  <page id="I03" title="매물 신고" scope="기존 대응" status="unconfirmed">
+    <intent>허위/오류 제보</intent>
+  </page>
+  <page id="I04" title="임장 안전 안내" scope="기존 대응" status="unconfirmed">
+    <intent>방문 주의사항</intent>
+  </page>
+  <page id="I05" title="거래 분쟁 지원" scope="기존 대응" status="unconfirmed">
+    <intent>신청·상태</intent>
+  </page>
+  <page id="I06" title="인증·확인 상태" scope="기존 대응" status="static-candidate">
+    <intent>근거·확인일</intent>
+    <source-candidate ref="X089" path="res/layout/activity_show_enforcement.xml" />
+    <source-candidate ref="X137" path="res/layout/feat_airlock_goldenflows__fragment_platform_test_friction.xml" />
+    <role-observation kind="컨테이너" count="4" />
+    <role-observation kind="기타 요소" count="1" />
+  </page>
+  <page id="I07" title="후기 정정 요청" scope="기존 대응" status="unconfirmed">
+    <intent>사용자 검토</intent>
+  </page>
+  <page id="I08" title="약관·운영 정책" scope="기존 대응" status="unconfirmed">
+    <intent>명확한 안내</intent>
+  </page>
+  <page id="I09" title="계정/매물 제한 안내" scope="기존 대응" status="static-candidate">
+    <intent>문의/이의 제기</intent>
+    <source-candidate ref="X089" path="res/layout/activity_show_enforcement.xml" />
+    <source-candidate ref="X137" path="res/layout/feat_airlock_goldenflows__fragment_platform_test_friction.xml" />
+    <role-observation kind="컨테이너" count="4" />
+    <role-observation kind="기타 요소" count="1" />
+  </page>
+  <page id="J01" title="동네·공간 탐방" scope="기존 대응" status="unconfirmed">
+    <intent>임장과 지역 정보 연계</intent>
+  </page>
+  <page id="J02" title="이사·청소 관련 선택형 서비스" scope="기존 대응" status="unconfirmed">
+    <intent>별도 계약 검토</intent>
+  </page>
+  <page id="J03" title="상가 시설·집기 인수" scope="기존 대응" status="unconfirmed">
+    <intent>인수 가능 품목</intent>
+  </page>
+  <page id="J04" title="등록자 안내 자료" scope="기존 대응" status="unconfirmed">
+    <intent>정보 입력·방문 안내</intent>
+  </page>
+  <page id="K01" title="시작/로딩" scope="기존 대응" status="static-candidate">
+    <intent>세션 확인</intent>
+    <source-candidate ref="X094" path="res/layout/activity_splash_screen.xml" />
+    <role-observation kind="컨테이너" count="3" />
+  </page>
+  <page id="K02" title="매물 없음/문의 없음" scope="기존 대응" status="unconfirmed">
+    <intent>이전 조건 변경</intent>
+  </page>
+  <page id="K03" title="네트워크 오류/재시도" scope="기존 대응" status="unconfirmed">
+    <intent>복구</intent>
+  </page>
+  <page id="K04" title="카메라·사진 등 접근 요청" scope="기존 대응" status="unconfirmed">
+    <intent>필요한 버튼에서 요청</intent>
+  </page>
+  <page id="K05" title="앱 버전 안내" scope="기존 대응" status="unconfirmed">
+    <intent>업데이트</intent>
+  </page>
+  <page id="K06" title="외부 공식 링크 및 문서" scope="기존 대응" status="unconfirmed">
+    <intent>출처 표시</intent>
+  </page>
+  <page id="K07" title="파일 선택·업로드" scope="기존 대응" status="static-candidate">
+    <intent>증빙·사진</intent>
+    <source-candidate ref="X085" path="res/layout/activity_photo_picker.xml" />
+    <role-observation kind="컨테이너" count="1" />
+  </page>
+  <page id="N01" title="특수 임대 조건 전체 분류" scope="추가" status="unconfirmed">
+    <intent>조건 카탈로그 및 실제 매물 수</intent>
+    <proposed-navigation target="N02" />
+    <proposed-navigation target="N03" />
+    <proposed-navigation target="A08" />
+  </page>
+  <page id="N02" title="조건별 컬렉션" scope="추가" status="unconfirmed">
+    <intent>LH·SH, 단기, 무보증, 사업자등록 등 탐색</intent>
+  </page>
+  <page id="N03" title="원문 근거와 출처" scope="추가" status="unconfirmed">
+    <intent>추출 근거·확인 시점·가능/불가/협의/미확인</intent>
+  </page>
+  <page id="N04" title="현 임차인 등록 유형" scope="추가" status="unconfirmed">
+    <intent>거주자/영업자/퇴거예정 구분</intent>
+    <proposed-navigation target="N05" />
+    <proposed-navigation target="N06" />
+    <proposed-navigation target="N07" />
+    <proposed-navigation target="N08" />
+  </page>
+  <page id="N05" title="임차인 인증 및 증빙" scope="추가" status="unconfirmed">
+    <intent>등록 권한 검증</intent>
+  </page>
+  <page id="N06" title="실거주 보고서 작성" scope="추가" status="unconfirmed">
+    <intent>관리비·소음·채광·하자 등</intent>
+  </page>
+  <page id="N07" title="실영업 보고서 작성" scope="추가" status="unconfirmed">
+    <intent>설비·영업 조건·유동 정보·확인일</intent>
+  </page>
+  <page id="N08" title="퇴거 예정 등록" scope="추가" status="unconfirmed">
+    <intent>예상 퇴거일·임장 가능일</intent>
+  </page>
+  <page id="N09" title="구합니다 게시판" scope="추가" status="unconfirmed">
+    <intent>예산·지역·입주 조건 요청</intent>
+    <proposed-navigation target="N10" />
+    <proposed-navigation target="N11" />
+    <proposed-navigation target="N12" />
+  </page>
+  <page id="N10" title="구합니다 상세" scope="추가" status="unconfirmed">
+    <intent>요청 조건·연락·매물 제안</intent>
+  </page>
+  <page id="N11" title="역방향 매물 제안" scope="추가" status="unconfirmed">
+    <intent>신규 임차인 조건에 맞는 제안</intent>
+  </page>
+  <page id="N12" title="제안함" scope="추가" status="unconfirmed">
+    <intent>제안 비교·채팅</intent>
+  </page>
+  <page id="N13" title="정보제공료 조건 등록" scope="추가" status="unconfirmed">
+    <intent>지급 조건 명시·구분</intent>
+  </page>
+  <page id="N14" title="정보제공료 직접 지급 확인" scope="추가" status="unconfirmed">
+    <intent>합의 및 증빙·상태</intent>
+  </page>
+  <page id="N15" title="공인중개법인 계약 요청" scope="추가" status="unconfirmed">
+    <intent>계약 관련 역할 분리</intent>
+    <proposed-navigation target="N16" />
+    <proposed-navigation target="K06" />
+  </page>
+  <page id="N16" title="계약 담당자 업무 목록" scope="추가" status="unconfirmed">
+    <intent>권한 있는 담당자의 요청 관리</intent>
+  </page>
+  <page id="N17" title="출처 통합 및 매물 연결" scope="추가" status="unconfirmed">
+    <intent>동일 매물 외부/직접 정보 검토</intent>
+  </page>
+  <page id="N18" title="일반 매물 등록 전환" scope="추가" status="unconfirmed">
+    <intent>현재 임차인·임대인 인증 후 자체 매물 연결</intent>
+  </page>
+  <page id="N19" title="상가 권리/시설·집기 인수" scope="추가" status="unconfirmed">
+    <intent>시설 목록·조건·사진</intent>
+  </page>
+  <page id="N20" title="조건 오류 정정" scope="추가" status="unconfirmed">
+    <intent>사용자 제보·재검증</intent>
+  </page>
+  <page id="N21" title="조건 분류 관리자" scope="추가" status="unconfirmed">
+    <intent>반복 표현군 검토·표준화</intent>
+  </page>
+  <page id="N22" title="출처·최신성 관리자" scope="추가" status="unconfirmed">
+    <intent>외부 DB 상태·갱신·권한</intent>
+  </page>
+</research-atlas>

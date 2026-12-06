@@ -1,0 +1,12 @@
+{
+  "source_xml": 626,
+  "xml_parse_failures": 0,
+  "node_count_mismatches": 0,
+  "source_nodes": 3210,
+  "target_pages": 168,
+  "pages_with_xml_candidates": 48,
+  "pages_with_any_candidates": 99,
+  "candidate_xml_count": 103,
+  "proposed_links": 99,
+  "original_runtime_matches_verified": 0
+}
