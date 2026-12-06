@@ -1,0 +1,1 @@
+capture_id,app_id,package,version,device_model,api_level,abi,density,launch_state,route_or_activity,screen_id,screenshot_path,ui_hierarchy_path,logcat_path,visible_controls_count,auth_gate,network_state,result,evidence_status,notes
