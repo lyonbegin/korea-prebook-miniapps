@@ -172,7 +172,7 @@ def inspect_xml(decoded_roots):
                         key_name = key.split("}")[-1]
                         if key.endswith("}id") or key_name == "id":
                             ids.add(value)
-                        refs.update(RESOURCE_REF.findall(value))
+                        refs.update(m.group(0) for m in RESOURCE_REF.finditer(value))
                         for m in RESOURCE_REF.finditer(value):
                             if m.group(1) == "layout":
                                 includes.add(m.group(0))
