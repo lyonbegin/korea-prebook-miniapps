@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-06T07:49:03.450629+00:00",
-  "sha256": "b6a8315d2d68b6b1c19440cfea934c7b87e0e4c63c7a9a75e5f80f05f5944d7b",
-  "bytes": 5139524,
+  "observedAt": "2026-12-06T07:52:44.833234+00:00",
+  "sha256": "4e5c2cf7fe6211d320c51ed1313fadf92e6589e7b3b63f6bd634a4df4eec89a4",
+  "bytes": 7264034,
   "counts": {
     "categories": 102,
     "hospitals": 570,
@@ -13,14 +13,14 @@
     "option_price_history": 852,
     "media_assets": 5827,
     "source_provenance": 978,
-    "catalog_page_refs": 998,
+    "catalog_page_refs": 2028,
     "catalog_link_refs": 11483,
     "article_refs": 41,
     "region_refs": 131,
     "observed_category_events": 1811,
-    "catalog_discovery_batches": 0,
-    "catalog_discovery_attempts": 0,
-    "catalog_discovery_links": 0
+    "catalog_discovery_batches": 1,
+    "catalog_discovery_attempts": 1600,
+    "catalog_discovery_links": 7356
   },
   "excludedTables": [
     "unni_clone.inquiries",
