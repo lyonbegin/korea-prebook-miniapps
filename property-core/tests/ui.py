@@ -15,7 +15,7 @@ with (p/'ui-cases.csv').open('w',newline='') as f:
 shots=p/'screens';shots.mkdir(exist_ok=True)
 try:
  for name in call('adb','shell','run-as','kr.property.core','ls','files/ui-evidence').splitlines():
-  if re.fullmatch(r'(?:U\d{3}(?:-failure)?\.png|route-screen_[a-z_]+\.(?:png|xml))',name):
+  if re.fullmatch(r'(?:U\d{3}(?:-failure)?\.png|route-screen_[a-z_]+\.(?:png|xml)|external-(?:documents|share)\.png)',name):
    (shots/name).write_bytes(s.check_output(['adb','exec-out','run-as','kr.property.core','cat','files/ui-evidence/'+name],timeout=30))
 finally:
  (p/'ui-logcat.txt').write_text(call('adb','logcat','-d','-s','PROPERTY_TEST','AndroidRuntime'))
@@ -27,12 +27,12 @@ with (p/'ui-requirements.csv').open('w',newline='',encoding='utf-8-sig') as f:
   passed=sum(x[2]=='PASS' for x in matched);failed=sum(x[2]=='FAIL' for x in matched)
   w.writerow([r['ID'],r['부동산 화면·상태'],passed,failed,' '.join(x[0] for x in matched),'LOCAL_UI_PARTIAL' if passed and not failed else 'UI_FAIL' if failed else 'NOT_UI_TESTED'])
 print((p/'ui-cases.csv').read_text())
-assert set(cases)=={f'U{i:03}' for i in range(1,33)},raw
+assert set(cases)=={f'U{i:03}' for i in range(1,35)},raw
 assert all(x[2]=='PASS' for x in cases.values()),[x for x in cases.values() if x[2]!='PASS']
-assert 'PROPERTY_UI_SUMMARY|32|0' in raw,raw
-assert all((shots/f'U{i:03}.png').stat().st_size>1024 for i in range(1,33))
+assert 'PROPERTY_UI_SUMMARY|34|0' in raw,raw
+assert all((shots/f'U{i:03}.png').stat().st_size>1024 for i in range(1,35))
 routes={x.stem for x in shots.glob('route-*.png')}
 xml_routes={x.stem for x in shots.glob('route-*.xml')}
 assert routes==xml_routes and len(routes)>=20,(routes,xml_routes)
 (p/'route-captures.txt').write_text('\n'.join(sorted(routes))+'\n')
-print('PROPERTY_UI_32_CASES_PASS',len(routes),'unique runtime route images and XML')
+print('PROPERTY_UI_34_CASES_PASS',len(routes),'unique runtime route images and XML')
