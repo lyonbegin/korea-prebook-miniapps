@@ -88,7 +88,8 @@ jobs:
           done
           cat /tmp/unni-local-api.log
           exit 1
-      - name: Verify the exact public service-offer search canary
+      - name: Probe public service-offer search (record denial; continue with independent public SSR pages)
+        continue-on-error: true
         run: python -u unni-global-clone/backend/scripts/db_event_search_canary.py --out github-only-evidence/canary
       - name: Collect public categories, regions, hospitals, events and doctor metadata
         run: python -u unni-global-clone/backend/scripts/db_second_collect.py

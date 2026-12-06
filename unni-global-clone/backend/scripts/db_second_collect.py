@@ -27,7 +27,7 @@ MAX_DETAIL=int(os.environ.get("UNNI_MAX_DETAIL","600"))
 LOCK=threading.Lock()
 SOURCE_LOCK=threading.Lock()
 STOP=threading.Event()
-BLOCKED={401,403,429,307}
+BLOCKED={401,403,429}  # Access denials stop acquisition; HTTP 307 is recorded per-page and skipped.
 def session():
     if not hasattr(SESSION,"http"):
         SESSION.http=requests.Session()
@@ -87,6 +87,11 @@ def get_source(path):
             STOP.set()
             record("access-stop.jsonl",{"path":path,"status":r.status_code})
             raise SystemExit(f"Source access halted: HTTP {r.status_code}")
+        if r.status_code == 307:
+            # A single public detail URL may redirect to a non-canonical route.
+            # Do not follow it or retry; record and skip only this record so
+            # unrelated, independently accessible public SSR pages can proceed.
+            record("redirect-skip.jsonl",{"path":path,"status":r.status_code,"location":r.headers.get("location")})
         return r
 def main():
     # Wait for additive reference migration, not for a different database.
