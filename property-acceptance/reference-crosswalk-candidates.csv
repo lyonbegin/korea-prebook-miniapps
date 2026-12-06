@@ -1,0 +1,1314 @@
+﻿종류,원본 인덱스,원본 식별자,부동산 요구사항 후보,상태,정적 근거,실행 판정
+XML,X001,`res/layout-land/activity_multi_select_challenge_view.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X002,`res/layout-land/activity_oob_challenge_view.xml`,F04,정적 기능 후보,정적 이름 패턴: otp|oob_challenge|phoneverification,실행 미검증
+XML,X003,`res/layout-land/activity_otp_challenge_view.xml`,F04,정적 기능 후보,정적 이름 패턴: otp|oob_challenge|phoneverification,실행 미검증
+XML,X004,`res/layout-land/activity_single_select_challenge_view.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X005,`res/layout-land/challege_footer.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X006,`res/layout-land/challenge_labelview_cf.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X007,`res/layout-land/challenge_toolbar_cf.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X008,`res/layout-land/feat_pricingcompset__fragment_pricingcompset_map.xml`,G26,정적 기능 후보,정적 이름 패턴: pricingcompset,실행 미검증
+XML,X009,`res/layout-land/layout_account_mode_transition_with_video.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X010,`res/layout-land/progress_view_2.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X011,`res/layout-land/text_info_body_view.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X012,`res/layout-sw600dp-port-v13/n2_gift_cards_landing_page_faqs.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X013,`res/layout-sw600dp-v13/activity_multi_select_challenge_view.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X014,`res/layout-sw600dp-v13/activity_oob_challenge_view.xml`,F04,정적 기능 후보,정적 이름 패턴: otp|oob_challenge|phoneverification,실행 미검증
+XML,X015,`res/layout-sw600dp-v13/activity_otp_challenge_view.xml`,F04,정적 기능 후보,정적 이름 패턴: otp|oob_challenge|phoneverification,실행 미검증
+XML,X016,`res/layout-sw600dp-v13/activity_single_select_challenge_view.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X017,`res/layout-sw600dp-v13/challege_footer.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X018,`res/layout-sw600dp-v13/challenge_labelview_cf.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X019,`res/layout-sw600dp-v13/challenge_toolbar_cf.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X020,`res/layout-sw600dp-v13/design_layout_snackbar.xml`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+XML,X021,`res/layout-sw600dp-v13/mtrl_layout_snackbar.xml`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+XML,X022,`res/layout-sw600dp-v13/n2_gift_cards_landing_page_faqs.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X023,`res/layout-sw600dp-v13/n2_moments_full_height.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X024,`res/layout-sw600dp-v13/progress_view_2.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X025,`res/layout-sw600dp-v13/text_info_body_view.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X026,`res/layout-sw720dp-v13/activity_multi_select_challenge_view.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X027,`res/layout-sw720dp-v13/activity_oob_challenge_view.xml`,F04,정적 기능 후보,정적 이름 패턴: otp|oob_challenge|phoneverification,실행 미검증
+XML,X028,`res/layout-sw720dp-v13/activity_otp_challenge_view.xml`,F04,정적 기능 후보,정적 이름 패턴: otp|oob_challenge|phoneverification,실행 미검증
+XML,X029,`res/layout-sw720dp-v13/activity_single_select_challenge_view.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X030,`res/layout-sw720dp-v13/challege_footer.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X031,`res/layout-sw720dp-v13/challenge_labelview_cf.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X032,`res/layout-sw720dp-v13/challenge_toolbar_cf.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X033,`res/layout-sw720dp-v13/progress_view_2.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X034,`res/layout-sw720dp-v13/text_info_body_view.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X035,`res/layout-v23/exo_player_control_ffwd_button.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X036,`res/layout-v23/exo_player_control_rewind_button.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X037,`res/layout-v26/abc_screen_toolbar.xml`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+XML,X038,`res/layout-w600dp-v13/n2_action_show_more_card.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X039,`res/layout-w720dp-v13/n2_action_show_more_card.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X040,`res/layout-watch-v20/abc_alert_dialog_button_bar_material.xml`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+XML,X041,`res/layout-watch-v20/abc_alert_dialog_title_material.xml`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+XML,X042,`res/layout/abc_action_bar_title_item.xml`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+XML,X043,`res/layout/abc_action_menu_item_layout.xml`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+XML,X044,`res/layout/abc_action_menu_layout.xml`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+XML,X045,`res/layout/abc_action_mode_bar.xml`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+XML,X046,`res/layout/abc_action_mode_close_item_material.xml`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+XML,X047,`res/layout/abc_alert_dialog_button_bar_material.xml`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+XML,X048,`res/layout/abc_alert_dialog_material.xml`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+XML,X049,`res/layout/abc_alert_dialog_title_material.xml`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+XML,X050,`res/layout/abc_cascading_menu_item_layout.xml`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+XML,X051,`res/layout/abc_dialog_title_material.xml`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+XML,X052,`res/layout/abc_expanded_menu_layout.xml`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+XML,X053,`res/layout/abc_list_menu_item_checkbox.xml`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+XML,X054,`res/layout/abc_list_menu_item_icon.xml`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+XML,X055,`res/layout/abc_list_menu_item_layout.xml`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+XML,X056,`res/layout/abc_list_menu_item_radio.xml`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+XML,X057,`res/layout/abc_popup_menu_header_item_layout.xml`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+XML,X058,`res/layout/abc_popup_menu_item_layout.xml`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+XML,X059,`res/layout/abc_screen_content_include.xml`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+XML,X060,`res/layout/abc_screen_simple.xml`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+XML,X061,`res/layout/abc_screen_simple_overlay_action_mode.xml`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+XML,X062,`res/layout/abc_search_dropdown_item_icons_2line.xml`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+XML,X063,`res/layout/abc_search_view.xml`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+XML,X064,`res/layout/abc_select_dialog_material.xml`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+XML,X065,`res/layout/activity_alsdk_webview.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X066,`res/layout/activity_article_web_contextsheet.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X067,`res/layout/activity_auto_fragment.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X068,`res/layout/activity_bug_report_entry.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X069,`res/layout/activity_challenge.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X070,`res/layout/activity_context_sheet.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X071,`res/layout/activity_create_open_chat.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X072,`res/layout/activity_expired_oauth_token.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X073,`res/layout/activity_html_ui_view.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X074,`res/layout/activity_immersive_video.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X075,`res/layout/activity_internal_browser_klarna_inapp_sdk.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X076,`res/layout/activity_lux_billing.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X077,`res/layout/activity_lux_message.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X078,`res/layout/activity_multi_select_challenge_view.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X079,`res/layout/activity_mvrx.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X080,`res/layout/activity_new_pick_wishlist.xml`,D02,정적 기능 후보,정적 이름 패턴: pick_wishlist|pickwishlist|wishlist\.nux,실행 미검증
+XML,X081,`res/layout/activity_new_pick_wishlist_tablet.xml`,D02,정적 기능 후보,정적 이름 패턴: pick_wishlist|pickwishlist|wishlist\.nux,실행 미검증
+XML,X082,`res/layout/activity_oob_challenge_view.xml`,F04,정적 기능 후보,정적 이름 패턴: otp|oob_challenge|phoneverification,실행 미검증
+XML,X083,`res/layout/activity_otp_challenge_view.xml`,F04,정적 기능 후보,정적 이름 패턴: otp|oob_challenge|phoneverification,실행 미검증
+XML,X084,`res/layout/activity_payment_sheet.xml`,H01 H02,정적 기능 후보,정적 이름 패턴: payments|payment_sheet,실행 미검증
+XML,X085,`res/layout/activity_photo_picker.xml`,G06 K07,정적 기능 후보,정적 이름 패턴: photopicker|photo_picker|media_picker,실행 미검증
+XML,X086,`res/layout/activity_popover.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X087,`res/layout/activity_reservation_parent.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X088,`res/layout/activity_sheet_flow.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X089,`res/layout/activity_show_enforcement.xml`,I06 I09,정적 기능 후보,정적 이름 패턴: airlock|enforcement,실행 미검증
+XML,X090,`res/layout/activity_simple_fragment.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X091,`res/layout/activity_single_fragment.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X092,`res/layout/activity_single_fragment_layout.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X093,`res/layout/activity_single_select_challenge_view.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X094,`res/layout/activity_splash_screen.xml`,K01,정적 기능 후보,정적 이름 패턴: splashscreen|splash_screen,실행 미검증
+XML,X095,`res/layout/activity_talk_auth_code.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X096,`res/layout/activity_transparent_action_bar.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X097,`res/layout/activity_trust_context_sheet.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X098,`res/layout/activity_webview.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X099,`res/layout/air_webview.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X100,`res/layout/base_map_marker_view.xml`,A12,정적 기능 후보,정적 이름 패턴: base_map_marker|map_row_marker|map_info_window|map_card,실행 미검증
+XML,X101,`res/layout/calendar_check_in_tooltip.xml`,C01 C02,정적 기능 후보,정적 이름 패턴: calendar_check_in|pdp_calendar,실행 미검증
+XML,X102,`res/layout/camerax_view.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X103,`res/layout/challege_footer.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X104,`res/layout/challenge_labelview_cf.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X105,`res/layout/challenge_multiselect_body_view.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X106,`res/layout/challenge_oob_body_view.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X107,`res/layout/challenge_otp_body_view.xml`,F04,정적 기능 후보,정적 이름 패턴: otp|oob_challenge|phoneverification,실행 미검증
+XML,X108,`res/layout/challenge_single_selectbody.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X109,`res/layout/challenge_toolbar_cf.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X110,`res/layout/contact_host_date_picker_fragment.xml`,E02 E07,정적 기능 후보,정적 이름 패턴: messaging|contact_host,실행 미검증
+XML,X111,`res/layout/container_popover.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X112,`res/layout/content_editor_modal.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X113,`res/layout/crop_image_activity.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X114,`res/layout/crop_image_view.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X115,`res/layout/design_bottom_sheet_dialog.xml`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+XML,X116,`res/layout/design_layout_snackbar.xml`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+XML,X117,`res/layout/design_layout_snackbar_include.xml`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+XML,X118,`res/layout/design_layout_tab_icon.xml`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+XML,X119,`res/layout/design_layout_tab_text.xml`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+XML,X120,`res/layout/design_text_input_end_icon.xml`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+XML,X121,`res/layout/design_text_input_start_icon.xml`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+XML,X122,`res/layout/detail_photo_viewer_fragment.xml`,B03 B04,정적 기능 후보,정적 이름 패턴: detail_photo|photo_carousel|photo_marquee|photomarkupeditor,실행 미검증
+XML,X123,`res/layout/dialog_fragment_create_wishist_m3.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X124,`res/layout/dialog_fragment_date_picker.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X125,`res/layout/dialog_search_string_key.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X126,`res/layout/disclosure_row_icon.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X127,`res/layout/disclosure_row_trailing_layout.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X128,`res/layout/dls_marquee.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X129,`res/layout/dls_tab_view_default.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X130,`res/layout/event_widget_marker_view.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X131,`res/layout/exo_legacy_player_control_view.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X132,`res/layout/exo_player_control_view.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X133,`res/layout/exo_player_view.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X134,`res/layout/exo_styled_settings_list.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X135,`res/layout/exo_styled_settings_list_item.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X136,`res/layout/exo_styled_sub_settings_list_item.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X137,`res/layout/feat_airlock_goldenflows__fragment_platform_test_friction.xml`,I06 I09,정적 기능 후보,정적 이름 패턴: airlock|enforcement,실행 미검증
+XML,X138,`res/layout/feat_claimstaxonomypicker__fragment_choose_taxonomy.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X139,`res/layout/feat_communitycommitment__activity_context_sheet.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X140,`res/layout/feat_designsystem_videoplayer__activity_dls_video_player.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X141,`res/layout/feat_designsystem_videoplayer__fragment_dls_video_player.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X142,`res/layout/feat_designsystem_videoplayer__fragment_subtitles.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X143,`res/layout/feat_designsystem_videoplayer__fragment_transcript.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X144,`res/layout/feat_membership__spinner_date_picker.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X145,`res/layout/feat_pricingcompset__fragment_pricingcompset_map.xml`,G26,정적 기능 후보,정적 이름 패턴: pricingcompset,실행 미검증
+XML,X146,`res/layout/feat_redirect_loading_layout.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X147,`res/layout/feat_settings_fragment_recycler_view_with_toolbar.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X148,`res/layout/feedback_success_fragment.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X149,`res/layout/footer_layout.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X150,`res/layout/fov_activity_transparent.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X151,`res/layout/fov_lib_interop_fragment.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X152,`res/layout/fragment_address_auto_complete.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X153,`res/layout/fragment_authentication_flow.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X154,`res/layout/fragment_bingo_pdp.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X155,`res/layout/fragment_bottom_sheet_context_sheet.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X156,`res/layout/fragment_business_travel_welcome.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X157,`res/layout/fragment_capture.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X158,`res/layout/fragment_checkout_loading_overlay.xml`,C13 C14 C15,정적 기능 후보,정적 이름 패턴: checkout,실행 미검증
+XML,X159,`res/layout/fragment_checkout_payment_options.xml`,C14 H02,정적 기능 후보,정적 이름 패턴: checkout.*(?:payment|pricing)|pricingbreakdown,실행 미검증
+XML,X160,`res/layout/fragment_checkout_transparent_overlay.xml`,C13 C14 C15,정적 기능 후보,정적 이름 패턴: checkout,실행 미검증
+XML,X161,`res/layout/fragment_confirm_account.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X162,`res/layout/fragment_contact_host_landing.xml`,E02 E07,정적 기능 후보,정적 이름 패턴: messaging|contact_host,실행 미검증
+XML,X163,`res/layout/fragment_context_sheet_parent_transparent_view.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X164,`res/layout/fragment_dates_v2.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X165,`res/layout/fragment_generic_reservation.xml`,C06 C07,정적 기능 후보,정적 이름 패턴: hostreservation|reservationparent|generic_reservation,실행 미검증
+XML,X166,`res/layout/fragment_gp_server_driven_layout.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X167,`res/layout/fragment_group_editor_modal.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X168,`res/layout/fragment_mvrx.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X169,`res/layout/fragment_mvrx_container.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X170,`res/layout/fragment_mvrx_kyc.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X171,`res/layout/fragment_new_pick_wish_list.xml`,D01 D03,정적 기능 후보,정적 이름 패턴: wishlist|wish_list,실행 미검증
+XML,X172,`res/layout/fragment_new_pick_wish_list_popover.xml`,D01 D03,정적 기능 후보,정적 이름 패턴: wishlist|wish_list,실행 미검증
+XML,X173,`res/layout/fragment_new_wishlist_details.xml`,D03,정적 기능 후보,정적 이름 패턴: wishlist.*(?:map|details),실행 미검증
+XML,X174,`res/layout/fragment_notification_center.xml`,F13 E15,정적 기능 후보,정적 이름 패턴: notification,실행 미검증
+XML,X175,`res/layout/fragment_panels_layout.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X176,`res/layout/fragment_pdp_calendar.xml`,C01 C02,정적 기능 후보,정적 이름 패턴: calendar_check_in|pdp_calendar,실행 미검증
+XML,X177,`res/layout/fragment_photo_markup_editor.xml`,G06,정적 기능 후보,정적 이름 패턴: photo_markup|photomarkup,실행 미검증
+XML,X178,`res/layout/fragment_popover.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X179,`res/layout/fragment_popover_parent_transparent_view.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X180,`res/layout/fragment_ptr_mvrx.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X181,`res/layout/fragment_screenshot_bug_report.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X182,`res/layout/fragment_screenshot_bug_submitted.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X183,`res/layout/fragment_search_settings.xml`,A08 A09,정적 기능 후보,정적 이름 패턴: search_filter|search_settings,실행 미검증
+XML,X184,`res/layout/fragment_sign_up_company.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X185,`res/layout/fragment_sign_up_company_success.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X186,`res/layout/fragment_single_column_drawer_layout.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X187,`res/layout/fragment_single_column_layout.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X188,`res/layout/fragment_single_section_column_layout.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X189,`res/layout/fragment_social_sharing.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X190,`res/layout/fragment_success.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X191,`res/layout/fragment_survey.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X192,`res/layout/fragment_switch_account_mode.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X193,`res/layout/fragment_travel_manager_tutorial.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X194,`res/layout/fragment_travel_manager_tutorial_page.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X195,`res/layout/fragment_trust_form.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X196,`res/layout/fragment_trust_messaging_context_sheet.xml`,E14,정적 기능 후보,정적 이름 패턴: trust.*messaging,실행 미검증
+XML,X197,`res/layout/fragment_uiuigi.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X198,`res/layout/fragment_uiuigi_nav.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X199,`res/layout/fragment_userflag_parent.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X200,`res/layout/fragment_video.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X201,`res/layout/fragment_warden_context_sheets.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X202,`res/layout/fragment_webview_mvrx.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X203,`res/layout/fragment_wish_list_details_map_v2.xml`,D01 D03,정적 기능 후보,정적 이름 패턴: wishlist|wish_list,실행 미검증
+XML,X204,`res/layout/fragment_wishlist_combined_filter.xml`,D01 D03,정적 기능 후보,정적 이름 패턴: wishlist|wish_list,실행 미검증
+XML,X205,`res/layout/fragment_wishlist_date_picker_full_screen_compose.xml`,D01 D03,정적 기능 후보,정적 이름 패턴: wishlist|wish_list,실행 미검증
+XML,X206,`res/layout/fragment_wishlist_date_picker_popover_compose.xml`,D01 D03,정적 기능 후보,정적 이름 패턴: wishlist|wish_list,실행 미검증
+XML,X207,`res/layout/fragment_wishlist_details_map_parent.xml`,D03,정적 기능 후보,정적 이름 패턴: wishlist.*(?:map|details),실행 미검증
+XML,X208,`res/layout/fragment_wishlist_guest_picker_full_screen.xml`,D01 D03,정적 기능 후보,정적 이름 패턴: wishlist|wish_list,실행 미검증
+XML,X209,`res/layout/fragment_wishlist_guest_picker_popover.xml`,D01 D03,정적 기능 후보,정적 이름 패턴: wishlist|wish_list,실행 미검증
+XML,X210,`res/layout/gov_id_capture_template.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X211,`res/layout/gov_id_select_type_footer.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X212,`res/layout/include_toolbar.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X213,`res/layout/information_card_view.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X214,`res/layout/item_payment_sheet.xml`,H01 H02,정적 기능 후보,정적 이름 패턴: payments|payment_sheet,실행 미검증
+XML,X215,`res/layout/item_payment_sheet_more.xml`,H01 H02,정적 기능 후보,정적 이름 패턴: payments|payment_sheet,실행 미검증
+XML,X216,`res/layout/item_payment_sheet_top.xml`,H01 H02,정적 기능 후보,정적 이름 패턴: payments|payment_sheet,실행 미검증
+XML,X217,`res/layout/item_select_input_element.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X218,`res/layout/kyc_confirmation_fragment.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X219,`res/layout/kyc_intro_fragment.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X220,`res/layout/kyc_learn_more_fragment.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X221,`res/layout/layout_account_mode_transition.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X222,`res/layout/layout_account_mode_transition_with_video.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X223,`res/layout/layout_dls_toolbar.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X224,`res/layout/layout_menuitem_icon_with_text.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X225,`res/layout/lib_location_activity_simple_fragment.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X226,`res/layout/lib_trio_fragment__interop_fragment_layout.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X227,`res/layout/libraries_social_licenses_license.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X228,`res/layout/libraries_social_licenses_license_activity.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X229,`res/layout/libraries_social_licenses_license_loading.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X230,`res/layout/libraries_social_licenses_license_menu_activity.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X231,`res/layout/license_menu_activity_loading.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X232,`res/layout/license_menu_activity_no_licenses.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X233,`res/layout/linesdk_activity_lineauthentication.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X234,`res/layout/list_item_radio_item.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X235,`res/layout/login_select_bottom_sheet.xml`,F02,정적 기능 후보,정적 이름 패턴: login|sign_in|signin,실행 미검증
+XML,X236,`res/layout/map_row_marker.xml`,A12,정적 기능 후보,정적 이름 패턴: base_map_marker|map_row_marker|map_info_window|map_card,실행 미검증
+XML,X237,`res/layout/map_view.xml`,A11 A12,정적 기능 후보,정적 이름 패턴: map_view|map_toolbar|map_row,실행 미검증
+XML,X238,`res/layout/map_view_v2.xml`,A11 A12,정적 기능 후보,정적 이름 패턴: map_view|map_toolbar|map_row,실행 미검증
+XML,X239,`res/layout/marker_view.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X240,`res/layout/modal_footer.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X241,`res/layout/modal_footer_stacked.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X242,`res/layout/mtrl_alert_dialog.xml`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+XML,X243,`res/layout/mtrl_alert_dialog_actions.xml`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+XML,X244,`res/layout/mtrl_alert_dialog_title.xml`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+XML,X245,`res/layout/mtrl_alert_select_dialog_item.xml`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+XML,X246,`res/layout/mtrl_alert_select_dialog_multichoice.xml`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+XML,X247,`res/layout/mtrl_alert_select_dialog_singlechoice.xml`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+XML,X248,`res/layout/mtrl_auto_complete_simple_item.xml`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+XML,X249,`res/layout/mtrl_layout_snackbar.xml`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+XML,X250,`res/layout/mtrl_layout_snackbar_include.xml`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+XML,X251,`res/layout/n2_account_manager_info_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X252,`res/layout/n2_action_icon_card_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X253,`res/layout/n2_action_input_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X254,`res/layout/n2_action_kicker_header.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X255,`res/layout/n2_action_preview_card.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X256,`res/layout/n2_action_show_more_card.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X257,`res/layout/n2_activity_dls_component_browser.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X258,`res/layout/n2_activity_image_viewer.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X259,`res/layout/n2_adaptive_divider_line_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X260,`res/layout/n2_air_button_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X261,`res/layout/n2_air_epoxy_model_group_linear_layout.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X262,`res/layout/n2_air_switch.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X263,`res/layout/n2_airmoji_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X264,`res/layout/n2_alert_dialog_with_two_button.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X265,`res/layout/n2_alert_icon_marquee.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X266,`res/layout/n2_alert_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X267,`res/layout/n2_article_document_marquee.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X268,`res/layout/n2_badge_layout.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X269,`res/layout/n2_base_chart_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X270,`res/layout/n2_basic_image_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X271,`res/layout/n2_basic_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X272,`res/layout/n2_bingo_action_footer.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X273,`res/layout/n2_bingo_amenity_image_view.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X274,`res/layout/n2_bingo_animated_action_footer.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X275,`res/layout/n2_bingo_button_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X276,`res/layout/n2_bingo_shared_footer.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X277,`res/layout/n2_bingo_shared_footer_full_width_button.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X278,`res/layout/n2_bingo_static_map.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X279,`res/layout/n2_bingo_toolbar_views.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X280,`res/layout/n2_bordered_icon_text_view.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X281,`res/layout/n2_bordered_text_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X282,`res/layout/n2_bottomsheetbuilder_list_header.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X283,`res/layout/n2_bottomsheetbuilder_list_item.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X284,`res/layout/n2_bottomsheetbuilder_sheet_list.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X285,`res/layout/n2_bug_report_bottom_navigation_bar.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X286,`res/layout/n2_button_tip_card.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X287,`res/layout/n2_calendar_footer_view_bingo.xml`,C10,정적 기능 후보,정적 이름 패턴: calendar,실행 미검증
+XML,X288,`res/layout/n2_calendar_header_view_bingo.xml`,C10,정적 기능 후보,정적 이름 패턴: calendar,실행 미검증
+XML,X289,`res/layout/n2_cancellation_policy_milestone_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X290,`res/layout/n2_cancellation_policy_milestone_row_text.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X291,`res/layout/n2_cancellation_policy_milestone_simple_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X292,`res/layout/n2_center_aligned_image_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X293,`res/layout/n2_center_aligned_text_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X294,`res/layout/n2_center_image_view_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X295,`res/layout/n2_checkable_listing_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X296,`res/layout/n2_checkout_action_button_row.xml`,C13 C14 C15,정적 기능 후보,정적 이름 패턴: checkout,실행 미검증
+XML,X297,`res/layout/n2_circular_percentage_stats.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X298,`res/layout/n2_circular_percentage_stats_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X299,`res/layout/n2_city_prediction_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X300,`res/layout/n2_city_registration_checkmark_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X301,`res/layout/n2_city_registration_toggle_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X302,`res/layout/n2_comp_airtoolbar__n2_toolbar_views.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X303,`res/layout/n2_comp_ambassadors__ambassador_banner.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X304,`res/layout/n2_comp_ambassadors__ambassador_details_panel_check_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X305,`res/layout/n2_comp_ambassadors__ambassador_details_panel_listing_card.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X306,`res/layout/n2_comp_ambassadors__ambassador_details_panel_listing_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X307,`res/layout/n2_comp_ambassadors__ambassador_details_panel_location_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X308,`res/layout/n2_comp_ambassadors__ambassador_details_panel_profile_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X309,`res/layout/n2_comp_ambassadors__ambassador_details_panel_resource_card.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X310,`res/layout/n2_comp_ambassadors__ambassador_profile_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X311,`res/layout/n2_comp_ambassadors__location_verification_alert_banner.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X312,`res/layout/n2_comp_blueprints__image_action_view.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X313,`res/layout/n2_comp_blueprints__toggle_action_error_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X314,`res/layout/n2_comp_bullettextrow__n2_bullet_text_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X315,`res/layout/n2_comp_calendarview__n2_calendar_day_view.xml`,C10,정적 기능 후보,정적 이름 패턴: calendar,실행 미검증
+XML,X316,`res/layout/n2_comp_calendarview__n2_calendar_view.xml`,C10,정적 기능 후보,정적 이름 패턴: calendar,실행 미검증
+XML,X317,`res/layout/n2_comp_customstepperrow__n2_custom_stepper_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X318,`res/layout/n2_comp_dividerrow__n2_divider_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X319,`res/layout/n2_comp_documentmarquee__n2_document_marque.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X320,`res/layout/n2_comp_editorialmarquee__n2_editorial_marquee.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X321,`res/layout/n2_comp_fixedactionfooter__n2_fixed_action_footer.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X322,`res/layout/n2_comp_fixeddualactionfooter__n2_fixed_dual_action_footer.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X323,`res/layout/n2_comp_fixedflowactionfooter__n2_fixed_flow_action_footer.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X324,`res/layout/n2_comp_gridcarousel__n2_grid_item_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X325,`res/layout/n2_comp_hostreservations__bullet_text_list.xml`,G22 G23,정적 기능 후보,정적 이름 패턴: hostreservation,실행 미검증
+XML,X326,`res/layout/n2_comp_hostreservations__call_to_action_row.xml`,G22 G23,정적 기능 후보,정적 이름 패턴: hostreservation,실행 미검증
+XML,X327,`res/layout/n2_comp_hostreservations__user_info_row.xml`,G22 G23,정적 기능 후보,정적 이름 패턴: hostreservation,실행 미검증
+XML,X328,`res/layout/n2_comp_hoststats__highlightable_listing_tip_row.xml`,G25,정적 기능 후보,정적 이름 패턴: hoststats|listing_stats,실행 미검증
+XML,X329,`res/layout/n2_comp_hoststats__label_view.xml`,G25,정적 기능 후보,정적 이름 패턴: hoststats|listing_stats,실행 미검증
+XML,X330,`res/layout/n2_comp_hoststats__listing_info_row.xml`,G25,정적 기능 후보,정적 이름 패턴: hoststats|listing_stats,실행 미검증
+XML,X331,`res/layout/n2_comp_hoststats__listing_tip_row.xml`,G25,정적 기능 후보,정적 이름 패턴: hoststats|listing_stats,실행 미검증
+XML,X332,`res/layout/n2_comp_hoststats__simple_progress_row.xml`,G25,정적 기능 후보,정적 이름 패턴: hoststats|listing_stats,실행 미검증
+XML,X333,`res/layout/n2_comp_icontitledescriptionbuttonrow__n2_icon_title_description_button_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X334,`res/layout/n2_comp_inputmarqueev2__n2_input_marquee_v.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X335,`res/layout/n2_comp_inputsuggestionactionrow__n2_input_suggestion_action_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X336,`res/layout/n2_comp_legacychip__n2_chip_view.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X337,`res/layout/n2_comp_linkablelegaltextrow__n2_linkable_legal_text_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X338,`res/layout/n2_comp_lonaexpandablequestionrow__n2_lona_expandable_question_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X339,`res/layout/n2_comp_microrow__n2_micro_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X340,`res/layout/n2_comp_processrefund__footer_row.xml`,H07,정적 기능 후보,정적 이름 패턴: processrefund|repayment|refund,실행 미검증
+XML,X341,`res/layout/n2_comp_processrefund__refund_info_row.xml`,H07,정적 기능 후보,정적 이름 패턴: processrefund|repayment|refund,실행 미검증
+XML,X342,`res/layout/n2_comp_processrefund__reservation_row.xml`,H07,정적 기능 후보,정적 이름 패턴: processrefund|repayment|refund,실행 미검증
+XML,X343,`res/layout/n2_comp_rangedisplay__n2_range_display.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X344,`res/layout/n2_comp_refreshloader__n2_refresh_loader.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X345,`res/layout/n2_comp_simpletextrow__n2_simple_text_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X346,`res/layout/n2_comp_standardrow__n2_standard_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X347,`res/layout/n2_comp_subsectiondivider__n2_subsection_divider.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X348,`res/layout/n2_comp_trust__n2_password_rule_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X349,`res/layout/n2_comp_valuerow__n2_value_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X350,`res/layout/n2_contact_host_listing_card.xml`,E02 E07,정적 기능 후보,정적 이름 패턴: messaging|contact_host,실행 미검증
+XML,X351,`res/layout/n2_container_model_group.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X352,`res/layout/n2_context_sheet_header.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X353,`res/layout/n2_currency_input_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X354,`res/layout/n2_data_label.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X355,`res/layout/n2_data_label_card.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X356,`res/layout/n2_date_picker_view.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X357,`res/layout/n2_default_title_section.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X358,`res/layout/n2_detail_photo_video_view.xml`,B05,정적 기능 후보,정적 이름 패턴: immersivevideo|detail_photo_video,실행 미검증
+XML,X359,`res/layout/n2_detail_photo_view.xml`,B03 B04,정적 기능 후보,정적 이름 패턴: detail_photo|photo_carousel|photo_marquee|photomarkupeditor,실행 미검증
+XML,X360,`res/layout/n2_digit_input_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X361,`res/layout/n2_divider_line_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X362,`res/layout/n2_dls_action_footer_default.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X363,`res/layout/n2_dls_action_footer_vertical.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X364,`res/layout/n2_dls_action_footer_with_secondary.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X365,`res/layout/n2_dls_button_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X366,`res/layout/n2_dls_image_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X367,`res/layout/n2_dls_image_row_caret_layout.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X368,`res/layout/n2_dls_toggle_pair_row_trailing_layout.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X369,`res/layout/n2_document_preview.xml`,C19 E05,정적 기능 후보,정적 이름 패턴: document_preview,실행 미검증
+XML,X370,`res/layout/n2_dual_text_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X371,`res/layout/n2_dynamic_marquee_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X372,`res/layout/n2_earhart_label_view.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X373,`res/layout/n2_emphasized_text_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X374,`res/layout/n2_empty_divider_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X375,`res/layout/n2_expandable_floating_button.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X376,`res/layout/n2_experiences_refinement_card.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X377,`res/layout/n2_experiences_small_listing_card.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X378,`res/layout/n2_explore_big_chip.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X379,`res/layout/n2_explore_see_all_card.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X380,`res/layout/n2_fake_switch_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X381,`res/layout/n2_feedback_pop_tart.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X382,`res/layout/n2_flex_map_card.xml`,A12,정적 기능 후보,정적 이름 패턴: base_map_marker|map_row_marker|map_info_window|map_card,실행 미검증
+XML,X383,`res/layout/n2_flexbox_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X384,`res/layout/n2_fragment_dls_component.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X385,`res/layout/n2_fragment_dls_component_category_list.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X386,`res/layout/n2_fragment_dls_component_list.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X387,`res/layout/n2_full_divider_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X388,`res/layout/n2_full_image_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X389,`res/layout/n2_full_page_empty_state.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X390,`res/layout/n2_full_width_divider.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X391,`res/layout/n2_gift_cards_landing_page_faqs.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X392,`res/layout/n2_global_map_card.xml`,A12,정적 기능 후보,정적 이름 패턴: base_map_marker|map_row_marker|map_info_window|map_card,실행 미검증
+XML,X393,`res/layout/n2_global_product_card.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X394,`res/layout/n2_gp_model_group.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X395,`res/layout/n2_gradient_button_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X396,`res/layout/n2_guest_avatar_carousel.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X397,`res/layout/n2_guest_avatar_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X398,`res/layout/n2_guest_platform_divider.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X399,`res/layout/n2_guidebook_item_reorder_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X400,`res/layout/n2_halo_avatar.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X401,`res/layout/n2_help_center_basic_row_with_extra.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X402,`res/layout/n2_help_center_border_card.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X403,`res/layout/n2_help_center_case_card.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X404,`res/layout/n2_help_center_mini_loader.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X405,`res/layout/n2_help_center_rounded_centered_icon_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X406,`res/layout/n2_help_center_uiuigi_badged_image_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X407,`res/layout/n2_help_center_uiuigi_button_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X408,`res/layout/n2_help_center_uiuigi_card.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X409,`res/layout/n2_help_center_uiuigi_centered_icon_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X410,`res/layout/n2_help_center_uiuigi_icon_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X411,`res/layout/n2_help_center_uiuigi_status_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X412,`res/layout/n2_help_center_uiuigi_text_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X413,`res/layout/n2_help_center_view_pager_tab_row_uiuigi.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X414,`res/layout/n2_host_reservation_card.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X415,`res/layout/n2_host_type_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X416,`res/layout/n2_html_title_subtitle_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X417,`res/layout/n2_icon_check_toggle_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X418,`res/layout/n2_icon_disclosure_row_leading_icon.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X419,`res/layout/n2_icon_disclosure_row_trailing_icon.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X420,`res/layout/n2_icon_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X421,`res/layout/n2_icon_text_chevron_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X422,`res/layout/n2_icon_text_toggle_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X423,`res/layout/n2_icon_tip_card.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X424,`res/layout/n2_image_carousel.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X425,`res/layout/n2_image_carousel_infinite_dot_indicator_view.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X426,`res/layout/n2_image_viewer_pdf_view.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X427,`res/layout/n2_image_viewer_view.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X428,`res/layout/n2_info_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X429,`res/layout/n2_info_section_header_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X430,`res/layout/n2_inline_input_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X431,`res/layout/n2_interstitial.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X432,`res/layout/n2_itinerary_face_pile_face.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X433,`res/layout/n2_itinerary_star_row_32.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X434,`res/layout/n2_kicker_document_marquee.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X435,`res/layout/n2_kyc_header_image_view.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X436,`res/layout/n2_kyc_section.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X437,`res/layout/n2_language_suggestion_carousel.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X438,`res/layout/n2_large_icon_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X439,`res/layout/n2_leading_icon_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X440,`res/layout/n2_left_aligned_image_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X441,`res/layout/n2_left_halo_image_text_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X442,`res/layout/n2_link_action_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X443,`res/layout/n2_list_item_dls_component.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X444,`res/layout/n2_list_item_dls_component_documentation.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X445,`res/layout/n2_list_item_dls_component_mock.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X446,`res/layout/n2_list_item_dls_component_type.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X447,`res/layout/n2_list_spacer.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X448,`res/layout/n2_listing_card_status_pill.xml`,G19,정적 기능 후보,정적 이름 패턴: listing_card_status,실행 미검증
+XML,X449,`res/layout/n2_listing_image_view.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X450,`res/layout/n2_listing_info_action_view.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X451,`res/layout/n2_listing_preview_card.xml`,G16,정적 기능 후보,정적 이름 패턴: listing_preview_card,실행 미검증
+XML,X452,`res/layout/n2_listing_review_card.xml`,B10,정적 기능 후보,정적 이름 패턴: listing_review|reviews\.nav,실행 미검증
+XML,X453,`res/layout/n2_listing_search_result.xml`,A10,정적 기능 후보,정적 이름 패턴: listing_search_result,실행 미검증
+XML,X454,`res/layout/n2_listing_stats_result_row.xml`,G25,정적 기능 후보,정적 이름 패턴: hoststats|listing_stats,실행 미검증
+XML,X455,`res/layout/n2_listing_toggle_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X456,`res/layout/n2_lite_map_row.xml`,A11 A12,정적 기능 후보,정적 이름 패턴: map_view|map_toolbar|map_row,실행 미검증
+XML,X457,`res/layout/n2_loader_animation_view.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X458,`res/layout/n2_loading_overlay.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X459,`res/layout/n2_lottie_animation_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X460,`res/layout/n2_lottie_document_marquee.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X461,`res/layout/n2_map_info_window.xml`,A12,정적 기능 후보,정적 이름 패턴: base_map_marker|map_row_marker|map_info_window|map_card,실행 미검증
+XML,X462,`res/layout/n2_map_redo_search_button.xml`,A11,정적 기능 후보,정적 이름 패턴: map.*(?:search|redo)|mapplacesearch,실행 미검증
+XML,X463,`res/layout/n2_map_row.xml`,A11 A12,정적 기능 후보,정적 이름 패턴: map_view|map_toolbar|map_row,실행 미검증
+XML,X464,`res/layout/n2_map_toolbar.xml`,A11 A12,정적 기능 후보,정적 이름 패턴: map_view|map_toolbar|map_row,실행 미검증
+XML,X465,`res/layout/n2_mediation_left_profile_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X466,`res/layout/n2_mediation_payment_option_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X467,`res/layout/n2_mediation_timeline_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X468,`res/layout/n2_moments_full_height.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X469,`res/layout/n2_nested_listing_child_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X470,`res/layout/n2_nested_listing_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X471,`res/layout/n2_notification_center_row.xml`,F13 E15,정적 기능 후보,정적 이름 패턴: notification,실행 미검증
+XML,X472,`res/layout/n2_nux_card.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X473,`res/layout/n2_nux_card_full_height.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X474,`res/layout/n2_nux_carousel.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X475,`res/layout/n2_opportunity_card.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X476,`res/layout/n2_overview_card.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X477,`res/layout/n2_overview_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X478,`res/layout/n2_p5_listing_card.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X479,`res/layout/n2_page_footer.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X480,`res/layout/n2_payout_method_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X481,`res/layout/n2_pdp_divider_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X482,`res/layout/n2_phone_number_input_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X483,`res/layout/n2_phone_number_input_row_spinner_layout.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X484,`res/layout/n2_photo_carousel_item.xml`,B03 B04,정적 기능 후보,정적 이름 패턴: detail_photo|photo_carousel|photo_marquee|photomarkupeditor,실행 미검증
+XML,X485,`res/layout/n2_photo_carousel_marquee.xml`,B03 B04,정적 기능 후보,정적 이름 패턴: detail_photo|photo_carousel|photo_marquee|photomarkupeditor,실행 미검증
+XML,X486,`res/layout/n2_photo_marquee.xml`,B03 B04,정적 기능 후보,정적 이름 패턴: detail_photo|photo_carousel|photo_marquee|photomarkupeditor,실행 미검증
+XML,X487,`res/layout/n2_place_map_row.xml`,B13,정적 기능 후보,정적 이름 패턴: pdp.*map|place_map,실행 미검증
+XML,X488,`res/layout/n2_place_prediction_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X489,`res/layout/n2_player_control_view.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X490,`res/layout/n2_plus_language_suggestion_cards.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X491,`res/layout/n2_plus_language_suggestion_carousel.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X492,`res/layout/n2_plus_pdp_marquee.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X493,`res/layout/n2_pop_over_menu_footer.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X494,`res/layout/n2_pop_tart.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X495,`res/layout/n2_price_input_card.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X496,`res/layout/n2_primary_tab_layout.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X497,`res/layout/n2_primary_tabs_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X498,`res/layout/n2_product_share_preview.xml`,D06,정적 기능 후보,정적 이름 패턴: shareactivity|share_preview|kakaoshare,실행 미검증
+XML,X499,`res/layout/n2_progress_bar_rdp_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X500,`res/layout/n2_progress_bar_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X501,`res/layout/n2_quad_metric_card.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X502,`res/layout/n2_rearrangable_photo_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X503,`res/layout/n2_refund_breakdown_info_row.xml`,H07,정적 기능 후보,정적 이름 패턴: processrefund|repayment|refund,실행 미검증
+XML,X504,`res/layout/n2_refund_summary_row.xml`,H07,정적 기능 후보,정적 이름 패턴: processrefund|repayment|refund,실행 미검증
+XML,X505,`res/layout/n2_review_photo_item.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X506,`res/layout/n2_rounded_file_view.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X507,`res/layout/n2_rounded_image_view.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X508,`res/layout/n2_rounded_photo_carousel_item.xml`,B03 B04,정적 기능 후보,정적 이름 패턴: detail_photo|photo_carousel|photo_marquee|photomarkupeditor,실행 미검증
+XML,X509,`res/layout/n2_rounded_photo_carousel_row.xml`,B03 B04,정적 기능 후보,정적 이름 패턴: detail_photo|photo_carousel|photo_marquee|photomarkupeditor,실행 미검증
+XML,X510,`res/layout/n2_rule_text_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X511,`res/layout/n2_screenshot_share_preview.xml`,D06,정적 기능 후보,정적 이름 패턴: shareactivity|share_preview|kakaoshare,실행 미검증
+XML,X512,`res/layout/n2_search_filter_input_bar.xml`,A08 A09,정적 기능 후보,정적 이름 패턴: search_filter|search_settings,실행 미검증
+XML,X513,`res/layout/n2_search_input_field.xml`,A04 A05,정적 기능 후보,정적 이름 패턴: explore.*stayssearch|searchintentactivity|search_input,실행 미검증
+XML,X514,`res/layout/n2_secondary_tab_layout.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X515,`res/layout/n2_secondary_tabs_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X516,`res/layout/n2_section_header.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X517,`res/layout/n2_section_impression_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X518,`res/layout/n2_select_image_document_marquee.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X519,`res/layout/n2_share_method_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X520,`res/layout/n2_sheet_marquee.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X521,`res/layout/n2_shimmering_overlay.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X522,`res/layout/n2_simple_bullet_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X523,`res/layout/n2_simple_spacer.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X524,`res/layout/n2_simple_title_content_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X525,`res/layout/n2_skinny_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X526,`res/layout/n2_social_channel_sections.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X527,`res/layout/n2_sort_option_row_icon.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X528,`res/layout/n2_sort_option_row_trailing_layout.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X529,`res/layout/n2_spacer_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X530,`res/layout/n2_split_title_subtitle_kicker_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X531,`res/layout/n2_split_title_subtitle_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X532,`res/layout/n2_standard_alert_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X533,`res/layout/n2_stats_overview_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X534,`res/layout/n2_stepper_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X535,`res/layout/n2_switch_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X536,`res/layout/n2_terms_check_box_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X537,`res/layout/n2_text_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X538,`res/layout/n2_text_row_with_link.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X539,`res/layout/n2_title_link_action_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X540,`res/layout/n2_title_marquee.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X541,`res/layout/n2_title_subtitle_button_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X542,`res/layout/n2_title_subtitle_icon_card.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X543,`res/layout/n2_title_subtitle_icon_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X544,`res/layout/n2_title_subtitle_image_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X545,`res/layout/n2_today_tab_required_actions.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X546,`res/layout/n2_toggle_action_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X547,`res/layout/n2_toggle_button.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X548,`res/layout/n2_toolbar_pusher.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X549,`res/layout/n2_toolbar_pusher_with_margin.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X550,`res/layout/n2_toolbar_spacer.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X551,`res/layout/n2_trips_action_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X552,`res/layout/n2_trips_button_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X553,`res/layout/n2_trips_full_empty_state_card.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X554,`res/layout/n2_triptych_view.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X555,`res/layout/n2_two_button_footer.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X556,`res/layout/n2_uiuigi_labled_icon_card.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X557,`res/layout/n2_uiuigi_text_action_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X558,`res/layout/n2_upcoming_trip_card.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X559,`res/layout/n2_upload_document_card.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X560,`res/layout/n2_urgency_row.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X561,`res/layout/n2_urgency_row_start_aligned_icon.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X562,`res/layout/n2_video_player_view.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X563,`res/layout/n2_video_view.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X564,`res/layout/n2_view_holder_list_spacer.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X565,`res/layout/n2_view_holder_switch_row_filled.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X566,`res/layout/n2_view_holder_switch_row_sheet.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X567,`res/layout/n2_view_model_toolbar_spacer.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X568,`res/layout/n2_warden_modal_footer.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X569,`res/layout/n2_warden_modal_footer_stacked.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X570,`res/layout/n2_wish_list_view.xml`,D01 D03,정적 기능 후보,정적 이름 패턴: wishlist|wish_list,실행 미검증
+XML,X571,`res/layout/n2_wishlist_note_row.xml`,D01 D03,정적 기능 후보,정적 이름 패턴: wishlist|wish_list,실행 미검증
+XML,X572,`res/layout/nezha_webview.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X573,`res/layout/nlogin_browser_view.xml`,F02,정적 기능 후보,정적 이름 패턴: login|sign_in|signin,실행 미검증
+XML,X574,`res/layout/no_info_window.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X575,`res/layout/notification_center_tab_container.xml`,F13 E15,정적 기능 후보,정적 이름 패턴: notification,실행 미검증
+XML,X576,`res/layout/open_chat_info_fragment.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X577,`res/layout/package_list_item.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X578,`res/layout/payments_activity_webview.xml`,H01 H02,정적 기능 후보,정적 이름 패턴: payments|payment_sheet,실행 미검증
+XML,X579,`res/layout/pill_marker_view.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X580,`res/layout/place_marker_label_view.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X581,`res/layout/place_marker_view.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X582,`res/layout/profile_info_fragment.xml`,F01,정적 기능 후보,정적 이름 패턴: profiletab|profile_info|\.profile\.nav,실행 미검증
+XML,X583,`res/layout/progress_view_2.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X584,`res/layout/row_text_area_text.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X585,`res/layout/rum_fragment_required_update.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X586,`res/layout/rzp_loader.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X587,`res/layout/sdk_integration_status.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X588,`res/layout/search_filter_bar.xml`,A08 A09,정적 기능 후보,정적 이름 패턴: search_filter|search_settings,실행 미검증
+XML,X589,`res/layout/select_dialog_item_material.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X590,`res/layout/select_dialog_multichoice_material.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X591,`res/layout/select_dialog_singlechoice_material.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X592,`res/layout/share_sheet.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X593,`res/layout/simple_place_marker_view.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X594,`res/layout/single_item.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X595,`res/layout/stripe_activity_lite.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X596,`res/layout/support_simple_spinner_dropdown_item.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X597,`res/layout/text_info_body_view.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X598,`res/layout/timeline.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X599,`res/layout/toolbar_search_action_view.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X600,`res/layout/ui_designsystem_airvideoplayer__air_video_player.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X601,`res/layout/ui_designsystem_airvideoplayer__air_video_player_view.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X602,`res/layout/view_alert.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X603,`res/layout/view_base_row_bottom.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X604,`res/layout/view_base_row_end.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X605,`res/layout/view_base_row_parent_end.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X606,`res/layout/view_base_row_start.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X607,`res/layout/view_holder_empty_view.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X608,`res/layout/view_lightweight_toast.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X609,`res/layout/view_mvrx_anchor.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X610,`res/layout/view_mvrx_debug.xml`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+XML,X611,`res/layout/view_mvrx_legacy_toolbar.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X612,`res/layout/view_mvrx_toolbar.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X613,`res/layout/view_search_input.xml`,A04 A05,정적 기능 후보,정적 이름 패턴: explore.*stayssearch|searchintentactivity|search_input,실행 미검증
+XML,X614,`res/layout/view_text_area_element.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X615,`res/layout/view_text_input_expanded_label.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X616,`res/layout/view_title_description.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X617,`res/layout/wishlist_combined_filter_tab_view.xml`,D01 D03,정적 기능 후보,정적 이름 패턴: wishlist|wish_list,실행 미검증
+XML,X618,`res/layout/zen_dialog_material.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X619,`res/layout/zen_stub_cancel_button_material.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X620,`res/layout/zen_stub_dual_button_material.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X621,`res/layout/zen_stub_frame_material.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X622,`res/layout/zen_stub_header_material.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X623,`res/layout/zen_stub_large_header_material.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X624,`res/layout/zen_stub_listview_material.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X625,`res/layout/zen_stub_single_button_material.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+XML,X626,`res/layout/zen_stub_text_material.xml`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N001,`feat.a11y.composecodelab.nav`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+NAV,N002,`feat.a11ysettings.nav`,F11,정적 기능 후보,정적 이름 패턴: a11ysettings,실행 미검증
+NAV,N003,`feat.a4re.admintools.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N004,`feat.a4re.metropolis.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N005,`feat.a4w.workprofile.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N006,`feat.actioncontextsheet.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N007,`feat.activitybooking.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N008,`feat.addonpurchase.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N009,`feat.addressverification.nav`,G04,정적 기능 후보,정적 이름 패턴: listingeditor.*location|addressverification,실행 미검증
+NAV,N010,`feat.agentui.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N011,`feat.aia.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N012,`feat.airbnborgacceptresponseinvitation.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N013,`feat.aircover.claims.nav`,I05 I07,정적 기능 후보,정적 이름 패턴: aircover|reviewdispute,실행 미검증
+NAV,N014,`feat.airdo.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N015,`feat.airimagedebugging.nav`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+NAV,N016,`feat.airline.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N017,`feat.airlock.lightweight.nav`,I06 I09,정적 기능 후보,정적 이름 패턴: airlock|enforcement,실행 미검증
+NAV,N018,`feat.airlock.nav`,I06 I09,정적 기능 후보,정적 이름 패턴: airlock|enforcement,실행 미검증
+NAV,N019,`feat.airlock.payments.nav`,H01 H02,정적 기능 후보,정적 이름 패턴: payments|payment_sheet,실행 미검증
+NAV,N020,`feat.airlock.v1.frictions.nav`,I06 I09,정적 기능 후보,정적 이름 패턴: airlock|enforcement,실행 미검증
+NAV,N021,`feat.alipay.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N022,`feat.apprater.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N023,`feat.arrivalguide.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N024,`feat.askpdp.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N025,`feat.autotranslate.nux.nav`,E13,정적 기능 후보,정적 이름 패턴: messaging.*translation|autotranslate,실행 미검증
+NAV,N026,`feat.becomeuser.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N027,`feat.betaprogram.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N028,`feat.blockuser.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N029,`feat.blueprints.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N030,`feat.bookingdelegate.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N031,`feat.campaignlisting.guestsubmission.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N032,`feat.cancellation.milestone.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N033,`feat.cancellation.stricttofirm.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N034,`feat.cancellations.experiences.pricechange.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N035,`feat.cancellations.synthetic.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N036,`feat.cep.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N037,`feat.checkout.nav`,C13 C14 C15,정적 기능 후보,정적 이름 패턴: checkout,실행 미검증
+NAV,N038,`feat.checkout.p5.nav`,C13 C14 C15,정적 기능 후보,정적 이름 패턴: checkout,실행 미검증
+NAV,N039,`feat.checkoutinstructions.nav`,C13 C14 C15,정적 기능 후보,정적 이름 패턴: checkout,실행 미검증
+NAV,N040,`feat.childagepicker.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N041,`feat.chinahomescreen.nav`,A01,정적 기능 후보,정적 이름 패턴: homescreen|homeactivity,실행 미검증
+NAV,N042,`feat.chinarollout.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N043,`feat.cityregistration.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N044,`feat.claimsreporting.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N045,`feat.claimstaxonomypicker.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N046,`feat.clicktocall.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N047,`feat.coalarmterms.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N048,`feat.cohosting.management.activitylog.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N049,`feat.cohosting.management.experiences.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N050,`feat.cohosting.management.invite.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N051,`feat.cohosting.marketplace.entry.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N052,`feat.cohosting.marketplace.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N053,`feat.cohosting.payout.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N054,`feat.cohosting.referral.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N055,`feat.cohosting.roles.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N056,`feat.communitycommitment.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N057,`feat.compare.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N058,`feat.composeplayground.nav`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+NAV,N059,`feat.connections.map.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N060,`feat.contextualinfocollection.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N061,`feat.cotraveler.cardspinprototype.nav`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+NAV,N062,`feat.cotravelers.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N063,`feat.countrycodepicker.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N064,`feat.coworkerapproval.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N065,`feat.creditsandcoupons.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N066,`feat.dataprivacysettings.biometrics.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N067,`feat.datascopes.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N068,`feat.debug.sectionbrowser.nav`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+NAV,N069,`feat.defaulttopush.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N070,`feat.deleteaccount.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N071,`feat.designsystem.inlinevideodemo.nav`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+NAV,N072,`feat.designsystem.videoplayer.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N073,`feat.directions.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N074,`feat.donations.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N075,`feat.dsa.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N076,`feat.dynamic.autocapture.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N077,`feat.dynamic.clicktocall.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N078,`feat.dynamic.host.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N079,`feat.dynamic.nfcreading.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N080,`feat.dynamic.stripe.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N081,`feat.dynamic.tensorflow.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N082,`feat.dynamicfeature.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N083,`feat.earlyaccesslabs.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N084,`feat.earnings.accountsoftware.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N085,`feat.earnings.dashboard.filters.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N086,`feat.earnings.data.table.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N087,`feat.earnings.performance.insights.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N088,`feat.earnings.personalized.cards.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N089,`feat.earnings.reports.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N090,`feat.earningsreportinghub.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N091,`feat.emailverification.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N092,`feat.eventviewer.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N093,`feat.experienceeditor.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N094,`feat.experiences.reservationmanagement.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N095,`feat.explore.experiencessearch.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N096,`feat.explore.legaldisclaimer.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N097,`feat.explore.main.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N098,`feat.explore.marquee.trio.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N099,`feat.explore.servicessearch.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N100,`feat.explore.stayssearch.nav`,A04 A05,정적 기능 후보,정적 이름 패턴: explore.*stayssearch|searchintentactivity|search_input,실행 미검증
+NAV,N101,`feat.explore.tabbedhomepage.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N102,`feat.featurecenter.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N103,`feat.feedback.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N104,`feat.fido2.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N105,`feat.filepickerlibrarydemo.nav`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+NAV,N106,`feat.flex.flows.sandbox.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N107,`feat.flex.forms.sandbox.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N108,`feat.fov.autocapture.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N109,`feat.fov.confirmdismiss.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N110,`feat.fov.debug.nav`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+NAV,N111,`feat.fov.fovloadingscreen.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N112,`feat.fov.govid.china.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N113,`feat.fov.govidselection.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N114,`feat.fov.legalname.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N115,`feat.fov.loadingscreenv4.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N116,`feat.fov.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N117,`feat.fov.nfcreading.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N118,`feat.fov.profilephotoverification.nav`,F06,정적 기능 후보,정적 이름 패턴: profilephotoverification|identity,실행 미검증
+NAV,N119,`feat.fov.startflow.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N120,`feat.gdpruserconsent.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N121,`feat.giftcards.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N122,`feat.giftcards.purchase.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N123,`feat.giftcards.redeem.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N124,`feat.googlecalendarconnect.nav`,G15,정적 기능 후보,정적 이름 패턴: googlecalendarconnect|calendarconnect|importedcalendar,실행 미검증
+NAV,N125,`feat.gp.debug.compose.nav`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+NAV,N126,`feat.gp.debug.deferredscreen.nav`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+NAV,N127,`feat.gp.debug.flows.nav`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+NAV,N128,`feat.gp.debug.visualizer.nav`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+NAV,N129,`feat.groceryintegrations.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N130,`feat.guestpaymenthistory.nav`,H05,정적 기능 후보,정적 이름 패턴: guestpaymenthistory,실행 미검증
+NAV,N131,`feat.guestpicker.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N132,`feat.guestplatform.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N133,`feat.guestrecovery.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N134,`feat.guestreferrals.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N135,`feat.guestregistration.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N136,`feat.guidebook.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N137,`feat.guidebooks.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N138,`feat.helpcenter.aisearch.nav`,I01,정적 기능 후보,정적 이름 패턴: helpcenter|help_article|helparticle,실행 미검증
+NAV,N139,`feat.helpcenter.contactus.nav`,I02,정적 기능 후보,정적 이름 패턴: helpcenter.*contactus,실행 미검증
+NAV,N140,`feat.helpcenter.featurepage.nav`,I01,정적 기능 후보,정적 이름 패턴: helpcenter|help_article|helparticle,실행 미검증
+NAV,N141,`feat.helpcenter.home.nav`,I01,정적 기능 후보,정적 이름 패턴: helpcenter|help_article|helparticle,실행 미검증
+NAV,N142,`feat.helpcenter.ivrauthentication.nav`,I01,정적 기능 후보,정적 이름 패턴: helpcenter|help_article|helparticle,실행 미검증
+NAV,N143,`feat.helpcenter.nav`,I01,정적 기능 후보,정적 이름 패턴: helpcenter|help_article|helparticle,실행 미검증
+NAV,N144,`feat.helpcenter.nux.nav`,I01,정적 기능 후보,정적 이름 패턴: helpcenter|help_article|helparticle,실행 미검증
+NAV,N145,`feat.helpcenter.search.nav`,I01,정적 기능 후보,정적 이름 패턴: helpcenter|help_article|helparticle,실행 미검증
+NAV,N146,`feat.helpcenter.topic.nav`,I01,정적 기능 후보,정적 이름 패턴: helpcenter|help_article|helparticle,실행 미검증
+NAV,N147,`feat.holographic.prototype.nav`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+NAV,N148,`feat.homescreen.loggedouttab.nav`,A01,정적 기능 후보,정적 이름 패턴: homescreen|homeactivity,실행 미검증
+NAV,N149,`feat.homescreen.nav`,A01,정적 기능 후보,정적 이름 패턴: homescreen|homeactivity,실행 미검증
+NAV,N150,`feat.homescreen.todaytabmodals.nav`,A01,정적 기능 후보,정적 이름 패턴: homescreen|homeactivity,실행 미검증
+NAV,N151,`feat.host.management.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N152,`feat.host.recommendedactions.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N153,`feat.host.recommendedactions.nux.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N154,`feat.host.recommendedactions.sections.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N155,`feat.host.repayment.nav`,H07,정적 기능 후보,정적 이름 패턴: processrefund|repayment|refund,실행 미검증
+NAV,N156,`feat.host.setup.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N157,`feat.hostaddons.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N158,`feat.hostambassador.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N159,`feat.hostambassador.popover.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N160,`feat.hostambassadortools.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N161,`feat.hostbusinessreport.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N162,`feat.hostcalendar.blockreasons.nav`,G13,정적 기능 후보,정적 이름 패턴: hostcalendar.*(?:blockreason|block),실행 미검증
+NAV,N163,`feat.hostcalendar.calendarinsights.disclaimer.nav`,G11 G12,정적 기능 후보,정적 이름 패턴: hostcalendar|listingeditor.*availability,실행 미검증
+NAV,N164,`feat.hostcalendar.customsettings.nav`,G11 G12,정적 기능 후보,정적 이름 패턴: hostcalendar|listingeditor.*availability,실행 미검증
+NAV,N165,`feat.hostcalendar.multicalendar.edit.nav`,G14,정적 기능 후보,정적 이름 패턴: hostcalendar.*multicalendar,실행 미검증
+NAV,N166,`feat.hostcalendar.multicalendar.nav`,G14,정적 기능 후보,정적 이름 패턴: hostcalendar.*multicalendar,실행 미검증
+NAV,N167,`feat.hostcalendar.multicalendar.settings.nav`,G14,정적 기능 후보,정적 이름 패턴: hostcalendar.*multicalendar,실행 미검증
+NAV,N168,`feat.hostcalendar.nav`,G11 G12,정적 기능 후보,정적 이름 패턴: hostcalendar|listingeditor.*availability,실행 미검증
+NAV,N169,`feat.hostcalendar.nightlypricetips.nux.nav`,G11 G12,정적 기능 후보,정적 이름 패턴: hostcalendar|listingeditor.*availability,실행 미검증
+NAV,N170,`feat.hostcalendar.onrobservers.nav`,G11 G12,정적 기능 후보,정적 이름 패턴: hostcalendar|listingeditor.*availability,실행 미검증
+NAV,N171,`feat.hostcalendar.pricing.lastminutesettings.nav`,G11 G12,정적 기능 후보,정적 이름 패턴: hostcalendar|listingeditor.*availability,실행 미검증
+NAV,N172,`feat.hostcalendar.stays.currencyactionbutton.nav`,G11 G12,정적 기능 후보,정적 이름 패턴: hostcalendar|listingeditor.*availability,실행 미검증
+NAV,N173,`feat.hostcalendar.stays.edit.nav`,G11 G12,정적 기능 후보,정적 이름 패턴: hostcalendar|listingeditor.*availability,실행 미검증
+NAV,N174,`feat.hostcalendar.stays.listingsearch.nav`,G11 G12,정적 기능 후보,정적 이름 패턴: hostcalendar|listingeditor.*availability,실행 미검증
+NAV,N175,`feat.hostcalendar.stays.todayactionbutton.nav`,G24,정적 기능 후보,정적 이름 패턴: hostcalendar.*today,실행 미검증
+NAV,N176,`feat.hostearningsinsights.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N177,`feat.hostearningsprotection.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N178,`feat.hosteducation.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N179,`feat.hostingdetails.declineflow.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N180,`feat.hostingdetails.guestreviews.nav`,B10,정적 기능 후보,정적 이름 패턴: hostreview|hostingdetails.*guestreview,실행 미검증
+NAV,N181,`feat.hostingdetails.invitetobook.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N182,`feat.hostingdetails.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N183,`feat.hostingdetails.specialoffers.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N184,`feat.hostingresources.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N185,`feat.hostinsights.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N186,`feat.hostlanding.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N187,`feat.hostmanagetab.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N188,`feat.hostnotes.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N189,`feat.hostnotifications.nav`,F13 E15,정적 기능 후보,정적 이름 패턴: notification,실행 미검증
+NAV,N190,`feat.hostpartnerservice.connect.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N191,`feat.hostpartnerservice.turno.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N192,`feat.hostprofile.activitypeek.nav`,F17 B11,정적 기능 후보,정적 이름 패턴: hostprofile,실행 미검증
+NAV,N193,`feat.hostprofile.debugmenu.nav`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+NAV,N194,`feat.hostprofile.nav`,F17 B11,정적 기능 후보,정적 이름 패턴: hostprofile,실행 미검증
+NAV,N195,`feat.hostreactivation.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N196,`feat.hostreferrals.customlinks.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N197,`feat.hostreferrals.dashboard.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N198,`feat.hostreferrals.milestones.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N199,`feat.hostreferrals.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N200,`feat.hostreferrals.oneclick.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N201,`feat.hostreferrals.wmrw.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N202,`feat.hostreservations.nav`,G22 G23,정적 기능 후보,정적 이름 패턴: hostreservation,실행 미검증
+NAV,N203,`feat.hostreservationstab.nav`,G22 G23,정적 기능 후보,정적 이름 패턴: hostreservation,실행 미검증
+NAV,N204,`feat.hostreviews.nav`,B10,정적 기능 후보,정적 이름 패턴: hostreview|hostingdetails.*guestreview,실행 미검증
+NAV,N205,`feat.hostservice.prophoto.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N206,`feat.hostsettings.availability.concurrentservicesedit.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N207,`feat.hostsettings.currencypill.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N208,`feat.hostsettings.hoftransition.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N209,`feat.hostsettings.hostpromotionalpopover.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N210,`feat.hostsettings.listingvisibility.nav`,G19,정적 기능 후보,정적 이름 패턴: listingeditor.*(?:status|api_status)|listingvisibility|listingstatus,실행 미검증
+NAV,N211,`feat.hostsettings.offering.availability.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N212,`feat.hostsettings.offering.pricing.nav`,G10,정적 기능 후보,정적 이름 패턴: listingeditor.*(?:pricing|price)|hostsettings.*pricing|setup.*pricing,실행 미검증
+NAV,N213,`feat.hostsettings.pricing.basepricetuneups.nav`,G10,정적 기능 후보,정적 이름 패턴: listingeditor.*(?:pricing|price)|hostsettings.*pricing|setup.*pricing,실행 미검증
+NAV,N214,`feat.hostsettings.pricing.highquality.nav`,G10,정적 기능 후보,정적 이름 패턴: listingeditor.*(?:pricing|price)|hostsettings.*pricing|setup.*pricing,실행 미검증
+NAV,N215,`feat.hostsettings.pricing.personalized.nav`,G10,정적 기능 후보,정적 이름 패턴: listingeditor.*(?:pricing|price)|hostsettings.*pricing|setup.*pricing,실행 미검증
+NAV,N216,`feat.hostsettings.pricing.priceedit.nav`,G10,정적 기능 후보,정적 이름 패턴: listingeditor.*(?:pricing|price)|hostsettings.*pricing|setup.*pricing,실행 미검증
+NAV,N217,`feat.hostsettings.pricing.seasonality.nav`,G10,정적 기능 후보,정적 이름 패턴: listingeditor.*(?:pricing|price)|hostsettings.*pricing|setup.*pricing,실행 미검증
+NAV,N218,`feat.hostsettings.pricing.smartpricing.nav`,G10,정적 기능 후보,정적 이름 패턴: listingeditor.*(?:pricing|price)|hostsettings.*pricing|setup.*pricing,실행 미검증
+NAV,N219,`feat.hostsettings.pricing.weekendadjustment.nav`,G10,정적 기능 후보,정적 이름 패턴: listingeditor.*(?:pricing|price)|hostsettings.*pricing|setup.*pricing,실행 미검증
+NAV,N220,`feat.hostsettings.stays.cards.baseprice.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N221,`feat.hostsettings.stays.cards.core.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N222,`feat.hostsettings.stays.cards.custompromotion.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N223,`feat.hostsettings.stays.cards.customweekendprice.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N224,`feat.hostsettings.stays.cards.importedcalendar.nav`,G15,정적 기능 후보,정적 이름 패턴: googlecalendarconnect|calendarconnect|importedcalendar,실행 미검증
+NAV,N225,`feat.hostsettings.stays.cards.nestedlisting.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N226,`feat.hostsettings.stays.cards.personalizedpricing.nav`,G10,정적 기능 후보,정적 이름 패턴: listingeditor.*(?:pricing|price)|hostsettings.*pricing|setup.*pricing,실행 미검증
+NAV,N227,`feat.hostsettings.stays.cards.personalizedpricingupsell.nav`,G10,정적 기능 후보,정적 이름 패턴: listingeditor.*(?:pricing|price)|hostsettings.*pricing|setup.*pricing,실행 미검증
+NAV,N228,`feat.hostsettings.stays.cards.pricingtool.nav`,G10,정적 기능 후보,정적 이름 패턴: listingeditor.*(?:pricing|price)|hostsettings.*pricing|setup.*pricing,실행 미검증
+NAV,N229,`feat.hostsettings.stays.cards.seasonalpricing.nav`,G10,정적 기능 후보,정적 이름 패턴: listingeditor.*(?:pricing|price)|hostsettings.*pricing|setup.*pricing,실행 미검증
+NAV,N230,`feat.hostsettings.stays.cards.shortstaycleaningfee.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N231,`feat.hostsettings.stays.cards.smartpricetoggle.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N232,`feat.hostsettings.stays.cards.weekendadjustment.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N233,`feat.hostsettings.stays.landing.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N234,`feat.hostsettings.tips.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N235,`feat.hoststats.nav`,G25,정적 기능 후보,정적 이름 패턴: hoststats|listing_stats,실행 미검증
+NAV,N236,`feat.hosttasksystem.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N237,`feat.hotelcreditannouncementmodal.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N238,`feat.hoteltonightlinkoff.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N239,`feat.houserules.checkout.nav`,B08 G09,정적 기능 후보,정적 이름 패턴: listingeditor.*guestrequirements|houserules,실행 미검증
+NAV,N240,`feat.houserules.contracts.nav`,B08 G09,정적 기능 후보,정적 이름 패턴: listingeditor.*guestrequirements|houserules,실행 미검증
+NAV,N241,`feat.houserules.nav`,B08 G09,정적 기능 후보,정적 이름 패턴: listingeditor.*guestrequirements|houserules,실행 미검증
+NAV,N242,`feat.houserules.showmore.nav`,B08 G09,정적 기능 후보,정적 이름 패턴: listingeditor.*guestrequirements|houserules,실행 미검증
+NAV,N243,`feat.identity.confirmation.nav`,F06,정적 기능 후보,정적 이름 패턴: profilephotoverification|identity,실행 미검증
+NAV,N244,`feat.imageviewer.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N245,`feat.immersivevideo.debug.nav`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+NAV,N246,`feat.inappcalling.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N247,`feat.inquiryautoreply.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N248,`feat.internal.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N249,`feat.knowyourcustomer.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N250,`feat.lavademo.nav`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+NAV,N251,`feat.listingeditor.accessibility.nav`,G08 B09,정적 기능 후보,정적 이름 패턴: listingeditor.*accessibility,실행 미검증
+NAV,N252,`feat.listingeditor.agenda.nav`,G18,정적 기능 후보,정적 이름 패턴: listingeditor|listingeditor.*offerings,실행 미검증
+NAV,N253,`feat.listingeditor.apistatus.nav`,G19,정적 기능 후보,정적 이름 패턴: listingeditor.*(?:status|api_status)|listingvisibility|listingstatus,실행 미검증
+NAV,N254,`feat.listingeditor.availability.nav`,G11 G12,정적 기능 후보,정적 이름 패턴: hostcalendar|listingeditor.*availability,실행 미검증
+NAV,N255,`feat.listingeditor.bookingsettings.nav`,G18,정적 기능 후보,정적 이름 패턴: listingeditor|listingeditor.*offerings,실행 미검증
+NAV,N256,`feat.listingeditor.calendarconnect.nav`,G15,정적 기능 후보,정적 이름 패턴: googlecalendarconnect|calendarconnect|importedcalendar,실행 미검증
+NAV,N257,`feat.listingeditor.cohosting.nav`,G21 G27,정적 기능 후보,정적 이름 패턴: listingeditor.*(?:cohosting|cohost)|profiletab.*cohost,실행 미검증
+NAV,N258,`feat.listingeditor.criticalaction.nav`,G20,정적 기능 후보,정적 이름 패턴: listingeditor.*(?:removelisting|criticalaction),실행 미검증
+NAV,N259,`feat.listingeditor.documents.nav`,C19,정적 기능 후보,정적 이름 패턴: listingeditor.*documents,실행 미검증
+NAV,N260,`feat.listingeditor.enforcement.nav`,G18,정적 기능 후보,정적 이름 패턴: listingeditor|listingeditor.*offerings,실행 미검증
+NAV,N261,`feat.listingeditor.experienceaieditor.nav`,G18,정적 기능 후보,정적 이름 패턴: listingeditor|listingeditor.*offerings,실행 미검증
+NAV,N262,`feat.listingeditor.guestrequirements.nav`,B08 G09,정적 기능 후보,정적 이름 패턴: listingeditor.*guestrequirements|houserules,실행 미검증
+NAV,N263,`feat.listingeditor.highlight.nav`,G18,정적 기능 후보,정적 이름 패턴: listingeditor|listingeditor.*offerings,실행 미검증
+NAV,N264,`feat.listingeditor.location.nav`,G04,정적 기능 후보,정적 이름 패턴: listingeditor.*location|addressverification,실행 미검증
+NAV,N265,`feat.listingeditor.numguests.nav`,G18,정적 기능 후보,정적 이름 패턴: listingeditor|listingeditor.*offerings,실행 미검증
+NAV,N266,`feat.listingeditor.offerings.nav`,G18,정적 기능 후보,정적 이름 패턴: listingeditor|listingeditor.*offerings,실행 미검증
+NAV,N267,`feat.listingeditor.pricing.nav`,G10,정적 기능 후보,정적 이름 패턴: listingeditor.*(?:pricing|price)|hostsettings.*pricing|setup.*pricing,실행 미검증
+NAV,N268,`feat.listingeditor.removelisting.nav`,G20,정적 기능 후보,정적 이름 패턴: listingeditor.*(?:removelisting|criticalaction),실행 미검증
+NAV,N269,`feat.listingeditor.sleepingarrangement.nav`,G18,정적 기능 후보,정적 이름 패턴: listingeditor|listingeditor.*offerings,실행 미검증
+NAV,N270,`feat.listingeditor.status.nav`,G19,정적 기능 후보,정적 이름 패턴: listingeditor.*(?:status|api_status)|listingvisibility|listingstatus,실행 미검증
+NAV,N271,`feat.listingeditor.vettingtask.nav`,G18,정적 기능 후보,정적 이름 패턴: listingeditor|listingeditor.*offerings,실행 미검증
+NAV,N272,`feat.listingissues.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N273,`feat.listingpicker.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N274,`feat.listings.autocomplete.nav`,A05,정적 기능 후보,정적 이름 패턴: placesearch|listings\.autocomplete,실행 미검증
+NAV,N275,`feat.listingverification.nav`,G28 N05,정적 기능 후보,정적 이름 패턴: listingverification,실행 미검증
+NAV,N276,`feat.listyourspace.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N277,`feat.localemergency.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N278,`feat.location.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N279,`feat.locationverification.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N280,`feat.lol.bulkedit.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N281,`feat.lol.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N282,`feat.lottiedynamicimageprototype.nav`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+NAV,N283,`feat.lys.interiorphoto.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N284,`feat.lys.newroom.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N285,`feat.lys.smart.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N286,`feat.lys.title.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N287,`feat.manualpaymentlink.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N288,`feat.map.playground.nav`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+NAV,N289,`feat.map.typeselector.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N290,`feat.mapplacesearch.nav`,A11,정적 기능 후보,정적 이름 패턴: map.*(?:search|redo)|mapplacesearch,실행 미검증
+NAV,N291,`feat.mediacamera.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N292,`feat.mediacamerademo.nav`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+NAV,N293,`feat.mediadownloaddemo.nav`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+NAV,N294,`feat.mediaeditdemo.nav`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+NAV,N295,`feat.mediapicker.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N296,`feat.mediapickerdemo.nav`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+NAV,N297,`feat.mediation.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N298,`feat.mediationsbui.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N299,`feat.mediaupload.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N300,`feat.mediauploaddemo.nav`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+NAV,N301,`feat.mediauploadlibrarydemo.nav`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+NAV,N302,`feat.membership.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N303,`feat.membership.notifyme.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N304,`feat.membership.rewards.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N305,`feat.messaging.composebar.nav`,E03 E04,정적 기능 후보,정적 이름 패턴: messaging.*(?:media_picker|mediapicker|composebar),실행 미검증
+NAV,N306,`feat.messaging.contextualmenudisclosure.nav`,E02 E07,정적 기능 후보,정적 이름 패턴: messaging|contact_host,실행 미검증
+NAV,N307,`feat.messaging.gallery.nav`,E05,정적 기능 후보,정적 이름 패턴: messaging.*(?:mediaviewer|gallery),실행 미검증
+NAV,N308,`feat.messaging.generativesuggestedreplynux.nav`,E02 E07,정적 기능 후보,정적 이름 패턴: messaging|contact_host,실행 미검증
+NAV,N309,`feat.messaging.groupthreadjoin.nav`,E10,정적 기능 후보,정적 이름 패턴: messaging.*(?:groupthread|invitation),실행 미검증
+NAV,N310,`feat.messaging.gsrlearnmore.nav`,E02 E07,정적 기능 후보,정적 이름 패턴: messaging|contact_host,실행 미검증
+NAV,N311,`feat.messaging.hostrecommendations.nav`,E02 E07,정적 기능 후보,정적 이름 패턴: messaging|contact_host,실행 미검증
+NAV,N312,`feat.messaging.hostrecommendationsv2.nav`,E02 E07,정적 기능 후보,정적 이름 패턴: messaging|contact_host,실행 미검증
+NAV,N313,`feat.messaging.hostrecommendationsv2nux.nav`,E02 E07,정적 기능 후보,정적 이름 패턴: messaging|contact_host,실행 미검증
+NAV,N314,`feat.messaging.inbox.nav`,E01,정적 기능 후보,정적 이름 패턴: messaging.*inbox,실행 미검증
+NAV,N315,`feat.messaging.inbox.searchlanding.nav`,E06,정적 기능 후보,정적 이름 패턴: messaging.*inbox.*search,실행 미검증
+NAV,N316,`feat.messaging.invitationflow.nav`,E10,정적 기능 후보,정적 이름 패턴: messaging.*(?:groupthread|invitation),실행 미검증
+NAV,N317,`feat.messaging.mediapicker.nav`,E03 E04,정적 기능 후보,정적 이름 패턴: messaging.*(?:media_picker|mediapicker|composebar),실행 미검증
+NAV,N318,`feat.messaging.mediaviewer.nav`,E05,정적 기능 후보,정적 이름 패턴: messaging.*(?:mediaviewer|gallery),실행 미검증
+NAV,N319,`feat.messaging.newgroupthreadcomposer.nav`,E10,정적 기능 후보,정적 이름 패턴: messaging.*(?:groupthread|invitation),실행 미검증
+NAV,N320,`feat.messaging.nux.nav`,E02 E07,정적 기능 후보,정적 이름 패턴: messaging|contact_host,실행 미검증
+NAV,N321,`feat.messaging.poll.nav`,E02 E07,정적 기능 후보,정적 이름 패턴: messaging|contact_host,실행 미검증
+NAV,N322,`feat.messaging.polldetails.nav`,E02 E07,정적 기능 후보,정적 이름 패턴: messaging|contact_host,실행 미검증
+NAV,N323,`feat.messaging.quickreplies.nav`,E11 E12,정적 기능 후보,정적 이름 패턴: messaging.*quickreplies,실행 미검증
+NAV,N324,`feat.messaging.quickreplies.schedule.nav`,E11 E12,정적 기능 후보,정적 이름 패턴: messaging.*quickreplies,실행 미검증
+NAV,N325,`feat.messaging.reactiontray.nav`,E02 E07,정적 기능 후보,정적 이름 패턴: messaging|contact_host,실행 미검증
+NAV,N326,`feat.messaging.readreceipt.nav`,E02 E07,정적 기능 후보,정적 이름 패턴: messaging|contact_host,실행 미검증
+NAV,N327,`feat.messaging.recommendationpreview.nav`,E02 E07,정적 기능 후보,정적 이름 패턴: messaging|contact_host,실행 미검증
+NAV,N328,`feat.messaging.sbuiactionspanel.nav`,E02 E07,정적 기능 후보,정적 이름 패턴: messaging|contact_host,실행 미검증
+NAV,N329,`feat.messaging.sbuidetailspanel.nav`,E02 E07,정적 기능 후보,정적 이름 패턴: messaging|contact_host,실행 미검증
+NAV,N330,`feat.messaging.suggestedreplyabout.nav`,E02 E07,정적 기능 후보,정적 이름 패턴: messaging|contact_host,실행 미검증
+NAV,N331,`feat.messaging.suggestedreplysettings.nav`,E02 E07,정적 기능 후보,정적 이름 패턴: messaging|contact_host,실행 미검증
+NAV,N332,`feat.messaging.suggestions.nav`,E02 E07,정적 기능 후보,정적 이름 패턴: messaging|contact_host,실행 미검증
+NAV,N333,`feat.messaging.thread.nav`,E02 E10,정적 기능 후보,정적 이름 패턴: messaging.*thread|messaging.*sharecontent,실행 미검증
+NAV,N334,`feat.messaging.translationfeedback.nav`,E13,정적 기능 후보,정적 이름 패턴: messaging.*translation|autotranslate,실행 미검증
+NAV,N335,`feat.modeswitch.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N336,`feat.mvrxlauncher.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N337,`feat.mys.accessibility.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N338,`feat.mys.amenities.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N339,`feat.mys.cancellationpolicy.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N340,`feat.mys.categoryvisibility.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N341,`feat.mys.checkincheckout.nav`,C13 C14 C15,정적 기능 후보,정적 이름 패턴: checkout,실행 미검증
+NAV,N342,`feat.mys.checkinmethods.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N343,`feat.mys.checkouttasks.nav`,C13 C14 C15,정적 기능 후보,정적 이름 패턴: checkout,실행 미검증
+NAV,N344,`feat.mys.cohost.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N345,`feat.mys.confirmation.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N346,`feat.mys.contentreviewhub.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N347,`feat.mys.criticalaction.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N348,`feat.mys.customlink.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N349,`feat.mys.descriptions.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N350,`feat.mys.directions.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N351,`feat.mys.floorplan.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N352,`feat.mys.guestsafety.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N353,`feat.mys.guidebooks.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N354,`feat.mys.hostactionmessaging.nav`,E02 E07,정적 기능 후보,정적 이름 패턴: messaging|contact_host,실행 미검증
+NAV,N355,`feat.mys.hostaddons.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N356,`feat.mys.hostinteraction.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N357,`feat.mys.hostprofile.nav`,F17 B11,정적 기능 후보,정적 이름 패턴: hostprofile,실행 미검증
+NAV,N358,`feat.mys.housemanual.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N359,`feat.mys.houserules.nav`,B08 G09,정적 기능 후보,정적 이름 패턴: listingeditor.*guestrequirements|houserules,실행 미검증
+NAV,N360,`feat.mys.instantbook.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N361,`feat.mys.listingstatus.nav`,G19,정적 기능 후보,정적 이름 패턴: listingeditor.*(?:status|api_status)|listingvisibility|listingstatus,실행 미검증
+NAV,N362,`feat.mys.location.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N363,`feat.mys.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N364,`feat.mys.numguests.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N365,`feat.mys.preferences.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N366,`feat.mys.pricingavailability.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N367,`feat.mys.propertytype.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N368,`feat.mys.residenthosting.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N369,`feat.mys.roomsandspaces.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N370,`feat.mys.scenicviews.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N371,`feat.mys.title.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N372,`feat.mys.wifi.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N373,`feat.mys.wifidetails.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N374,`feat.mysdesignerstays.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N375,`feat.naviannouncement.megaphone.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N376,`feat.naviannouncement.tool.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N377,`feat.nestedlistings.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N378,`feat.nezha.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N379,`feat.niobe.sandbox.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N380,`feat.notificationcenter.nav`,F13 E15,정적 기능 후보,정적 이름 패턴: notification,실행 미검증
+NAV,N381,`feat.notificationpopup.nav`,F13 E15,정적 기능 후보,정적 이름 패턴: notification,실행 미검증
+NAV,N382,`feat.notificationsettings.nav`,F13 E15,정적 기능 후보,정적 이름 패턴: notification,실행 미검증
+NAV,N383,`feat.onr.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N384,`feat.onr.playground.nav`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+NAV,N385,`feat.ontripfeedback.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N386,`feat.openhomes.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N387,`feat.p35.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N388,`feat.p35.tickets.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N389,`feat.partnercheckout.webview.nav`,C13 C14 C15,정적 기능 후보,정적 이름 패턴: checkout,실행 미검증
+NAV,N390,`feat.partnerproductpdp.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N391,`feat.passport.becomeahost.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N392,`feat.passport.guest.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N393,`feat.passport.hub.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N394,`feat.passport.onboarding.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N395,`feat.passport.preferences.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N396,`feat.passport.rewards.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N397,`feat.payments.countrypicker.nav`,H01 H02,정적 기능 후보,정적 이름 패턴: payments|payment_sheet,실행 미검증
+NAV,N398,`feat.payments.guestwallet.nav`,H01 H02,정적 기능 후보,정적 이름 패턴: payments|payment_sheet,실행 미검증
+NAV,N399,`feat.payments.quickpay.pricingbreakdown.nav`,C14 H02,정적 기능 후보,정적 이름 패턴: checkout.*(?:payment|pricing)|pricingbreakdown,실행 미검증
+NAV,N400,`feat.payments.wallet.platform.nav`,H01 H02,정적 기능 후보,정적 이름 패턴: payments|payment_sheet,실행 미검증
+NAV,N401,`feat.payments.wechat.nav`,H01 H02,정적 기능 후보,정적 이름 패턴: payments|payment_sheet,실행 미검증
+NAV,N402,`feat.paymentsandpayouts.nav`,H04,정적 기능 후보,정적 이름 패턴: paymentsandpayouts|paymentspayouts,실행 미검증
+NAV,N403,`feat.payoutmethodmanagement.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N404,`feat.payouts.apom.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N405,`feat.payouts.hdc.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N406,`feat.pdfviewer.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N407,`feat.pdp.aircover.nav`,I05 I07,정적 기능 후보,정적 이름 패턴: aircover|reviewdispute,실행 미검증
+NAV,N408,`feat.pdp.contacthost.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N409,`feat.pdp.floorplan.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N410,`feat.pdp.generic.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N411,`feat.pdp.guestnameentry.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N412,`feat.pdp.heatmapguestpicker.nav`,B13,정적 기능 후보,정적 이름 패턴: pdp.*map|place_map,실행 미검증
+NAV,N413,`feat.pdp.importantinformationdisplay.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N414,`feat.pdp.map.sections.nav`,B13,정적 기능 후보,정적 이름 패턴: pdp.*map|place_map,실행 미검증
+NAV,N415,`feat.pdp.map.trio.nav`,B13,정적 기능 후보,정적 이름 패턴: pdp.*map|place_map,실행 미검증
+NAV,N416,`feat.pdp.media.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N417,`feat.pdp.migrationdiffdisplay.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N418,`feat.pdp.stays.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N419,`feat.pdp.tickets.namealteration.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N420,`feat.photomarkupeditor.nav`,G06,정적 기능 후보,정적 이름 패턴: photo_markup|photomarkup,실행 미검증
+NAV,N421,`feat.photomarkupeditordemo.nav`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+NAV,N422,`feat.places.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N423,`feat.places.trio.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N424,`feat.placesearch.nav`,A05,정적 기능 후보,정적 이름 패턴: placesearch|listings\.autocomplete,실행 미검증
+NAV,N425,`feat.planetariumlite.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N426,`feat.pna.guestpricedisplay.catalogue.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N427,`feat.pna.guestpricedisplay.pricebreakdown.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N428,`feat.pna.servicefee.settings.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N429,`feat.pricedisplayannouncementmodal.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N430,`feat.pricingcompset.nav`,G26,정적 기능 후보,정적 이름 패턴: pricingcompset,실행 미검증
+NAV,N431,`feat.privacysettingsscreen.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N432,`feat.proactivewishlist.nav`,D08,정적 기능 후보,정적 이름 패턴: proactivewishlist,실행 미검증
+NAV,N433,`feat.processrefund.nav`,H07,정적 기능 후보,정적 이름 패턴: processrefund|repayment|refund,실행 미검증
+NAV,N434,`feat.profile.nav`,F01,정적 기능 후보,정적 이름 패턴: profiletab|profile_info|\.profile\.nav,실행 미검증
+NAV,N435,`feat.profile.share.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N436,`feat.profilephoto.nav`,F05,정적 기능 후보,정적 이름 패턴: profile.*(?:photo|edit),실행 미검증
+NAV,N437,`feat.profiletab.autotranslate.nav`,E13,정적 기능 후보,정적 이름 패턴: messaging.*translation|autotranslate,실행 미검증
+NAV,N438,`feat.profiletab.cohost.nav`,G21 G27,정적 기능 후보,정적 이름 패턴: listingeditor.*(?:cohosting|cohost)|profiletab.*cohost,실행 미검증
+NAV,N439,`feat.profiletab.connections.nav`,F01,정적 기능 후보,정적 이름 패턴: profiletab|profile_info|\.profile\.nav,실행 미검증
+NAV,N440,`feat.profiletab.entrypoint.nav`,F01,정적 기능 후보,정적 이름 패턴: profiletab|profile_info|\.profile\.nav,실행 미검증
+NAV,N441,`feat.profiletab.languagesandtranslation.nav`,F12,정적 기능 후보,정적 이름 패턴: profiletab.*language,실행 미검증
+NAV,N442,`feat.profiletab.loginandsecurity.nav`,F09,정적 기능 후보,정적 이름 패턴: profiletab.*loginandsecurity,실행 미검증
+NAV,N443,`feat.profiletab.logout.nav`,F14,정적 기능 후보,정적 이름 패턴: profiletab.*logout,실행 미검증
+NAV,N444,`feat.profiletab.nav`,F01,정적 기능 후보,정적 이름 패턴: profiletab|profile_info|\.profile\.nav,실행 미검증
+NAV,N445,`feat.profiletab.pasttrips.nav`,F01,정적 기능 후보,정적 이름 패턴: profiletab|profile_info|\.profile\.nav,실행 미검증
+NAV,N446,`feat.profiletab.paymentspayouts.nav`,H04,정적 기능 후보,정적 이름 패턴: paymentsandpayouts|paymentspayouts,실행 미검증
+NAV,N447,`feat.profiletab.personalinfo.nav`,F08,정적 기능 후보,정적 이름 패턴: profiletab.*personalinfo,실행 미검증
+NAV,N448,`feat.profiletab.privacyandsharing.nav`,F10,정적 기능 후보,정적 이름 패턴: profile.*privacy|profilevisibility,실행 미검증
+NAV,N449,`feat.profiletab.privacychoices.nav`,F10,정적 기능 후보,정적 이름 패턴: profile.*privacy|profilevisibility,실행 미검증
+NAV,N450,`feat.profiletab.privacysettings.nav`,F10,정적 기능 후보,정적 이름 패턴: profile.*privacy|profilevisibility,실행 미검증
+NAV,N451,`feat.profiletab.profilerows.nav`,F01,정적 기능 후보,정적 이름 패턴: profiletab|profile_info|\.profile\.nav,실행 미검증
+NAV,N452,`feat.profiletab.settings.nav`,F01,정적 기능 후보,정적 이름 패턴: profiletab|profile_info|\.profile\.nav,실행 미검증
+NAV,N453,`feat.profiletab.superhost.nav`,F01,정적 기능 후보,정적 이름 패턴: profiletab|profile_info|\.profile\.nav,실행 미검증
+NAV,N454,`feat.profiletab.travelmapcard.nav`,F01,정적 기능 후보,정적 이름 패턴: profiletab|profile_info|\.profile\.nav,실행 미검증
+NAV,N455,`feat.profilevisibilitysettings.nav`,F10,정적 기능 후보,정적 이름 패턴: profile.*privacy|profilevisibility,실행 미검증
+NAV,N456,`feat.progresstracker.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N457,`feat.prohost.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N458,`feat.prohost.performance.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N459,`feat.propertydamageconsent.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N460,`feat.propertyeditor.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N461,`feat.publishcelebration.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N462,`feat.publishingchecklistreminder.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N463,`feat.pushnotifications.primer.nav`,F13 E15,정적 기능 후보,정적 이름 패턴: notification,실행 미검증
+NAV,N464,`feat.recentlyviewedlistings.nav`,A14,정적 기능 후보,정적 이름 패턴: recentlyviewed,실행 미검증
+NAV,N465,`feat.redirect.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N466,`feat.removeconnection.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N467,`feat.requestprivacydata.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N468,`feat.reservationalteration.nav`,C08,정적 기능 후보,정적 이름 패턴: reservationalteration,실행 미검증
+NAV,N469,`feat.reservationcancellation.guest.nav`,C09,정적 기능 후보,정적 이름 패턴: reservationcancellation,실행 미검증
+NAV,N470,`feat.reservationcancellations.host.interrupter.nav`,C09,정적 기능 후보,정적 이름 패턴: reservationcancellation,실행 미검증
+NAV,N471,`feat.reservationcancellations.host.nav`,C09,정적 기능 후보,정적 이름 패턴: reservationcancellation,실행 미검증
+NAV,N472,`feat.reservationcancellations.host.review.nav`,C09,정적 기능 후보,정적 이름 패턴: reservationcancellation,실행 미검증
+NAV,N473,`feat.reservationguests.nav`,A07,정적 기능 후보,정적 이름 패턴: reservationguests,실행 미검증
+NAV,N474,`feat.reservations.nav`,C06 C18,정적 기능 후보,정적 이름 패턴: reservations,실행 미검증
+NAV,N475,`feat.reservations.pass.nav`,C06 C18,정적 기능 후보,정적 이름 패턴: reservations,실행 미검증
+NAV,N476,`feat.retractrequesttobook.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N477,`feat.reviewdispute.nav`,I05 I07,정적 기능 후보,정적 이름 패턴: aircover|reviewdispute,실행 미검증
+NAV,N478,`feat.reviews.nav`,B10,정적 기능 후보,정적 이름 패턴: listing_review|reviews\.nav,실행 미검증
+NAV,N479,`feat.rive.sandbox.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N480,`feat.roomeditor.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N481,`feat.sbui.codelab.nav`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+NAV,N482,`feat.sbui.debug.sandbox.nav`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+NAV,N483,`feat.screenshotbugreport.permission.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N484,`feat.seamlessentry.checkouttimelineprototype.nav`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+NAV,N485,`feat.seamlessentry.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N486,`feat.serviceeditor.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N487,`feat.settings.debug.nav`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+NAV,N488,`feat.settings.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N489,`feat.setup.abouthost.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N490,`feat.setup.agenda.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N491,`feat.setup.categorypicker.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N492,`feat.setup.celebration.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N493,`feat.setup.legal.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N494,`feat.setup.location.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N495,`feat.setup.media.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N496,`feat.setup.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N497,`feat.setup.offeringagendaitems.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N498,`feat.setup.offerings.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N499,`feat.setup.pricing.nav`,G10,정적 기능 후보,정적 이름 패턴: listingeditor.*(?:pricing|price)|hostsettings.*pricing|setup.*pricing,실행 미검증
+NAV,N500,`feat.setup.review.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N501,`feat.setup.smart.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N502,`feat.setup.titledescription.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N503,`feat.setup.whatsincluded.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N504,`feat.shaderplayground.nav`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+NAV,N505,`feat.shareablepopovers.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N506,`feat.sharing.customized.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N507,`feat.sharing.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N508,`feat.showkasebrowser.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N509,`feat.socialsharing.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N510,`feat.splashscreen.nav`,K01,정적 기능 후보,정적 이름 패턴: splashscreen|splash_screen,실행 미검증
+NAV,N511,`feat.stampmanagement.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N512,`feat.suggesteddoorcode.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N513,`feat.superhost.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N514,`feat.superhosthub.incentives.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N515,`feat.superhosthub.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N516,`feat.taxdocumentdetails.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N517,`feat.termsofservice.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N518,`feat.tpoint.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N519,`feat.travelinsurance.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N520,`feat.trio.codelab.solution.nav`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+NAV,N521,`feat.trioplayground.interop.nav`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+NAV,N522,`feat.trioplayground.nav`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+NAV,N523,`feat.tripsprivacysettings.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N524,`feat.tripstabmap.nav`,C11,정적 기능 후보,정적 이름 패턴: journey.*map|tripstabmap,실행 미검증
+NAV,N525,`feat.trust.dev.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N526,`feat.trust.inappcalling.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N527,`feat.trust.messaging.nav`,E14,정적 기능 후보,정적 이름 패턴: trust.*messaging,실행 미검증
+NAV,N528,`feat.trust.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N529,`feat.trust.trio.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N530,`feat.unified.cancellations.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N531,`feat.unifiedotp.nav`,F04,정적 기능 후보,정적 이름 패턴: otp|oob_challenge|phoneverification,실행 미검증
+NAV,N532,`feat.userinputforms.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N533,`feat.videosequenceplayerdemo.nav`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+NAV,N534,`feat.vishing.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N535,`feat.webview.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N536,`feat.whatyouwilldo.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N537,`feat.wifidetails.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+NAV,N538,`feat.wishlist.nux.nav`,D02,정적 기능 후보,정적 이름 패턴: pick_wishlist|pickwishlist|wishlist\.nux,실행 미검증
+NAV,N539,`feat.wishlistdetails.nav`,D03,정적 기능 후보,정적 이름 패턴: wishlist.*(?:map|details),실행 미검증
+NAV,N540,`feat.wishlistdetails.rename.nav`,D04,정적 기능 후보,정적 이름 패턴: wishlistdetails.*rename,실행 미검증
+NAV,N541,`feat.yourselection.nav`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M001,`com.airbnb.android.feat.splashscreen.SplashScreenActivity`,K01,정적 기능 후보,정적 이름 패턴: splashscreen|splash_screen,실행 미검증
+ACTIVITY,M002,`com.airbnb.android.activities.MainActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M003,`com.airbnb.android.lib.deeplinks.activities.DeepLinkEntryActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M004,`com.airbnb.android.feat.googlecalendarconnect.GoogleCalendarConnectActivity`,G15,정적 기능 후보,정적 이름 패턴: googlecalendarconnect|calendarconnect|importedcalendar,실행 미검증
+ACTIVITY,M005,`com.airbnb.android.feat.helpcenter.activity.HelpArticleWebViewActivity`,I01,정적 기능 후보,정적 이름 패턴: helpcenter|help_article|helparticle,실행 미검증
+ACTIVITY,M006,`com.airbnb.android.feat.helpcenter.activity.HelpArticleWebViewContextSheetActivity`,I01,정적 기능 후보,정적 이름 패턴: helpcenter|help_article|helparticle,실행 미검증
+ACTIVITY,M007,`com.airbnb.android.lib.messaging.foundation.ui.sharecontent.MessagingSharingContentEntryPointActivity`,E02 E10,정적 기능 후보,정적 이름 패턴: messaging.*thread|messaging.*sharecontent,실행 미검증
+ACTIVITY,M008,`com.airbnb.android.feat.reservations.ReservationParentActivity`,C06 C07,정적 기능 후보,정적 이름 패턴: hostreservation|reservationparent|generic_reservation,실행 미검증
+ACTIVITY,M009,`com.airbnb.android.lib.explore.deeplinks.activities.SearchIntentActivity`,A04 A05,정적 기능 후보,정적 이름 패턴: explore.*stayssearch|searchintentactivity|search_input,실행 미검증
+ACTIVITY,M010,`com.airbnb.android.feat.internal.screenshotbugreporter.activities.BugReportEntryActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M011,`com.airbnb.android.feat.checkout.payments.activities.PaymentOptionsActivity`,C14 H02,정적 기능 후보,정적 이름 패턴: checkout.*(?:payment|pricing)|pricingbreakdown,실행 미검증
+ACTIVITY,M012,`com.airbnb.android.lib.checkout.futurecheckout.CheckoutActivity`,C13 C14 C15,정적 기능 후보,정적 이름 패턴: checkout,실행 미검증
+ACTIVITY,M013,`com.airbnb.android.feat.homescreen.HomeActivity`,A01,정적 기능 후보,정적 이름 패턴: homescreen|homeactivity,실행 미검증
+ACTIVITY,M014,`com.airbnb.android.feat.immersivevideo.ImmersiveVideoActivity`,B05,정적 기능 후보,정적 이름 패턴: immersivevideo|detail_photo_video,실행 미검증
+ACTIVITY,M015,`com.airbnb.android.feat.luxury.activities.LuxMessageActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M016,`com.airbnb.android.feat.luxury.activities.LuxBillingActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M017,`com.airbnb.android.feat.businesstravel.activities.TravelManagerOnboardingActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M018,`com.airbnb.android.feat.payments.products.newquickpay.PaymentRedirectWebViewActivity`,H01 H02,정적 기능 후보,정적 이름 패턴: payments|payment_sheet,실행 미검증
+ACTIVITY,M019,`com.airbnb.android.feat.sharing.ui.ShareActivity`,D06,정적 기능 후보,정적 이름 패턴: shareactivity|share_preview|kakaoshare,실행 미검증
+ACTIVITY,M020,`com.airbnb.android.feat.sharing.customized.kakao.KakaoShareDeepLinkActivity`,D06,정적 기능 후보,정적 이름 패턴: shareactivity|share_preview|kakaoshare,실행 미검증
+ACTIVITY,M021,`com.airbnb.android.feat.airlock.mvrx.AirlockActivity2`,I06 I09,정적 기능 후보,정적 이름 패턴: airlock|enforcement,실행 미검증
+ACTIVITY,M022,`com.airbnb.android.feat.airlock.AirlockWebViewActivity`,I06 I09,정적 기능 후보,정적 이름 패턴: airlock|enforcement,실행 미검증
+ACTIVITY,M023,`com.airbnb.android.feat.airlock.mvrx.TestAirlockLoaderActivity`,I06 I09,정적 기능 후보,정적 이름 패턴: airlock|enforcement,실행 미검증
+ACTIVITY,M024,`com.airbnb.android.feat.alipay.AlipayDeepLinkActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M025,`com.alipay.sdk.app.H5PayActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M026,`com.alipay.sdk.app.H5AuthActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M027,`com.airbnb.android.feat.payments.bnpl.KlarnaActivity`,H01 H02,정적 기능 후보,정적 이름 패턴: payments|payment_sheet,실행 미검증
+ACTIVITY,M028,`com.airbnb.android.feat.razorpay.RazorpayActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M029,`com.airbnb.android.feat.fov.FOVActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M030,`com.airbnb.android.feat.fov.imagecapture.FOVImageCaptureActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M031,`com.airbnb.android.feat.fov.korearedirect.KoreaRedirectSubmissionActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M032,`com.airbnb.android.lib.navigation.payments.PaymentsTransparentMvRxActivity`,H01 H02,정적 기능 후보,정적 이름 패턴: payments|payment_sheet,실행 미검증
+ACTIVITY,M033,`com.airbnb.android.lib.payments.threedsecure.PaymentsInvisibleMvRxActivity`,H01 H02,정적 기능 후보,정적 이름 패턴: payments|payment_sheet,실행 미검증
+ACTIVITY,M034,`com.airbnb.android.lib.payments.threedsecure.Adyen3DSChromeTabActivity`,H01 H02,정적 기능 후보,정적 이름 패턴: payments|payment_sheet,실행 미검증
+ACTIVITY,M035,`com.airbnb.android.lib.payouts.RedirectWebViewActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M036,`com.airbnb.android.feat.pickwishlist.NewPickWishlistActivity`,D02,정적 기능 후보,정적 이름 패턴: pick_wishlist|pickwishlist|wishlist\.nux,실행 미검증
+ACTIVITY,M037,`com.airbnb.android.feat.reservations.pass.ReservationGoogleWalletActivity`,C06 C18,정적 기능 후보,정적 이름 패턴: reservations,실행 미검증
+ACTIVITY,M038,`com.airbnb.android.lib.payments.mst.MSTRedirectPayWebViewActivity`,H01 H02,정적 기능 후보,정적 이름 패턴: payments|payment_sheet,실행 미검증
+ACTIVITY,M039,`com.airbnb.android.lib.payments.mst.MSTRedirectCustomTabActivity`,H01 H02,정적 기능 후보,정적 이름 패턴: payments|payment_sheet,실행 미검증
+ACTIVITY,M040,`com.airbnb.android.lib.payments.mst.MSTRedirectDeepLinkStubActivity`,H01 H02,정적 기능 후보,정적 이름 패턴: payments|payment_sheet,실행 미검증
+ACTIVITY,M041,`com.airbnb.android.lib.payments.mst.MSTRedirectNezhaTrampolineActivity`,H01 H02,정적 기능 후보,정적 이름 패턴: payments|payment_sheet,실행 미검증
+ACTIVITY,M042,`com.airbnb.android.feat.communitycommitment.CommunityCommitmentContextSheetActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M043,`com.airbnb.android.feat.membership.mvrx.AppleCallbackActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M044,`com.airbnb.android.feat.membership.mvrx.AppleCallbackWebviewActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M045,`com.airbnb.android.feat.membership.oauth.ExpiredOauthTokenActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M046,`com.airbnb.android.feat.designsystem.videoplayer.DlsVideoPlayerActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M047,`com.airbnb.android.lib.travel.accountmodemanager.ModeSwitchActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M048,`com.airbnb.android.feat.identity.legacy.ReviewYourAccountWebViewActivity`,F06,정적 기능 후보,정적 이름 패턴: profilephotoverification|identity,실행 미검증
+ACTIVITY,M049,`com.airbnb.android.feat.imageviewer.ImageViewerActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M050,`com.airbnb.android.feat.notificationcenter.NotificationCenterActivity`,F13 E15,정적 기능 후보,정적 이름 패턴: notification,실행 미검증
+ACTIVITY,M051,`com.airbnb.android.feat.settings.SettingsActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M052,`com.theartofdev.edmodo.cropper.CropImageActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M053,`com.google.android.gms.oss.licenses.OssLicensesMenuActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M054,`com.google.android.gms.oss.licenses.OssLicensesActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M055,`com.airbnb.android.feat.settings.debug.e2elogin.E2eLoginActivity`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+ACTIVITY,M056,`com.airbnb.android.feat.settings.debug.trebuchetlink.TrebuchetLinkActivity`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+ACTIVITY,M057,`net.openid.appauth.RedirectUriReceiverActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M058,`com.airbnb.android.feat.tpoint.TpointYahooConnectWebViewActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M059,`com.airbnb.android.feat.trust.contextsheets.TrustContextSheetActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M060,`com.airbnb.android.feat.webview.activities.WebViewActivityTransitional`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M061,`com.airbnb.android.wxapi.WXEntryActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M062,`com.airbnb.android.development.wxapi.WXEntryActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M063,`com.airbnb.android.host.wxapi.WXEntryActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M064,`com.airbnb.android.host.development.wxapi.WXEntryActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M065,`com.airbnb.android.wxapi.WXPayEntryActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M066,`com.nhn.android.naverlogin.ui.OAuthCustomTabActivity`,F02,정적 기능 후보,정적 이름 패턴: login|sign_in|signin,실행 미검증
+ACTIVITY,M067,`com.kakao.sdk.auth.AuthCodeHandlerActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M068,`com.airbnb.android.feat.groceryintegrations.webview.uber.auth.UberAuthenticationCallbackActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M069,`com.airbnb.android.lib.deeplinks.activities.RedirectableDeepLinkEntryActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M070,`com.airbnb.android.lib.deeplinks.activities.DeepLinkRegressionTestingActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M071,`com.airbnb.android.lib.webview.WebViewActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M072,`com.airbnb.android.lib.singular.SingularDeeplinkActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M073,`com.airbnb.android.lib.trust.inappcalling.IncomingCallAnswerActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M074,`com.airbnb.android.feat.inappcalling.InAppCallingActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M075,`com.airbnb.android.lib.smartlink.SmartLinkHandlerActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M076,`com.airbnb.android.lib.wechat.activities.WechatMiniappActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M077,`com.airbnb.android.lib.legacysharedui.activities.TransparentActionBarActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M078,`com.airbnb.n2.comp.browser.DLSComponentBrowserActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M079,`com.tencent.tauth.AuthActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M080,`com.tencent.connect.common.AssistActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M081,`com.airbnb.android.lib.legacy.classregistry.ClassNotFoundDebugActivity`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+ACTIVITY,M082,`com.airbnb.android.lib.trio.TrioActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M083,`com.airbnb.android.lib.trio.TransparentTrioActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M084,`com.airbnb.android.lib.mvrx.MvRxActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M085,`com.airbnb.android.lib.mvrx.TransparentMvRxActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M086,`com.airbnb.android.lib.mvrx.MvRxActivityForNotification`,F13 E15,정적 기능 후보,정적 이름 패턴: notification,실행 미검증
+ACTIVITY,M087,`com.airbnb.android.lib.dls19.spatialmodel.contextsheet.ContextSheetMvrxActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M088,`com.airbnb.android.lib.dls19.spatialmodel.popover.PopoverMvrxActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M089,`com.airbnb.android.lib.airactivity.activities.AutoAirActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M090,`com.airbnb.android.lib.airactivity.activities.AutoFragmentActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M091,`com.airbnb.android.lib.airactivity.activities.ModalActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M092,`com.braintreepayments.api.threedsecure.ThreeDSecureActivity`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+ACTIVITY,M093,`com.linecorp.linesdk.openchat.ui.CreateOpenChatActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M094,`com.linecorp.linesdk.auth.internal.LineAuthenticationActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M095,`com.linecorp.linesdk.auth.internal.LineAuthenticationCallbackActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M096,`com.braintreepayments.api.googlepay.GooglePayActivity`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+ACTIVITY,M097,`com.stripe.android.financialconnections.lite.FinancialConnectionsSheetLiteRedirectActivity`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+ACTIVITY,M098,`com.stripe.android.financialconnections.lite.FinancialConnectionsSheetLiteActivity`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+ACTIVITY,M099,`com.klarna.mobile.sdk.activity.KlarnaRedirectReceiverActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M100,`com.klarna.mobile.sdk.activity.KlarnaRedirectBridgeActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M101,`com.klarna.mobile.sdk.activity.KlarnaAuthenticationRedirectReceiverActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M102,`com.klarna.mobile.sdk.activity.KlarnaReturnReceiverActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M103,`com.airbnb.android.photopicker.PhotoPickerActivity`,G06 K07,정적 기능 후보,정적 이름 패턴: photopicker|photo_picker|media_picker,실행 미검증
+ACTIVITY,M104,`androidx.credentials.playservices.HiddenActivity`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+ACTIVITY,M105,`androidx.credentials.playservices.IdentityCredentialApiHiddenActivity`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+ACTIVITY,M106,`net.openid.appauth.AuthorizationManagementActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M107,`co.datadome.sdk.ChallengeActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M108,`com.airbnb.android.showkase.ui.ShowkaseBrowserActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M109,`com.google.mlkit.vision.codescanner.internal.GmsBarcodeScanningDelegateActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M110,`com.razorpay.CheckoutActivity`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+ACTIVITY,M111,`com.razorpay.MagicXActivity`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+ACTIVITY,M112,`com.google.android.gms.auth.api.signin.internal.SignInHubActivity`,F02,정적 기능 후보,정적 이름 패턴: login|sign_in|signin,실행 미검증
+ACTIVITY,M113,`com.google.android.gms.common.api.GoogleApiActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M114,`androidx.compose.ui.tooling.PreviewActivity`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+ACTIVITY,M115,`com.arkoselabs.sdk.activities.ShowEnforcementActivity`,I06 I09,정적 기능 후보,정적 이름 패턴: airlock|enforcement,실행 미검증
+ACTIVITY,M116,`com.iap.cashier.core.PaymentSheetActivity`,H01 H02,정적 기능 후보,정적 이름 패턴: payments|payment_sheet,실행 미검증
+ACTIVITY,M117,`com.jakewharton.processphoenix.PhoenixActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M118,`com.nhn.android.naverlogin.ui.OAuthLoginActivity`,F02,정적 기능 후보,정적 이름 패턴: login|sign_in|signin,실행 미검증
+ACTIVITY,M119,`com.nhn.android.naverlogin.ui.OAuthLoginInAppBrowserActivity`,F02,정적 기능 후보,정적 이름 패턴: login|sign_in|signin,실행 미검증
+ACTIVITY,M120,`com.kakao.sdk.auth.TalkAuthCodeActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M121,`com.kakao.sdk.auth.AppsHandlerActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M122,`com.kakao.sdk.user.LoginBridgeActivity`,F02,정적 기능 후보,정적 이름 패턴: login|sign_in|signin,실행 미검증
+ACTIVITY,M123,`com.cardinalcommerce.shared.cs.userinterfaces.ChallengeHTMLView`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M124,`com.cardinalcommerce.shared.cs.userinterfaces.ChallengeNativeView`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M125,`com.google.android.play.core.common.PlayCoreDialogWrapperActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M126,`com.airbnb.android.feat.nestedlistings.NestedListingsActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M127,`com.airbnb.android.feat.seamlessentry.SeamlessEntrySetupFlowActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M128,`com.airbnb.android.feat.clicktocall.activity.CallActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M129,`com.airbnb.android.feat.clicktocall.activity.CallBubbleActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M130,`com.airbnb.android.feat.eventviewer.ui.EventViewerActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증
+ACTIVITY,M131,`com.stripe.android.view.PaymentAuthWebViewActivity`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+ACTIVITY,M132,`com.stripe.android.view.PaymentRelayActivity`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+ACTIVITY,M133,`com.stripe.android.payments.StripeBrowserLauncherActivity`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+ACTIVITY,M134,`com.stripe.android.payments.StripeBrowserProxyReturnActivity`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+ACTIVITY,M135,`com.stripe.android.payments.core.authentication.threeds2.Stripe3ds2TransactionActivity`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+ACTIVITY,M136,`com.stripe.android.googlepaylauncher.GooglePayLauncherActivity`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+ACTIVITY,M137,`com.stripe.android.googlepaylauncher.GooglePayPaymentMethodLauncherActivity`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+ACTIVITY,M138,`com.stripe.android.payments.paymentlauncher.PaymentLauncherConfirmationActivity`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+ACTIVITY,M139,`com.stripe.android.payments.bankaccount.ui.CollectBankAccountActivity`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+ACTIVITY,M140,`com.stripe.android.challenge.PassiveChallengeActivity`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+ACTIVITY,M141,`com.stripe.android.challenge.warmer.activity.PassiveChallengeWarmerActivity`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+ACTIVITY,M142,`com.stripe.android.financialconnections.FinancialConnectionsSheetRedirectActivity`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+ACTIVITY,M143,`com.stripe.android.financialconnections.FinancialConnectionsSheetActivity`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+ACTIVITY,M144,`com.stripe.android.financialconnections.ui.FinancialConnectionsSheetNativeActivity`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+ACTIVITY,M145,`com.stripe.android.stripe3ds2.views.ChallengeActivity`,,기술·SDK·개발 구성 검토,명칭 기반 보조 구성 후보,실행 미검증
+ACTIVITY,M146,`com.regula.common.CameraPermissionsActivity`,,정확한 기능 대응 보류,이름만으로 화면 특정 불가,실행 미검증

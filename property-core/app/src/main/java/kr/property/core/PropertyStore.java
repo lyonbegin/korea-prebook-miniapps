@@ -5,7 +5,7 @@ import android.database.sqlite.*;
 import java.util.*;
 import java.time.*;
 public final class PropertyStore extends SQLiteOpenHelper {
- public PropertyStore(Context c){super(c,"property-lab.db",null,3);setWriteAheadLoggingEnabled(true);}
+ public PropertyStore(Context c){super(c,"property-lab.db",null,4);setWriteAheadLoggingEnabled(true);}
  @Override public void onConfigure(SQLiteDatabase d){d.setForeignKeyConstraintsEnabled(true);}
  @Override public void onCreate(SQLiteDatabase d){
   d.execSQL("CREATE TABLE listing(id INTEGER PRIMARY KEY,owner TEXT NOT NULL,landlord TEXT,kind TEXT CHECK(kind IN ('HOME','SHOP')),region TEXT NOT NULL,title TEXT NOT NULL,deposit INTEGER CHECK(deposit>=0),rent INTEGER CHECK(rent>=0),status TEXT NOT NULL DEFAULT 'DRAFT')");
@@ -24,10 +24,16 @@ public final class PropertyStore extends SQLiteOpenHelper {
   d.execSQL("CREATE TABLE report(id INTEGER PRIMARY KEY,listing INTEGER REFERENCES listing(id),author TEXT,category TEXT,body TEXT,state TEXT)");
   createMedia(d);
   createHandover(d);
+  addAvailabilitySchema(d);
  }
  private void createMedia(SQLiteDatabase d){d.execSQL("CREATE TABLE IF NOT EXISTS media(id INTEGER PRIMARY KEY,listing INTEGER NOT NULL REFERENCES listing(id),kind TEXT NOT NULL CHECK(kind IN ('PHOTO','FLOORPLAN','VIDEO')),label TEXT NOT NULL,path TEXT NOT NULL,UNIQUE(listing,path))");}
  private void createHandover(SQLiteDatabase d){d.execSQL("CREATE TABLE IF NOT EXISTS handover(id INTEGER PRIMARY KEY,listing INTEGER NOT NULL REFERENCES listing(id),kind TEXT NOT NULL CHECK(kind IN ('RIGHTS','EQUIPMENT','FIXTURE')),title TEXT NOT NULL,amount INTEGER NOT NULL CHECK(amount>=0),details TEXT NOT NULL)");}
- @Override public void onUpgrade(SQLiteDatabase d,int a,int b){if(a>=1&&a<b&&b==3){if(a<2)createMedia(d);createHandover(d);return;}if(a==1&&b==2){createMedia(d);return;}throw new IllegalStateException("no migration");}
+ private void addAvailabilitySchema(SQLiteDatabase d){d.execSQL("ALTER TABLE listing ADD COLUMN available_from TEXT");d.execSQL("ALTER TABLE listing ADD COLUMN minimum_months INTEGER");d.execSQL("ALTER TABLE listing ADD COLUMN max_people INTEGER");d.execSQL("ALTER TABLE listing ADD COLUMN usage TEXT");d.execSQL("ALTER TABLE visit ADD COLUMN method TEXT NOT NULL DEFAULT 'IN_PERSON'");d.execSQL("CREATE TABLE IF NOT EXISTS listing_view(id INTEGER PRIMARY KEY,listing INTEGER REFERENCES listing(id),actor TEXT NOT NULL)");}
+ @Override public void onUpgrade(SQLiteDatabase d,int a,int b){if(a<2&&b>=2)createMedia(d);if(a<3&&b>=3)createHandover(d);if(a<4&&b>=4)addAvailabilitySchema(d);}
+ public void setAvailability(long l,String actor,String date,long months,long people,String usage){owner(l,actor);LocalDate.parse(date);need(months>0&&people>0,"기간/인원");db().execSQL("UPDATE listing SET available_from=?,minimum_months=?,max_people=?,usage=? WHERE id=?",new Object[]{date,months,people,clean(usage),l});}
+ public List<Long> searchAvailability(String kind,String region,long maxDeposit,long maxRent,Map<String,String> conditions,String date,long months,long people,String usage){if(!date.isEmpty())LocalDate.parse(date);need(months>=0&&people>=0,"기간/인원");List<Long> result=new ArrayList<>();for(long id:search(kind,region,maxDeposit,maxRent,conditions)){String available=value("SELECT available_from FROM listing WHERE id=?",s(id));if(!date.isEmpty()&&(available==null||available.compareTo(date)>0))continue;if(months>0&&(number("SELECT minimum_months FROM listing WHERE id=?",s(id))==0||number("SELECT minimum_months FROM listing WHERE id=?",s(id))>months))continue;if(people>0&&number("SELECT max_people FROM listing WHERE id=?",s(id))<people)continue;String use=value("SELECT usage FROM listing WHERE id=?",s(id));if(!usage.isEmpty()&&(use==null||!use.contains(usage)))continue;result.add(id);}return result;}
+ public void recordView(long id,String actor){publicListing(id);insert("listing_view",new String[]{"listing","actor"},id,clean(actor));}
+
  public long addHandover(long l,String actor,String kind,String title,long amount,String details){owner(l,actor);need("SHOP".equals(value("SELECT kind FROM listing WHERE id=?",s(l))),"commercial only");need(Arrays.asList("RIGHTS","EQUIPMENT","FIXTURE").contains(kind)&&amount>=0,"invalid item");return insert("handover",new String[]{"listing","kind","title","amount","details"},l,kind,clean(title),amount,clean(details));}
  public void removeHandover(long item,String actor){long l=number("SELECT listing FROM handover WHERE id=?",s(item));owner(l,actor);db().execSQL("DELETE FROM handover WHERE id=?",new Object[]{item});}
 
@@ -55,7 +61,8 @@ public final class PropertyStore extends SQLiteOpenHelper {
  public long slot(long id,String user,String at){owner(id,user);need(Instant.parse(at).isAfter(Instant.now()),"past");return insert("slot",new String[]{"listing","at"},id,at);}
  private long slotListing(long slot){long id=number("SELECT listing FROM slot WHERE id=?",s(slot));need(id>0,"unknown slot");return id;}
  public void blockSlot(long slot,String user){SQLiteDatabase d=db();d.beginTransaction();try{owner(slotListing(slot),user);need(number("SELECT COUNT(*) FROM visit WHERE slot=? AND state IN ('REQUESTED','CONFIRMED')",s(slot))==0,"active visit");d.execSQL("UPDATE slot SET blocked=1 WHERE id=?",new Object[]{slot});d.setTransactionSuccessful();}finally{d.endTransaction();}}
- public long requestVisit(long slot,String user){SQLiteDatabase d=db();d.beginTransaction();try{publicListing(slotListing(slot));need(number("SELECT blocked FROM slot WHERE id=?",s(slot))==0,"blocked");need(Instant.parse(value("SELECT at FROM slot WHERE id=?",s(slot))).isAfter(Instant.now()),"past");long result=insert("visit",new String[]{"slot","requester","state"},slot,clean(user),"REQUESTED");d.setTransactionSuccessful();return result;}finally{d.endTransaction();}}
+ public long requestVisit(long slot,String user){return requestVisit(slot,user,"IN_PERSON");}
+ public long requestVisit(long slot,String user,String method){need(Arrays.asList("IN_PERSON","VIDEO","PHONE").contains(method),"visit method");SQLiteDatabase d=db();d.beginTransaction();try{publicListing(slotListing(slot));need(number("SELECT blocked FROM slot WHERE id=?",s(slot))==0,"blocked");need(Instant.parse(value("SELECT at FROM slot WHERE id=?",s(slot))).isAfter(Instant.now()),"past");long result=insert("visit",new String[]{"slot","requester","state","method"},slot,clean(user),"REQUESTED",method);d.setTransactionSuccessful();return result;}finally{d.endTransaction();}}
  private long visitListing(long v){return number("SELECT s.listing FROM visit v JOIN slot s ON s.id=v.slot WHERE v.id=?",s(v));}
  public void acceptVisit(long v,String owner){owner(visitListing(v),owner);need("REQUESTED".equals(value("SELECT state FROM visit WHERE id=?",s(v))),"invalid state");db().execSQL("UPDATE visit SET state='CONFIRMED' WHERE id=?",new Object[]{v});}
  public void cancelVisit(long v,String actor,String reason){need(actor.equals(value("SELECT requester FROM visit WHERE id=?",s(v)))||actor.equals(value("SELECT owner FROM listing WHERE id=?",s(visitListing(v)))),"denied");need(Arrays.asList("REQUESTED","CONFIRMED").contains(value("SELECT state FROM visit WHERE id=?",s(v))),"invalid state");db().execSQL("UPDATE visit SET state='CANCELLED',reason=? WHERE id=?",new Object[]{clean(reason),v});}
