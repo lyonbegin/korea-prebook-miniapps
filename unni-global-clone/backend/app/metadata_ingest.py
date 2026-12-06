@@ -8,6 +8,7 @@ import json
 import logging
 import re
 from datetime import datetime, timezone
+from pathlib import Path
 from html import unescape
 
 from bs4 import BeautifulSoup
@@ -343,3 +344,595 @@ async def ingest_public_metadata(pool,path,query,body):
           ON CONFLICT(source_key) DO UPDATE SET observed_at=EXCLUDED.observed_at""",
           kind+":"+identifier,kind,identifier,"https://unni.app"+path,now)
     return {"type":kind,"id":identifier}
+
+
+def snapshot_decimal(value):
+    """Parse a numeric value from the already-saved public catalog snapshot."""
+    if value is None or isinstance(value, bool):
+        return None
+    if isinstance(value, (int, float)):
+        return float(value)
+    match = re.search(r"-?\d[\d,]*(?:\.\d+)?", str(value))
+    if not match:
+        return None
+    try:
+        return float(match.group(0).replace(",", ""))
+    except ValueError:
+        return None
+
+
+def snapshot_count(value):
+    if value is None:
+        return None
+    if isinstance(value, int) and not isinstance(value, bool):
+        return value
+    digits = re.sub(r"\D", "", str(value))
+    return int(digits) if digits else None
+
+
+def snapshot_jsonld_objects(value):
+    """Read concatenated schema.org JSON-LD objects embedded in saved page text."""
+    if not isinstance(value, str) or '"@context":"https://schema.org"' not in value:
+        return []
+    decoder = json.JSONDecoder()
+    marker = '"@context":"https://schema.org"'
+    objects = []
+    seen = set()
+    position = 0
+    while True:
+        marker_at = value.find(marker, position)
+        if marker_at < 0:
+            break
+        start = value.rfind("{", 0, marker_at + 1)
+        if start < 0:
+            position = marker_at + len(marker)
+            continue
+        try:
+            obj, end = decoder.raw_decode(value, start)
+        except (ValueError, TypeError):
+            position = marker_at + len(marker)
+            continue
+        if isinstance(obj, dict) and obj.get("@context") == "https://schema.org":
+            identity = (str(obj.get("@type")), str(obj.get("@id") or obj.get("name") or ""))
+            if identity not in seen:
+                seen.add(identity)
+                objects.append(obj)
+        position = max(end, marker_at + len(marker))
+    return objects
+
+
+def _snapshot_walk_strings(value):
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, dict):
+        for child in value.values():
+            yield from _snapshot_walk_strings(child)
+    elif isinstance(value, list):
+        for child in value:
+            yield from _snapshot_walk_strings(child)
+
+
+def _snapshot_types(obj):
+    value = obj.get("@type")
+    return set(value if isinstance(value, list) else [value])
+
+
+def _snapshot_id_from_url(url, kind):
+    if not isinstance(url, str):
+        return None
+    match = re.search(r"/(?:us/)?"+re.escape(kind)+r"/(\d+)(?:[/?#]|$)", url)
+    return match.group(1) if match else None
+
+
+def _snapshot_datetime(value):
+    if isinstance(value, datetime):
+        return value if value.tzinfo else value.replace(tzinfo=timezone.utc)
+    if value:
+        try:
+            parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+            return parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
+        except (ValueError, TypeError):
+            pass
+    return datetime.now(timezone.utc)
+
+
+def _snapshot_media_url(value):
+    if not isinstance(value, str) or not value.strip():
+        return None, None
+    value = value.strip()
+    if value.startswith(("https://", "http://")):
+        return value, None
+    if value.startswith("/"):
+        return "https://lyonbegin.github.io" + value, value
+    return None, None
+
+
+async def _snapshot_insert_media(conn, entity_type, entity_id, values):
+    inserted = 0
+    seen = set()
+    for value in values or []:
+        url, storage_path = _snapshot_media_url(value)
+        if not url or url in seen:
+            continue
+        seen.add(url)
+        await conn.execute(
+            """INSERT INTO unni_clone.media_assets
+               (entity_type,original_entity_id,source_url,license_status,storage_path)
+               VALUES($1,$2,$3,'unverified',$4)
+               ON CONFLICT(entity_type,original_entity_id,source_url) DO NOTHING""",
+            entity_type, str(entity_id), url, storage_path,
+        )
+        inserted += 1
+    return inserted
+
+
+async def _snapshot_provenance(conn, entity_type, entity_id, observed_at):
+    canonical_url = "https://unni.app/us/" + entity_type + "/" + str(entity_id)
+    await conn.execute(
+        """INSERT INTO unni_clone.source_provenance
+           (source_key,entity_type,original_entity_id,canonical_url,
+            reviewed_permission,observed_at,notes)
+           VALUES($1,$2,$3,$4,'not_reviewed',$5,$6)
+           ON CONFLICT(source_key) DO NOTHING""",
+        "saved-pages:" + entity_type + ":" + str(entity_id),
+        entity_type, str(entity_id), canonical_url, observed_at,
+        "Imported from the existing GitHub Pages catalog snapshot; public factual metadata only",
+    )
+
+
+async def _snapshot_upsert_hospital(conn, hospital_id, name, observed_at,
+                                    address=None, city=None, rating=None,
+                                    review_count=None, attributes=None):
+    if not hospital_id or not name:
+        return
+    source_url = "https://unni.app/us/hospitals/" + str(hospital_id)
+    attrs = dict(attributes or {})
+    attrs["saved_snapshot_observed_at"] = observed_at.isoformat()
+    await conn.execute(
+        """INSERT INTO unni_clone.hospitals
+           (original_hospital_id,name,source_url,city,address,public_rating,
+            public_review_count,attributes,fetched_at,rights_status)
+           VALUES($1,$2,$3,$4,$5,$6,$7,$8::jsonb,$9,'metadata_only')
+           ON CONFLICT(original_hospital_id) DO UPDATE SET
+             name=CASE WHEN trim(unni_clone.hospitals.name)=''
+                       THEN EXCLUDED.name ELSE unni_clone.hospitals.name END,
+             city=COALESCE(unni_clone.hospitals.city,EXCLUDED.city),
+             address=COALESCE(unni_clone.hospitals.address,EXCLUDED.address),
+             public_rating=COALESCE(unni_clone.hospitals.public_rating,EXCLUDED.public_rating),
+             public_review_count=COALESCE(unni_clone.hospitals.public_review_count,EXCLUDED.public_review_count),
+             attributes=unni_clone.hospitals.attributes || EXCLUDED.attributes,
+             fetched_at=COALESCE(unni_clone.hospitals.fetched_at,EXCLUDED.fetched_at)""",
+        str(hospital_id), str(name).strip(), source_url, city, address,
+        snapshot_decimal(rating), snapshot_count(review_count),
+        json.dumps(attrs, ensure_ascii=False), observed_at,
+    )
+
+
+async def _snapshot_upsert_event(conn, event_id, title, observed_at,
+                                 hospital_id=None, rating=None,
+                                 review_count=None, min_price=None,
+                                 attributes=None):
+    if not event_id or not title:
+        return
+    source_url = "https://unni.app/us/events/" + str(event_id)
+    attrs = dict(attributes or {})
+    attrs["saved_snapshot_observed_at"] = observed_at.isoformat()
+    await conn.execute(
+        """INSERT INTO unni_clone.events
+           (original_event_id,original_hospital_id,public_title,source_url,
+            public_rating,public_review_count,min_price,currency,
+            public_attributes,fetched_at,rights_status)
+           VALUES($1,$2,$3,$4,$5,$6,$7,'USD',$8::jsonb,$9,'metadata_only')
+           ON CONFLICT(original_event_id) DO UPDATE SET
+             original_hospital_id=COALESCE(unni_clone.events.original_hospital_id,EXCLUDED.original_hospital_id),
+             public_title=CASE
+               WHEN unni_clone.events.public_title ~* '^Event [0-9]+$'
+               THEN EXCLUDED.public_title ELSE unni_clone.events.public_title END,
+             public_rating=COALESCE(unni_clone.events.public_rating,EXCLUDED.public_rating),
+             public_review_count=COALESCE(unni_clone.events.public_review_count,EXCLUDED.public_review_count),
+             min_price=COALESCE(unni_clone.events.min_price,EXCLUDED.min_price),
+             public_attributes=unni_clone.events.public_attributes || EXCLUDED.public_attributes,
+             fetched_at=COALESCE(unni_clone.events.fetched_at,EXCLUDED.fetched_at)""",
+        str(event_id), str(hospital_id) if hospital_id else None,
+        str(title).strip(), source_url, snapshot_decimal(rating),
+        snapshot_count(review_count), snapshot_decimal(min_price),
+        json.dumps(attrs, ensure_ascii=False), observed_at,
+    )
+
+
+async def _snapshot_upsert_option(conn, event_id, option, observed_at):
+    index = snapshot_count(option.get("index")) or 1
+    source_key = str(event_id) + ":" + str(index)
+    prices = option.get("prices") if isinstance(option.get("prices"), dict) else {}
+    sale = snapshot_decimal(prices.get("salePrice"))
+    original = snapshot_decimal(prices.get("originalPrice"))
+    local = snapshot_decimal(prices.get("localPrice"))
+    discount = snapshot_decimal(prices.get("discountPercent"))
+    name = str(option.get("title") or ("Option " + str(index))).strip()
+    attrs = {
+        "source": "saved_pages_snapshot",
+        "attributes": option.get("attributes") if isinstance(option.get("attributes"), dict) else {},
+        "usdOriginalPrice": original,
+        "localKRW": local,
+        "discountPercent": discount,
+        "localCurrency": prices.get("localCurrency"),
+        "vatIncluded": prices.get("vatIncluded"),
+    }
+    await conn.execute(
+        """INSERT INTO unni_clone.event_options
+           (source_option_key,original_event_id,original_option_id,display_order,
+            public_name,local_price,currency,public_attributes,fetched_at,rights_status)
+           VALUES($1,$2,$3,$4,$5,$6,$7,$8::jsonb,$9,'metadata_only')
+           ON CONFLICT(source_option_key) DO UPDATE SET
+             original_option_id=COALESCE(unni_clone.event_options.original_option_id,EXCLUDED.original_option_id),
+             public_name=CASE
+               WHEN unni_clone.event_options.public_name ~* '^Option [0-9]+$'
+               THEN EXCLUDED.public_name ELSE unni_clone.event_options.public_name END,
+             local_price=COALESCE(unni_clone.event_options.local_price,EXCLUDED.local_price),
+             currency=COALESCE(unni_clone.event_options.currency,EXCLUDED.currency),
+             public_attributes=unni_clone.event_options.public_attributes || EXCLUDED.public_attributes,
+             fetched_at=COALESCE(unni_clone.event_options.fetched_at,EXCLUDED.fetched_at)""",
+        source_key, str(event_id),
+        str(option.get("sourceOptionId")) if option.get("sourceOptionId") else None,
+        index, name, sale, str(prices.get("currency") or "USD"),
+        json.dumps(attrs, ensure_ascii=False), observed_at,
+    )
+    return source_key, sale
+
+
+async def _snapshot_upsert_doctor(conn, doctor, fallback_hospital_id, observed_at):
+    doctor_id = _snapshot_id_from_url(doctor.get("@id"), "doctors")
+    name = str(doctor.get("name") or "").strip()
+    if not doctor_id or not name:
+        return None
+    works_for = doctor.get("worksFor") if isinstance(doctor.get("worksFor"), dict) else {}
+    hospital_id = _snapshot_id_from_url(works_for.get("@id"), "hospitals") or fallback_hospital_id
+    if hospital_id:
+        exists = await conn.fetchval(
+            "SELECT 1 FROM unni_clone.hospitals WHERE original_hospital_id=$1",
+            str(hospital_id),
+        )
+        if not exists:
+            await _snapshot_upsert_hospital(
+                conn, hospital_id, str(works_for.get("name") or ("Hospital " + str(hospital_id))),
+                observed_at,
+            )
+    aggregate = doctor.get("aggregateRating") if isinstance(doctor.get("aggregateRating"), dict) else {}
+    image = doctor.get("image")
+    attrs = {
+        "jobTitle": doctor.get("jobTitle"),
+        "medicalSpecialty": doctor.get("medicalSpecialty"),
+        "rating": snapshot_decimal(aggregate.get("ratingValue")),
+        "reviewCount": snapshot_count(aggregate.get("ratingCount")),
+        "image": image,
+        "saved_snapshot_observed_at": observed_at.isoformat(),
+    }
+    source_url = "https://unni.app/us/doctors/" + doctor_id
+    await conn.execute(
+        """INSERT INTO unni_clone.doctors
+           (original_doctor_id,original_hospital_id,display_name,source_url,
+            public_attributes,fetched_at,rights_status)
+           VALUES($1,$2,$3,$4,$5::jsonb,$6,'metadata_only')
+           ON CONFLICT(original_doctor_id) DO UPDATE SET
+             original_hospital_id=COALESCE(unni_clone.doctors.original_hospital_id,EXCLUDED.original_hospital_id),
+             display_name=CASE
+               WHEN unni_clone.doctors.display_name ~* '^(Doctor|Unknown)( [0-9]+)?$'
+               THEN EXCLUDED.display_name ELSE unni_clone.doctors.display_name END,
+             public_attributes=unni_clone.doctors.public_attributes || EXCLUDED.public_attributes,
+             fetched_at=COALESCE(unni_clone.doctors.fetched_at,EXCLUDED.fetched_at)""",
+        doctor_id, str(hospital_id) if hospital_id else None, name, source_url,
+        json.dumps(attrs, ensure_ascii=False), observed_at,
+    )
+    if image:
+        await _snapshot_insert_media(conn, "doctor", doctor_id, [image])
+    await _snapshot_provenance(conn, "doctors", doctor_id, observed_at)
+    return doctor_id
+
+
+async def ingest_saved_catalog_snapshot(pool, catalog_path, details_dir):
+    """Import the existing GitHub Pages snapshot into the existing UNNI PostgreSQL schema.
+
+    This is an offline import of already-saved catalog.json and details/*.json files.
+    It does not make requests to unni.app, launch a browser, or create a new collector.
+    """
+    catalog_file = Path(catalog_path)
+    details_root = Path(details_dir)
+    if not catalog_file.is_file():
+        raise FileNotFoundError("Saved catalog snapshot not found: " + str(catalog_file))
+    if not details_root.is_dir():
+        raise FileNotFoundError("Saved details directory not found: " + str(details_root))
+    catalog = json.loads(catalog_file.read_text(encoding="utf-8"))
+    observed_at = _snapshot_datetime(catalog.get("observedAt"))
+    base_items = list((catalog.get("items") or {}).values())
+    if not base_items:
+        base_items = list(catalog.get("events") or []) + list(catalog.get("hospitals") or [])
+    if not base_items:
+        raise ValueError("Saved catalog contains no item records")
+
+    detail_rows = []
+    missing_details = []
+    for route, relative_path in (catalog.get("details") or {}).items():
+        kind = str(route).strip("/").split("/", 1)[0]
+        if kind not in ("events", "hospitals"):
+            continue
+        relative = Path(str(relative_path))
+        if relative.is_absolute() or ".." in relative.parts:
+            missing_details.append(str(relative_path))
+            continue
+        path = details_root.parent / relative
+        if not path.is_file():
+            missing_details.append(str(relative_path))
+            continue
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except (ValueError, OSError):
+            missing_details.append(str(relative_path))
+            continue
+        detail_rows.append((kind, str(route).strip("/").split("/")[-1], payload, str(relative_path)))
+
+    if not detail_rows:
+        raise ValueError("No saved event/hospital detail JSON files were readable")
+
+    async with pool.acquire() as conn:
+        count_tables = (
+            "categories", "hospitals", "doctors", "events", "event_categories",
+            "event_options", "option_price_history", "media_assets", "source_provenance",
+        )
+        before = {}
+        for table in count_tables:
+            before[table] = await conn.fetchval("SELECT COUNT(*) FROM unni_clone." + table)
+
+        imported_events = set()
+        imported_hospitals = set()
+        imported_doctors = set()
+        imported_options = set()
+        imported_price_rows = 0
+        imported_category_links = 0
+        imported_media = 0
+        placeholder_options = 0
+        detail_event_count = 0
+        detail_hospital_count = 0
+
+        async with conn.transaction():
+            # First import the saved listing cards. This preserves all IDs and titles
+            # even when a detail JSON file was not part of the previous snapshot.
+            for item in base_items:
+                if not isinstance(item, dict):
+                    continue
+                kind = str(item.get("type") or "")
+                identifier = str(item.get("id") or "")
+                title = str(item.get("title") or "").strip()
+                if not identifier.isdigit() or not title:
+                    continue
+                if kind == "event":
+                    await _snapshot_upsert_event(
+                        conn, identifier, title, observed_at,
+                        rating=item.get("rating"), review_count=item.get("reviewCount"),
+                        min_price=item.get("price"),
+                        attributes={
+                            "saved_snapshot_path": item.get("path"),
+                            "saved_snapshot_image": item.get("image"),
+                            "source_record": "catalog_item",
+                        },
+                    )
+                    imported_events.add(identifier)
+                    imported_media += await _snapshot_insert_media(
+                        conn, "event", identifier, [item.get("image")],
+                    )
+                elif kind == "hospital":
+                    await _snapshot_upsert_hospital(
+                        conn, identifier, title, observed_at,
+                        rating=item.get("rating"), review_count=item.get("reviewCount"),
+                        attributes={
+                            "saved_snapshot_path": item.get("path"),
+                            "saved_snapshot_image": item.get("image"),
+                            "source_record": "catalog_item",
+                        },
+                    )
+                    imported_hospitals.add(identifier)
+                    imported_media += await _snapshot_insert_media(
+                        conn, "hospital", identifier, [item.get("image")],
+                    )
+
+            # Then import the 1:1 saved detail JSON files. They contain exact option
+            # IDs/prices and schema.org Physician records that were missed by the old
+            # HTML-only collection loop.
+            for kind, identifier, payload, relative_path in detail_rows:
+                entity_id = str(payload.get("id") or identifier)
+                if not entity_id.isdigit():
+                    continue
+                jsonld = []
+                seen_jsonld = set()
+                for text_value in _snapshot_walk_strings(payload):
+                    for obj in snapshot_jsonld_objects(text_value):
+                        identity = (str(obj.get("@type")), str(obj.get("@id") or obj.get("name") or ""))
+                        if identity not in seen_jsonld:
+                            seen_jsonld.add(identity)
+                            jsonld.append(obj)
+
+                if kind == "events":
+                    detail_event_count += 1
+                    clinic_rows = payload.get("hospitals") if isinstance(payload.get("hospitals"), list) else []
+                    clinic = clinic_rows[0] if clinic_rows and isinstance(clinic_rows[0], dict) else {}
+                    hospital_id = str(clinic.get("id") or "")
+                    clinic_name = str(clinic.get("title") or "").strip()
+                    if hospital_id.isdigit() and clinic_name:
+                        await _snapshot_upsert_hospital(
+                            conn, hospital_id, clinic_name, observed_at,
+                            address=(str(payload.get("clinicAddress") or "").strip() or None),
+                            attributes={"source_record": "saved_event_detail_reference"},
+                        )
+                        imported_hospitals.add(hospital_id)
+
+                    option_rows = payload.get("options") if isinstance(payload.get("options"), list) else []
+                    sale_prices = []
+                    for option in option_rows:
+                        if not isinstance(option, dict):
+                            continue
+                        key, sale = await _snapshot_upsert_option(conn, entity_id, option, observed_at)
+                        imported_options.add(key)
+                        if sale is not None:
+                            sale_prices.append(sale)
+
+                    await _snapshot_upsert_event(
+                        conn, entity_id, str(payload.get("pageTitle") or "").strip(),
+                        observed_at, hospital_id=hospital_id if hospital_id.isdigit() else None,
+                        rating=payload.get("rating"), review_count=payload.get("reviewCount"),
+                        min_price=min(sale_prices) if sale_prices else None,
+                        attributes={
+                            "saved_snapshot_detail_path": relative_path,
+                            "option_count": len(option_rows),
+                            "source_record": "saved_event_detail",
+                        },
+                    )
+                    imported_events.add(entity_id)
+                    imported_media += await _snapshot_insert_media(
+                        conn, "event", entity_id,
+                        list(payload.get("images") or []) +
+                        [((payload.get("detail") or {}).get("media") or {}).get("hero", {}).get("url")],
+                    )
+                    await _snapshot_provenance(conn, "events", entity_id, observed_at)
+
+                elif kind == "hospitals":
+                    detail_hospital_count += 1
+                    clinic = next((obj for obj in jsonld if "MedicalClinic" in _snapshot_types(obj)), {})
+                    address_obj = clinic.get("address") if isinstance(clinic.get("address"), dict) else {}
+                    geo = clinic.get("geo") if isinstance(clinic.get("geo"), dict) else {}
+                    aggregate = clinic.get("aggregateRating") if isinstance(clinic.get("aggregateRating"), dict) else {}
+                    hospital_id = entity_id
+                    hospital_name = str(payload.get("pageTitle") or clinic.get("name") or "").strip()
+                    if hospital_id.isdigit() and hospital_name:
+                        attrs = {
+                            "medicalSpecialty": clinic.get("medicalSpecialty"),
+                            "geo": {
+                                "latitude": snapshot_decimal(geo.get("latitude")),
+                                "longitude": snapshot_decimal(geo.get("longitude")),
+                            } if geo else None,
+                            "priceRange": clinic.get("priceRange"),
+                            "saved_snapshot_detail_path": relative_path,
+                            "source_record": "saved_hospital_detail",
+                        }
+                        await _snapshot_upsert_hospital(
+                            conn, hospital_id, hospital_name, observed_at,
+                            address=address_obj.get("streetAddress") or payload.get("clinicAddress") or None,
+                            city=address_obj.get("addressLocality"),
+                            rating=aggregate.get("ratingValue") or payload.get("rating"),
+                            review_count=aggregate.get("reviewCount") or payload.get("reviewCount"),
+                            attributes=attrs,
+                        )
+                        imported_hospitals.add(hospital_id)
+                        await _snapshot_provenance(conn, "hospitals", hospital_id, observed_at)
+                        media_urls = list(payload.get("images") or [])
+                        detail_media = (payload.get("detail") or {}).get("media") or {}
+                        hero = detail_media.get("hero") if isinstance(detail_media, dict) else {}
+                        if isinstance(hero, dict):
+                            media_urls.append(hero.get("url"))
+                        imported_media += await _snapshot_insert_media(
+                            conn, "hospital", hospital_id, media_urls,
+                        )
+
+                    for obj in jsonld:
+                        if "Physician" not in _snapshot_types(obj):
+                            continue
+                        doctor_id = await _snapshot_upsert_doctor(conn, obj, hospital_id, observed_at)
+                        if doctor_id:
+                            imported_doctors.add(doctor_id)
+
+            # The saved snapshot includes 160 event price-history groups. Detail files
+            # provide the exact option names/IDs; history rows preserve their original
+            # timestamps and numeric amounts.
+            for event_id, rows in (catalog.get("priceHistory") or {}).items():
+                event_id = str(event_id)
+                if not event_id.isdigit() or event_id not in imported_events:
+                    continue
+                for row in rows if isinstance(rows, list) else []:
+                    if not isinstance(row, dict):
+                        continue
+                    source_key = str(row.get("source_option_key") or "")
+                    order = snapshot_count(row.get("display_order")) or 1
+                    if not source_key:
+                        source_key = event_id + ":" + str(order)
+                    exists = await conn.fetchval(
+                        "SELECT 1 FROM unni_clone.event_options WHERE source_option_key=$1",
+                        source_key,
+                    )
+                    if not exists:
+                        await conn.execute(
+                            """INSERT INTO unni_clone.event_options
+                               (source_option_key,original_event_id,original_option_id,
+                                display_order,public_name,local_price,currency,
+                                public_attributes,fetched_at,rights_status)
+                               VALUES($1,$2,$3,$4,$5,$6,'USD',$7::jsonb,$8,'metadata_only')
+                               ON CONFLICT(source_option_key) DO NOTHING""",
+                            source_key, event_id,
+                            str(row.get("original_option_id")) if row.get("original_option_id") else None,
+                            order, "Option " + str(order), snapshot_decimal(row.get("usd_sale_price")),
+                            json.dumps({"source": "saved_price_history_only", "name_unavailable": True}),
+                            _snapshot_datetime(row.get("observed_at") or observed_at),
+                        )
+                        placeholder_options += 1
+                    await conn.execute(
+                        """INSERT INTO unni_clone.option_price_history
+                           (source_option_key,observed_at,usd_sale_price,usd_original_price,
+                            local_krw,discount_percent)
+                           VALUES($1,$2,$3,$4,$5,$6)
+                           ON CONFLICT DO NOTHING""",
+                        source_key, _snapshot_datetime(row.get("observed_at") or observed_at),
+                        snapshot_decimal(row.get("usd_sale_price")),
+                        snapshot_decimal(row.get("usd_original_price")),
+                        snapshot_decimal(row.get("local_krw")),
+                        snapshot_decimal(row.get("discount_percent")),
+                    )
+                    imported_price_rows += 1
+
+            # Rebuild category relations from the existing saved category-to-event map.
+            for category_id, paths in (catalog.get("categories") or {}).items():
+                try:
+                    cid = int(category_id)
+                except (TypeError, ValueError):
+                    continue
+                for path in paths if isinstance(paths, list) else []:
+                    event_id = _snapshot_id_from_url(str(path), "events")
+                    if not event_id or event_id not in imported_events:
+                        continue
+                    await conn.execute(
+                        """INSERT INTO unni_clone.event_categories(original_event_id,category_id)
+                           VALUES($1,$2) ON CONFLICT DO NOTHING""",
+                        event_id, cid,
+                    )
+                    imported_category_links += 1
+
+        after = {}
+        for table in count_tables:
+            after[table] = await conn.fetchval("SELECT COUNT(*) FROM unni_clone." + table)
+
+    return {
+        "source": {
+            "catalog_path": str(catalog_file),
+            "observed_at": observed_at.isoformat(),
+            "base_items": len(base_items),
+            "base_event_items": sum(1 for x in base_items if isinstance(x, dict) and x.get("type") == "event"),
+            "base_hospital_items": sum(1 for x in base_items if isinstance(x, dict) and x.get("type") == "hospital"),
+            "detail_files_loaded": len(detail_rows),
+            "detail_event_files": detail_event_count,
+            "detail_hospital_files": detail_hospital_count,
+            "price_history_groups": len(catalog.get("priceHistory") or {}),
+            "price_history_rows_seen": imported_price_rows,
+            "missing_detail_files": missing_details,
+        },
+        "processed": {
+            "events": len(imported_events),
+            "hospitals": len(imported_hospitals),
+            "doctors": len(imported_doctors),
+            "event_options": len(imported_options),
+            "placeholder_options": placeholder_options,
+            "event_category_links_seen": imported_category_links,
+            "media_assets_seen": imported_media,
+        },
+        "before": before,
+        "after": after,
+        "delta": {key: after[key] - before[key] for key in count_tables},
+        "external_requests": 0,
+        "browser_automation": False,
+        "source_of_truth": "existing GitHub Pages catalog.json and details/*.json",
+    }
