@@ -5,7 +5,7 @@ import android.database.sqlite.*;
 import java.util.*;
 import java.time.*;
 public final class PropertyStore extends SQLiteOpenHelper {
- public PropertyStore(Context c){super(c,"property-lab.db",null,1);setWriteAheadLoggingEnabled(true);}
+ public PropertyStore(Context c){super(c,"property-lab.db",null,2);setWriteAheadLoggingEnabled(true);}
  @Override public void onConfigure(SQLiteDatabase d){d.setForeignKeyConstraintsEnabled(true);}
  @Override public void onCreate(SQLiteDatabase d){
   d.execSQL("CREATE TABLE listing(id INTEGER PRIMARY KEY,owner TEXT NOT NULL,landlord TEXT,kind TEXT CHECK(kind IN ('HOME','SHOP')),region TEXT NOT NULL,title TEXT NOT NULL,deposit INTEGER CHECK(deposit>=0),rent INTEGER CHECK(rent>=0),status TEXT NOT NULL DEFAULT 'DRAFT')");
@@ -22,8 +22,13 @@ public final class PropertyStore extends SQLiteOpenHelper {
   d.execSQL("CREATE TABLE wanted(id INTEGER PRIMARY KEY,user TEXT NOT NULL,kind TEXT,region TEXT,budget INTEGER,condition_name TEXT)");
   d.execSQL("CREATE TABLE proposal(id INTEGER PRIMARY KEY,wanted INTEGER REFERENCES wanted(id),listing INTEGER REFERENCES listing(id),UNIQUE(wanted,listing))");
   d.execSQL("CREATE TABLE report(id INTEGER PRIMARY KEY,listing INTEGER REFERENCES listing(id),author TEXT,category TEXT,body TEXT,state TEXT)");
+  createMedia(d);
  }
- @Override public void onUpgrade(SQLiteDatabase d,int a,int b){throw new IllegalStateException("no migration");}
+ private void createMedia(SQLiteDatabase d){d.execSQL("CREATE TABLE IF NOT EXISTS media(id INTEGER PRIMARY KEY,listing INTEGER NOT NULL REFERENCES listing(id),kind TEXT NOT NULL CHECK(kind IN ('PHOTO','FLOORPLAN','VIDEO')),label TEXT NOT NULL,path TEXT NOT NULL,UNIQUE(listing,path))");}
+ @Override public void onUpgrade(SQLiteDatabase d,int a,int b){if(a==1&&b==2){createMedia(d);return;}throw new IllegalStateException("no migration");}
+ public long addMedia(long l,String actor,String kind,String label,String path){owner(l,actor);need(Arrays.asList("PHOTO","FLOORPLAN","VIDEO").contains(kind),"media kind");return insert("media",new String[]{"listing","kind","label","path"},l,kind,clean(label),clean(path));}
+ public void removeMedia(long m,String actor){long l=number("SELECT listing FROM media WHERE id=?",s(m));owner(l,actor);db().execSQL("DELETE FROM media WHERE id=?",new Object[]{m});}
+
  private static void need(boolean v,String m){if(!v)throw new IllegalArgumentException(m);}
  private static String clean(String s){need(s!=null&&!s.trim().isEmpty(),"required");return s.trim();}
  private SQLiteDatabase db(){return getWritableDatabase();}
