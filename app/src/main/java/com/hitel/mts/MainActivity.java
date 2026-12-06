@@ -25,9 +25,15 @@ import com.hitel.mts.portfolio.PortfolioLedger;
 import java.util.Locale;
 import org.json.JSONObject;
 import java.io.BufferedReader;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.zip.GZIPInputStream;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -76,6 +82,7 @@ public final class MainActivity extends Activity {
     private int sourcePageLimit = 100;
     private LinearLayout sourceResults;
     private TextView sourceCount;
+    private ZipFile sourceXmlZip;
 
     private static final class SourceUiRecord {
         final String id, app, type, kind, title, split, root, elements, ids, idCount, text,
@@ -254,7 +261,7 @@ public final class MainActivity extends Activity {
         label(summary, sourceUiRecords.size() + "개 원본 분석 항목", INK, 21, true);
         label(summary, "XML 15,337 · 화면/컨트롤러 후보 2,195 · 내비게이션 후보 1,913", MUTED, 11, false);
         label(summary, "중복 항목 삭제 없음 · 원본 앱별 구분 유지 · moomoo/eToro 제외", BLUE, 11, true);
-        label(summary, "이 자료는 XML 구조 인덱스입니다. 원본 XML 파일 본문과 실제 런타임 화면은 별도 확보가 필요합니다.", MUTED, 10, false);
+        label(summary, "원본 XML 파일 본문도 앱 내부 자산에 포함 · 원본 앱별 분리 · 런타임 화면은 별도 검증 대상", MUTED, 10, false);
         page.addView(summary);
 
         addSourceFilterRow(
@@ -402,8 +409,9 @@ public final class MainActivity extends Activity {
         addDetail(body, "런타임 확인 상태", r.runtime);
         addDetail(body, "원본 파일", r.source);
         if ("XML".equals(r.type)) {
+            addDetail(body, "원본 XML 본문", readOriginalXml(r));
             addDetail(body, "실제 화면 렌더링 상태",
-                "현재 분석 아카이브에는 XML 본문이 아닌 경로와 구조 인덱스가 저장되어 있습니다. 이 항목은 원본 XML을 그대로 inflate한 화면이 아닙니다.");
+                "이 내용은 원본 APK에서 디코드한 XML 소스입니다. 원본 앱의 리소스 ID·커스텀 View·DEX 이벤트를 새 앱에서 그대로 실행하도록 재연결한 상태는 아닙니다.");
         }
         AlertDialog dialog = new AlertDialog.Builder(this)
             .setTitle(r.id)
@@ -414,6 +422,35 @@ public final class MainActivity extends Activity {
         if (dialog.getWindow() != null) dialog.getWindow().setLayout(
             Math.min(getResources().getDisplayMetrics().widthPixels - dp(32), dp(520)),
             Math.min(getResources().getDisplayMetrics().heightPixels - dp(100), dp(620)));
+    }
+
+    private String readOriginalXml(SourceUiRecord r) {
+        try {
+            if (sourceXmlZip == null) {
+                File cached = new File(getCacheDir(), "mts-original-xml-source.zip");
+                if (!cached.exists() || cached.length() == 0) {
+                    try (InputStream in = getAssets().open("mts-original-xml-source.zip");
+                         FileOutputStream out = new FileOutputStream(cached)) {
+                        byte[] buffer = new byte[65536];
+                        int n;
+                        while ((n = in.read(buffer)) != -1) out.write(buffer, 0, n);
+                    }
+                }
+                sourceXmlZip = new ZipFile(cached);
+            }
+            String entryName = r.app + "/" + r.split + "/" + r.title;
+            ZipEntry entry = sourceXmlZip.getEntry(entryName);
+            if (entry == null) return "원본 XML 본문을 찾지 못했습니다: " + entryName;
+            try (InputStream in = sourceXmlZip.getInputStream(entry);
+                 ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+                byte[] buffer = new byte[16384];
+                int n;
+                while ((n = in.read(buffer)) != -1) out.write(buffer, 0, n);
+                return new String(out.toByteArray(), StandardCharsets.UTF_8);
+            }
+        } catch (Exception e) {
+            return "원본 XML 읽기 실패: " + e.getClass().getSimpleName() + " · " + e.getMessage();
+        }
     }
 
     private void addDetail(LinearLayout parent, String title, String value) {
@@ -813,6 +850,10 @@ public final class MainActivity extends Activity {
     private int dp(int value) { return (int)(value * getResources().getDisplayMetrics().density + 0.5f); }
 
     @Override protected void onDestroy() {
+        if (sourceXmlZip != null) {
+            try { sourceXmlZip.close(); } catch (Exception ignored) {}
+            sourceXmlZip = null;
+        }
         if (hub != null) hub.close();
         super.onDestroy();
     }
