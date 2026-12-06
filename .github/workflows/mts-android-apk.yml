@@ -1,0 +1,49 @@
+name: Build installable MTS preview APK
+on:
+  push:
+    branches: [feature/toss-mts-apk-analysis-20261201]
+    paths:
+      - 'settings.gradle'
+      - 'build.gradle'
+      - 'gradle.properties'
+      - 'app/**'
+      - 'mts-hub/src/main/java/**'
+      - '.github/workflows/mts-android-apk.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+jobs:
+  android-debug-apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK packages
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build debug APK
+        run: gradle --no-daemon --stacktrace :app:assembleDebug
+      - name: Verify and stage installable APK
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/app-debug.apk dist/MTS-Investment-Hub-preview.apk
+          apksigner verify --verbose dist/MTS-Investment-Hub-preview.apk
+          sha256sum dist/MTS-Investment-Hub-preview.apk | tee dist/SHA256SUMS.txt
+          aapt dump badging dist/MTS-Investment-Hub-preview.apk | head -n 4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MTS-Investment-Hub-Preview-APK
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
