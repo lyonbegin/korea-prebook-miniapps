@@ -265,7 +265,7 @@ async def catalog_status(request: Request):
             counts[table] = int(await pool.fetchval("SELECT count(*) FROM unni_clone." + table))
         except Exception as exc:
             counts[table] = None
-    for table in ("catalog_page_refs","catalog_link_refs","article_refs","region_refs","observed_category_events","event_categories"):
+    for table in ("catalog_page_refs","catalog_link_refs","article_refs","region_refs","observed_category_events","event_categories","catalog_discovery_batches","catalog_discovery_attempts","catalog_discovery_links"):
         try:
             counts[table] = int(await pool.fetchval("SELECT count(*) FROM unni_clone." + table))
         except Exception:
