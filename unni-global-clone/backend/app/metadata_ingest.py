@@ -691,6 +691,7 @@ async def ingest_saved_catalog_snapshot(pool, catalog_path, details_dir):
         imported_category_links = 0
         imported_media = 0
         placeholder_options = 0
+        reconciled_option_aliases = 0
         detail_event_count = 0
         detail_hospital_count = 0
 
@@ -874,6 +875,68 @@ async def ingest_saved_catalog_snapshot(pool, catalog_path, details_dir):
                     order = snapshot_count(row.get("display_order")) or 1
                     if not source_key:
                         source_key = event_id + ":" + str(order)
+                    original_option_id = str(row.get("original_option_id") or "")
+
+                    # Older saved price-history keys occasionally used a display
+                    # order that differs from the detail JSON index. Prefer the
+                    # exact original option UUID when the saved detail has it.
+                    if original_option_id:
+                        matched = await conn.fetchrow(
+                            """SELECT source_option_key FROM unni_clone.event_options
+                               WHERE original_event_id=$1 AND original_option_id=$2
+                                 AND source_option_key<>$3
+                               ORDER BY display_order LIMIT 1""",
+                            event_id, original_option_id, source_key,
+                        )
+                        if matched:
+                            target_key = str(matched["source_option_key"])
+                            old_option = await conn.fetchrow(
+                                """SELECT original_option_id,public_attributes
+                                   FROM unni_clone.event_options
+                                   WHERE source_option_key=$1 AND original_event_id=$2""",
+                                source_key, event_id,
+                            )
+                            old_attrs = old_option["public_attributes"] if old_option else {}
+                            if isinstance(old_attrs, str):
+                                try:
+                                    old_attrs = json.loads(old_attrs)
+                                except ValueError:
+                                    old_attrs = {}
+                            if (old_option
+                                    and str(old_option["original_option_id"] or "") == original_option_id
+                                    and isinstance(old_attrs, dict)
+                                    and old_attrs.get("source") == "saved_price_history_only"):
+                                old_history = await conn.fetch(
+                                    """SELECT observed_at,usd_sale_price,usd_original_price,
+                                              local_krw,discount_percent
+                                       FROM unni_clone.option_price_history
+                                       WHERE source_option_key=$1""",
+                                    source_key,
+                                )
+                                for history in old_history:
+                                    await conn.execute(
+                                        """INSERT INTO unni_clone.option_price_history
+                                           (source_option_key,observed_at,usd_sale_price,
+                                            usd_original_price,local_krw,discount_percent)
+                                           VALUES($1,$2,$3,$4,$5,$6)
+                                           ON CONFLICT DO NOTHING""",
+                                        target_key, history["observed_at"],
+                                        history["usd_sale_price"], history["usd_original_price"],
+                                        history["local_krw"], history["discount_percent"],
+                                    )
+                                await conn.execute(
+                                    "DELETE FROM unni_clone.option_price_history WHERE source_option_key=$1",
+                                    source_key,
+                                )
+                                await conn.execute(
+                                    """DELETE FROM unni_clone.event_options
+                                       WHERE source_option_key=$1
+                                         AND public_attributes->>'source'='saved_price_history_only'""",
+                                    source_key,
+                                )
+                                reconciled_option_aliases += 1
+                            source_key = target_key
+
                     exists = await conn.fetchval(
                         "SELECT 1 FROM unni_clone.event_options WHERE source_option_key=$1",
                         source_key,
@@ -887,7 +950,7 @@ async def ingest_saved_catalog_snapshot(pool, catalog_path, details_dir):
                                VALUES($1,$2,$3,$4,$5,$6,'USD',$7::jsonb,$8,'metadata_only')
                                ON CONFLICT(source_option_key) DO NOTHING""",
                             source_key, event_id,
-                            str(row.get("original_option_id")) if row.get("original_option_id") else None,
+                            original_option_id or None,
                             order, "Option " + str(order), snapshot_decimal(row.get("usd_sale_price")),
                             json.dumps({"source": "saved_price_history_only", "name_unavailable": True}),
                             _snapshot_datetime(row.get("observed_at") or observed_at),
@@ -948,6 +1011,7 @@ async def ingest_saved_catalog_snapshot(pool, catalog_path, details_dir):
             "doctors": len(imported_doctors),
             "event_options": len(imported_options),
             "placeholder_options": placeholder_options,
+            "reconciled_option_aliases": reconciled_option_aliases,
             "event_category_links_seen": imported_category_links,
             "media_assets_seen": imported_media,
         },
