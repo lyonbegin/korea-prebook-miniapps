@@ -1,0 +1,8 @@
+app_id,app_name,expected_package,scope,baseline_version,baseline_source,baseline_sha256,prior_ci_version,prior_ci_date,primary_role,source_note
+TOSS,Toss,viva.republica.toss,ACTIVE,5.285.0,USER_APKM,3757c1f52bf5ef47febd98266b81dd016174085278f5cd0db31cfa7526c70a95,5.287.0,2026-12-01,PRIMARY_BASELINE,"User supplied APKM; compare newer CI-retrieved build separately, never mix evidence across versions"
+TV,TradingView,com.tradingview.tradingviewapp,ACTIVE,1.20.87.2.1002610,CI_RETRIEVED,,1.20.87.2.1002610,2026-12-01,CHART_IDEAS_STRATEGIES,"Prior M0/M1 package gate passed; raw APK was not retained"
+TICKERON,Tickeron,com.tickeron.mobile,ACTIVE,1.58-stocks,CI_RETRIEVED,,1.58-stocks,2026-12-01,AI_AGENT_CATALOG_PERFORMANCE,"Prior M0/M1 package gate passed; raw APK was not retained"
+ZULU,ZuluTrade,zulu.trade.app,ACTIVE,5.0.29,CI_RETRIEVED,,5.0.29,2026-12-01,COPY_TRADING,"Prior M0/M1 package gate passed; raw APK was not retained"
+INVESTING,Investing.com,com.fusionmedia.investing,ACTIVE,6.53.1,CI_RETRIEVED,,6.53.1,2026-12-01,NEWS_MARKET_CALENDAR,"Prior M0/M1 package gate passed; raw APK was not retained"
+SWST,Simply Wall St,com.simplywallst.app,ACTIVE,2.15.20,USER_APK,b9d075d8e20f69c199dfe5f7e708b51172e122f6a870edf135890f32e80899a6,2.15.20,2026-12-01,FUNDAMENTALS_VALUATION,"User supplied APK; Capacitor/Cordova/WebView indicators; zero conventional layout paths in prior scan"
+THERICH,The Rich,io.therich.app,ACTIVE,7.2.0,CI_RETRIEVED,,7.2.0,2026-12-01,DIVIDENDS_PORTFOLIO,"Use verified package io.therich.app; do not use the uploaded the-rich.apk whose package was cm.aptoide.pt"
