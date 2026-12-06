@@ -23,7 +23,11 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v3
+      - name: Confirm preinstalled Android SDK
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          command -v sdkmanager
+          command -v adb
       - name: Install Android SDK packages
         run: |
           yes | sdkmanager --licenses >/dev/null || true
