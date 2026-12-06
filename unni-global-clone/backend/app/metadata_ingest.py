@@ -1023,6 +1023,24 @@ async def ingest_saved_catalog_snapshot(pool, catalog_path, details_dir):
                         )
                         placeholder_options += 1
 
+                    # Fill option-level price fields from the saved observation
+                    # when the detail snapshot did not include those amounts.
+                    await conn.execute(
+                        """UPDATE unni_clone.event_options
+                           SET local_price=COALESCE(local_price,$2),
+                               currency=COALESCE(currency,'USD'),
+                               public_attributes=public_attributes || $3::jsonb
+                           WHERE source_option_key=$1""",
+                        target_key, sale,
+                        json.dumps({
+                            "usdOriginalPrice": original,
+                            "localKRW": local_krw,
+                            "discountPercent": discount,
+                            "priceHistoryObservedAt": observed.isoformat(),
+                            "snapshotSourceOptionKey": source_key,
+                        }),
+                    )
+
                     # Move only this exact observation. The old source key may
                     # belong to another real option, so never delete that option.
                     await conn.execute(
