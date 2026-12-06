@@ -864,6 +864,90 @@ async def ingest_saved_catalog_snapshot(pool, catalog_path, details_dir):
             # The saved snapshot includes 160 event price-history groups. Detail files
             # provide the exact option names/IDs; history rows preserve their original
             # timestamps and numeric amounts.
+            # Recover UUIDs omitted from some saved detail-option records when
+            # the saved price-history row has the same event and display order.
+            recovered_option_uuids = 0
+            merged_placeholder_options = 0
+            for event_id, rows in (catalog.get("priceHistory") or {}).items():
+                event_id = str(event_id)
+                if not event_id.isdigit():
+                    continue
+                for row in rows if isinstance(rows, list) else []:
+                    if not isinstance(row, dict):
+                        continue
+                    original_option_id = str(row.get("original_option_id") or "")
+                    order = snapshot_count(row.get("display_order")) or 1
+                    if not original_option_id:
+                        continue
+                    detail_option = await conn.fetchrow(
+                        """SELECT source_option_key,original_option_id
+                           FROM unni_clone.event_options
+                           WHERE original_event_id=$1 AND display_order=$2
+                             AND public_attributes->>'source'='saved_pages_snapshot'
+                           LIMIT 1""",
+                        event_id, order,
+                    )
+                    if detail_option and not detail_option["original_option_id"]:
+                        await conn.execute(
+                            """UPDATE unni_clone.event_options
+                               SET original_option_id=$1,
+                                   public_attributes=public_attributes ||
+                                     '{"option_uuid_recovered_from_price_history":true}'::jsonb
+                               WHERE source_option_key=$2 AND original_option_id IS NULL""",
+                            original_option_id, detail_option["source_option_key"],
+                        )
+                        recovered_option_uuids += 1
+
+            # Merge earlier synthetic price-history rows into the exact detail
+            # option once its original UUID has been recovered.
+            placeholders = await conn.fetch(
+                """SELECT source_option_key,original_event_id,original_option_id
+                   FROM unni_clone.event_options
+                   WHERE public_attributes->>'source'='saved_price_history_only'
+                     AND original_option_id IS NOT NULL"""
+            )
+            for placeholder in placeholders:
+                real_option = await conn.fetchrow(
+                    """SELECT source_option_key FROM unni_clone.event_options
+                       WHERE original_event_id=$1 AND original_option_id=$2
+                         AND public_attributes->>'source'='saved_pages_snapshot'
+                       ORDER BY display_order LIMIT 1""",
+                    placeholder["original_event_id"], placeholder["original_option_id"],
+                )
+                if not real_option:
+                    continue
+                target_key = str(real_option["source_option_key"])
+                old_key = str(placeholder["source_option_key"])
+                old_history = await conn.fetch(
+                    """SELECT observed_at,usd_sale_price,usd_original_price,
+                              local_krw,discount_percent
+                       FROM unni_clone.option_price_history
+                       WHERE source_option_key=$1""",
+                    old_key,
+                )
+                for history in old_history:
+                    await conn.execute(
+                        """INSERT INTO unni_clone.option_price_history
+                           (source_option_key,observed_at,usd_sale_price,usd_original_price,
+                            local_krw,discount_percent)
+                           VALUES($1,$2,$3,$4,$5,$6)
+                           ON CONFLICT DO NOTHING""",
+                        target_key, history["observed_at"], history["usd_sale_price"],
+                        history["usd_original_price"], history["local_krw"],
+                        history["discount_percent"],
+                    )
+                await conn.execute(
+                    "DELETE FROM unni_clone.option_price_history WHERE source_option_key=$1",
+                    old_key,
+                )
+                await conn.execute(
+                    """DELETE FROM unni_clone.event_options
+                       WHERE source_option_key=$1
+                         AND public_attributes->>'source'='saved_price_history_only'""",
+                    old_key,
+                )
+                merged_placeholder_options += 1
+
             for event_id, rows in (catalog.get("priceHistory") or {}).items():
                 event_id = str(event_id)
                 if not event_id.isdigit() or event_id not in imported_events:
@@ -952,16 +1036,8 @@ async def ingest_saved_catalog_snapshot(pool, catalog_path, details_dir):
                     if source_key != target_key:
                         await conn.execute(
                             """DELETE FROM unni_clone.option_price_history
-                               WHERE id=(
-                                 SELECT id FROM unni_clone.option_price_history
-                                 WHERE source_option_key=$1 AND observed_at=$2
-                                   AND usd_sale_price IS NOT DISTINCT FROM $3
-                                   AND usd_original_price IS NOT DISTINCT FROM $4
-                                   AND local_krw IS NOT DISTINCT FROM $5
-                                   AND discount_percent IS NOT DISTINCT FROM $6
-                                 ORDER BY id LIMIT 1
-                               )""",
-                            source_key, observed, sale, original, local_krw, discount,
+                               WHERE source_option_key=$1 AND observed_at=$2""",
+                            source_key, observed,
                         )
                         remapped_price_history_rows += 1
                     imported_price_rows += 1
@@ -1018,6 +1094,8 @@ async def ingest_saved_catalog_snapshot(pool, catalog_path, details_dir):
             "event_options": len(imported_options),
             "placeholder_options": placeholder_options,
             "remapped_price_history_rows": remapped_price_history_rows,
+            "recovered_option_uuids": recovered_option_uuids,
+            "merged_placeholder_options": merged_placeholder_options,
             "event_category_links_seen": imported_category_links,
             "media_assets_seen": imported_media,
         },
