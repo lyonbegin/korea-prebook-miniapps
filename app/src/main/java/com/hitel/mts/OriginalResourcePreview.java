@@ -68,7 +68,9 @@ final class OriginalResourcePreview {
         try{
             Source source=source(host,app);int id=0;
             try{String s=resourceId.trim().replaceFirst("^@","");if(s.startsWith("0x"))id=(int)Long.parseLong(s.substring(2),16);else if(s.matches("[0-9]+"))id=(int)Long.parseLong(s);}catch(NumberFormatException ignored){}
-            if(id==0||!"layout".equals(source.resources.getResourceTypeName(id))){
+            boolean layout=false;
+            if(id!=0)try{layout="layout".equals(source.resources.getResourceTypeName(id));}catch(Resources.NotFoundException ignored){}
+            if(!layout){
                 String filename=new File(path).getName().replaceFirst("\\.xml$","");
                 id=source.resources.getIdentifier(filename,"layout",source.pkg);
             }
@@ -82,7 +84,7 @@ final class OriginalResourcePreview {
                 @Override public String getPackageName(){return source.pkg;}
             };
             LayoutInflater inflater=new FrameworkOnlyInflater(wrapper);
-            inflater.setFilter(clazz -> clazz.getClassLoader()==null &&
+            inflater.setFilter(clazz -> clazz.getClassLoader()==View.class.getClassLoader() &&
                 (clazz.getName().startsWith("android.widget.")||clazz.getName().startsWith("android.view.")) &&
                 !clazz.getName().equals("android.view.SurfaceView")&&!clazz.getName().equals("android.view.TextureView"));
             try(XmlResourceParser xml=source.resources.getLayout(id)){
