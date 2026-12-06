@@ -234,7 +234,8 @@ def main():
                 for part,v in item.get("parts",{}).items():
                     static[part]=v
         except Exception: pass
-    versions=[v for v in versions if v]\n    component_counts=Counter(r["component_type"] for r in manifest_rows)
+    versions=[v for v in versions if v]
+    component_counts=Counter(r["component_type"] for r in manifest_rows)
     source_rows=[[app,package,a.version or (versions[0] if versions else ""),len(parts),len(roots),
         xml_count,layout_count,sum(v.get("class_definitions",0) for v in static.values()),
         sum(v.get("ui_class_candidates",0) for v in static.values()),
