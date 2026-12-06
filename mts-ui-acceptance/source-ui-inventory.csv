@@ -1,0 +1,8 @@
+app,package,version,apk_parts,xml_entries,layout_xml,manifest_rows,navigation_rows,screen_candidates,strings_rows,evidence_status,limitations
+toss,viva.republica.toss,5.287.0,3,5642,3245,1423,1423,1866,324551,STATIC_INDEX_ONLY,DEX class graph not present in latest artifact; prior DEX graph is separate evidence
+tradingview,com.tradingview.tradingviewapp,1.20.87.2.1002610,1,3876,1631,62,111,163,75463,STATIC_INDEX_ONLY,DEX class definitions 75013; runtime navigation not verified
+tickeron,com.tickeron.mobile,1.58-stocks,1,1049,180,23,72,32,14013,STATIC_INDEX_ONLY,DEX class definitions 32470; runtime navigation not verified
+zulutrade,zulu.trade.app,5.0.29,5,738,216,46,46,8,875,STATIC_INDEX_ONLY,DEX graph not present in latest artifact; split package analysis needed
+investing,com.fusionmedia.investing,6.53.1,20,2350,1182,83,89,37,7444,STATIC_INDEX_ONLY,20 APK splits; DEX graph not present in latest artifact
+simplywallst,com.simplywallst.app,2.15.20,1,404,96,34,34,15,6140,STATIC_INDEX_ONLY,DEX class definitions 9276; runtime navigation not verified
+therich,io.therich.app,7.2.0,1,1278,216,136,138,74,23884,STATIC_INDEX_ONLY,DEX class definitions 49611; React Native indicators; runtime navigation not verified
