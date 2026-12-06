@@ -67,12 +67,12 @@ public final class MainActivityTest {
     @Test public void oneAppContainsAllSevenOriginalUiInventoriesWithoutDeduplication() {
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
             onView(withContentDescription("탭 원본 UI")).perform(click());
-            onView(withText(containsString("19,445개 원본 분석 항목"))).check(matches(isDisplayed()));
+            onView(withText(containsString("19445개 원본 분석 항목"))).check(matches(isDisplayed()));
             onView(withText("Layout XML")).perform(click());
-            onView(withText(containsString("6,766개 항목"))).check(matches(isDisplayed()));
+            onView(withText(containsString("6766개 항목"))).check(matches(isDisplayed()));
             onView(withText("전체 기록")).perform(click());
             onView(withText("TradingView")).perform(click());
-            onView(withText(containsString("4,150개 항목"))).check(matches(isDisplayed()));
+            onView(withText(containsString("4150개 항목"))).check(matches(isDisplayed()));
         }
     }
 
