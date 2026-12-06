@@ -119,7 +119,7 @@ jobs:
             "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/artifacts/15946382403/zip" \
             -o /tmp/unni-discovery-evidence.zip
           unzip -q /tmp/unni-discovery-evidence.zip -d /tmp/unni-discovery-evidence
-          evidence_dir="$(find /tmp/unni-discovery-evidence -type f -name discovered.json -printf '%h\\n' | head -n 1)"
+          evidence_dir="$(find /tmp/unni-discovery-evidence -type f -name discovered.json -printf '%h\n' | head -n 1)"
           test -s "$evidence_dir/discovered.json"
           test -s "$evidence_dir/summary.json"
           test -s "$evidence_dir/sql-readback.jsonl"
