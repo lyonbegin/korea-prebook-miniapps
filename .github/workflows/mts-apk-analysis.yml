@@ -207,6 +207,28 @@ jobs:
             --decoded work --report report --static report/static-inventory.json \
             --hub report/hub-contract-candidates.json --module-candidates report/module-candidates.json \
             --db report/hub-graph.sqlite
+
+      - name: Retrieve prior exact-source checksum evidence
+        uses: actions/download-artifact@v4
+        with:
+          name: mts-${{ matrix.name }}-report
+          run-id: 47630819086
+          github-token: ${{ github.token }}
+          path: baseline-resource-evidence
+      - name: Preserve all original UI resource bytes and resource tables
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASELINE="$(find baseline-resource-evidence -name sha256.txt -type f -print -quit)"
+          test -n "$BASELINE"
+          python tools/package_ui_resources.py --app "${{ matrix.name }}" --work work --baseline "$BASELINE" --output "ui-resources/${{ matrix.name }}.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mts-${{ matrix.name }}-full-ui-resources
+          path: ui-resources/
+          if-no-files-found: error
+          retention-days: 30
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
