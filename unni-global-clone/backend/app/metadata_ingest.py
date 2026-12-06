@@ -9,6 +9,7 @@ import logging
 import re
 from datetime import datetime, timezone
 from pathlib import Path
+from decimal import Decimal
 from html import unescape
 
 from bs4 import BeautifulSoup
@@ -1041,8 +1042,25 @@ async def ingest_saved_catalog_snapshot(pool, catalog_path, details_dir):
                         }),
                     )
 
-                    # Move only this exact observation. The old source key may
-                    # belong to another real option, so never delete that option.
+                    # Capture the exact old row before inserting the remapped row.
+                    # Delete by its primary key so a later option that reuses this
+                    # synthetic key cannot have its newly inserted history removed.
+                    old_history_id = None
+                    if source_key != target_key:
+                        old_history_id = await conn.fetchval(
+                            """SELECT id FROM unni_clone.option_price_history
+                               WHERE source_option_key=$1 AND observed_at=$2
+                                 AND usd_sale_price IS NOT DISTINCT FROM $3
+                                 AND usd_original_price IS NOT DISTINCT FROM $4
+                                 AND local_krw IS NOT DISTINCT FROM $5
+                                 AND discount_percent IS NOT DISTINCT FROM $6
+                               ORDER BY id LIMIT 1""",
+                            source_key, observed,
+                            Decimal(str(sale)) if sale is not None else None,
+                            Decimal(str(original)) if original is not None else None,
+                            Decimal(str(local_krw)) if local_krw is not None else None,
+                            Decimal(str(discount)) if discount is not None else None,
+                        )
                     await conn.execute(
                         """INSERT INTO unni_clone.option_price_history
                            (source_option_key,observed_at,usd_sale_price,usd_original_price,
@@ -1051,11 +1069,10 @@ async def ingest_saved_catalog_snapshot(pool, catalog_path, details_dir):
                            ON CONFLICT DO NOTHING""",
                         target_key, observed, sale, original, local_krw, discount,
                     )
-                    if source_key != target_key:
+                    if old_history_id is not None:
                         await conn.execute(
-                            """DELETE FROM unni_clone.option_price_history
-                               WHERE source_option_key=$1 AND observed_at=$2""",
-                            source_key, observed,
+                            "DELETE FROM unni_clone.option_price_history WHERE id=$1",
+                            old_history_id,
                         )
                         remapped_price_history_rows += 1
                     imported_price_rows += 1
