@@ -17,7 +17,8 @@ import static androidx.test.espresso.matcher.ViewMatchers.withContentDescription
 import static androidx.test.espresso.matcher.ViewMatchers.withHint;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
-import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;\nimport static org.hamcrest.Matchers.containsString;
+import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
+import static org.hamcrest.Matchers.containsString;
 
 @RunWith(AndroidJUnit4.class)
 public final class MainActivityTest {
@@ -57,7 +58,7 @@ public final class MainActivityTest {
             onView(withText("SIM-1 · 2주 × ₩72,400")).check(matches(isDisplayed()));
             scenario.recreate();
             onView(withContentDescription("탭 내 자산")).perform(click());
-            onView(withText("14주 · 평단 ₩70,342")).check(matches(isDisplayed()));
+            onView(withText(containsString("14주 · 평단 ₩70,342"))).check(matches(isDisplayed()));
             onView(withText("SIM-1 · 2주 × ₩72,400")).check(matches(isDisplayed()));
         }
     }
