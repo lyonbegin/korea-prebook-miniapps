@@ -24,8 +24,8 @@ with (p/'ui-requirements.csv').open('w',newline='',encoding='utf-8-sig') as f:
   matched=[x for x in cases.values() if r['ID'] in x[1].split(',')]
   passed=sum(x[2]=='PASS' for x in matched);failed=sum(x[2]=='FAIL' for x in matched)
   w.writerow([r['ID'],r['부동산 화면·상태'],passed,failed,' '.join(x[0] for x in matched),'LOCAL_UI_PARTIAL' if passed and not failed else 'UI_FAIL' if failed else 'NOT_UI_TESTED'])
-assert set(cases)=={f'U{i:03}' for i in range(1,19)},raw
+assert set(cases)=={f'U{i:03}' for i in range(1,23)},raw
 assert all(x[2]=='PASS' for x in cases.values()),[x for x in cases.values() if x[2]!='PASS']
-assert 'PROPERTY_UI_SUMMARY|18|0' in raw,raw
-assert all((shots/f'U{i:03}.png').stat().st_size>1024 for i in range(1,19))
-print('PROPERTY_UI_18_CASES_PASS')
+assert 'PROPERTY_UI_SUMMARY|22|0' in raw,raw
+assert all((shots/f'U{i:03}.png').stat().st_size>1024 for i in range(1,23))
+print('PROPERTY_UI_22_CASES_PASS')
