@@ -11,7 +11,7 @@ import os
 import re
 from pathlib import Path
 from datetime import datetime
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, parse_qsl
 
 import asyncpg
 
@@ -162,7 +162,9 @@ def prepare_evidence(discovered, summary, attempts, pagination):
     for raw in discovered.get("links") or []:
         link = str(raw or "")
         parsed = urlsplit(link)
-        if not link.startswith("/us") or parsed.scheme or parsed.netloc or SENSITIVE.search(link):
+        query_keys = [key for key, _ in parse_qsl(parsed.query)]
+        if (not link.startswith("/us") or parsed.scheme or parsed.netloc
+                or any(SENSITIVE.search(key) for key in query_keys)):
             raise ValueError(f"Unsafe discovery link rejected: {link[:160]}")
         if link in seen_links:
             continue
