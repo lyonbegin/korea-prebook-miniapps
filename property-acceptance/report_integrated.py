@@ -9,13 +9,13 @@ core=read(e/'case-results.csv') if (e/'case-results.csv').exists() else []
 ui=read(e/'ui-cases.csv') if (e/'ui-cases.csv').exists() else []
 routes={
  'explore':'A01 A02 A03 A10 K02 N01 N02',
- 'filters':'A04 A05 A08 A09','availability':'A06 A07','availability_edit':'G07','notifications':'E15','fee_history':'H03','stats':'G25',
+ 'filters':'A04 A05 A08 A09','availability':'A06 A07','availability_edit':'G07','departure_edit':'N04 N08','accessibility':'B09','contract_check':'B15','publisher_profile':'F17','recommend':'D08','edit_profile':'F05 F08 F10','version':'K05','support':'I02','provider_guide':'J04','today_visits':'G24','notifications':'E15','fee_history':'H03','stats':'G25',
  'recent':'A14','compare':'A15','similar':'A13 B16',
  'detail':'B01 B02 B07 B08 N03','gallery_photo':'B03 B04','gallery_floorplan':'B06','gallery_video':'B05','media_detail':'B03 B04 B06','manage_media':'G06','handover':'J03 N19','reports_view':'B10','facility_conditions':'B07 B08',
  'contact_info':'B11 B12','slots':'C01 C02 C03 C04','visits':'C06 C18 G22',
  'visit':'C05 C07 C08 C09 G23','calendar':'C10',
  'favorites':'D01 D02','folder':'D03 D04','inbox':'E01 E06',
- 'chat':'E02 E03 E07 E08 E14','my':'F01 F07','settings':'F13',
+ 'chat':'E02 E03 E07 E08 E11 E12 E14','my':'F01 F07','settings':'F13 F11',
  'manage':'G01 G02','create':'G03 G05 G07 G10',
  'manage_detail':'G08 G09 G11 G12 G17 G18 G19 G20',
  'schedule':'G13 G14','preview':'G16',
