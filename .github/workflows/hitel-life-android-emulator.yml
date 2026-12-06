@@ -16,6 +16,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: hitel-ai-life-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   android-emulator:
     runs-on: ubuntu-latest
