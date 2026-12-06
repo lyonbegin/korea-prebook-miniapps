@@ -9,7 +9,7 @@ core=read(e/'case-results.csv') if (e/'case-results.csv').exists() else []
 ui=read(e/'ui-cases.csv') if (e/'ui-cases.csv').exists() else []
 routes={
  'explore':'A01 A02 A03 A10 K02 N01 N02',
- 'filters':'A04 A05 A08 A09','availability':'A06 A07','availability_edit':'G07 N08','notifications':'E15','fee_history':'H03','stats':'G25',
+ 'filters':'A04 A05 A08 A09','availability':'A06 A07','availability_edit':'G07','notifications':'E15','fee_history':'H03','stats':'G25',
  'recent':'A14','compare':'A15','similar':'A13 B16',
  'detail':'B01 B02 B07 B08 N03','gallery_photo':'B03 B04','gallery_floorplan':'B06','gallery_video':'B05','media_detail':'B03 B04 B06','manage_media':'G06','handover':'J03 N19','reports_view':'B10','facility_conditions':'B07 B08',
  'contact_info':'B11 B12','slots':'C01 C02 C03 C04','visits':'C06 C18 G22',
@@ -24,25 +24,34 @@ routes={
  'wanted_detail':'N10 N11 N12','report':'I03 N20','report_done':'I03 N20',
  'management_reports':'N06 N07','management_detail':'N06 N07'
 }
+external={
+ 'A11':'지도 엔진·공인 위치 자료 미연동','A12':'지도 엔진·매물 좌표 미연동','B13':'주소·교통 위치 자료 미연동','B14':'생활권 데이터 미연동','C11':'지도 및 일정 좌표 미연동',
+ 'C19':'실제 계약 문서·공식 계약 연동 미검증','F02':'운영 인증 미연동','F03':'회원 가입 서버 미연동','F04':'이메일/전화 인증 서비스 미연동','F06':'역할 검증·본인 인증 미연동',
+ 'F09':'운영 인증·세션 보안 미연동','F14':'운영 세션 미연동','F15':'운영 계정 삭제 미연동','F16':'개인정보 요청 처리 미연동',
+ 'H04':'실제 정산 미연동','H05':'실제 거래 내역 미연동','H06':'실제 지급·증빙 미연동','H07':'실제 환불 업무 미연동','H08':'실제 세무 증빙 미연동',
+ 'I05':'실제 분쟁지원 업무 미연동','I06':'인증 서비스 미연동','J01':'실제 지역정보 미연동','J02':'선택 서비스 업체 미연동',
+ 'G15':'외부 일정 API 미연동','G26':'주변 임대료 데이터 미연동','K03':'운영 네트워크 및 복구 시험 미실행','N14':'실제 직접 지급 확인 미연동','N17':'사용 권한 확보된 외부 매물 데이터 미연동','N22':'실제 출처 갱신/검증 시스템 미연동'
+}
 rows=[]
 for r in items:
  rid=r['ID']
- def match(c):return [x for x in c if rid in x['requirement_ids'].split(',')]
+ def match(c):return [x for x in c if rid in x['requirement_ids'].split(',') and not (rid=='N08' and x['test_id']=='T044')]
  c,u=match(core),match(ui)
  def cstatus(xs):return 'FAIL' if any(x['result']=='FAIL' for x in xs) else 'PARTIAL_PASS' if xs and all(x['result']=='PASS' for x in xs) else 'NOT_TESTED'
  cs,us=cstatus(c),cstatus(u)
  evidence=' '.join('screens/'+x['test_id']+('.png' if x['result']=='PASS' else '-failure.png') for x in u if (e/'screens'/(x['test_id']+('.png' if x['result']=='PASS' else '-failure.png'))).exists())
  route_evidence=' '.join('screens/route-screen_'+name+'.xml' for name,refs in routes.items() if rid in refs.split() and (e/'screens'/('route-screen_'+name+'.xml')).exists() and (e/'screens'/('route-screen_'+name+'.png')).exists())
- rows.append([rid,r['부동산 화면·상태'],cs,us,' '.join(x['test_id'] for x in c),' '.join(x['test_id'] for x in u),evidence,route_evidence,'NOT_FULLY_VERIFIED'])
+ reason=external.get(rid,'해당 화면 및 조작 시험 미완료' if cs==us=='NOT_TESTED' else '로컬 부분 시험만 확인; 전체 화면 대응·운영 환경·사용자 검수 미완료')
+ rows.append([rid,r['부동산 화면·상태'],cs,us,' '.join(x['test_id'] for x in c),' '.join(x['test_id'] for x in u),evidence,route_evidence,'NOT_FULLY_VERIFIED',reason])
 with (base/'integrated-results.csv').open('w',encoding='utf-8-sig',newline='') as f:
- w=csv.writer(f);w.writerow(['ID','화면·상태','엔진 부분 시험','UI 부분 시험','엔진 시험 ID','UI 시험 ID','시험 캡처','실행 View XML(부분)','최종 판정']);w.writerows(rows)
+ w=csv.writer(f);w.writerow(['ID','화면·상태','엔진 부분 시험','UI 부분 시험','엔진 시험 ID','UI 시험 ID','시험 캡처','실행 View XML(부분)','최종 판정','미완료 근거']);w.writerows(rows)
 def n(a):return sum(x['result']=='PASS' for x in a),sum(x['result']=='FAIL' for x in a)
 def fmt(n):return f'{n}/168 ({n/168:.1%})'
 cp,cf=n(core);up,uf=n(ui)
 covered=sum('PARTIAL_PASS' in r[2:4] and 'FAIL' not in r[2:4] for r in rows)
 uncovered=sum(r[2]==r[3]=='NOT_TESTED' for r in rows)
 failed=sum('FAIL' in r[2:4] for r in rows)
-lines=['# 부동산 내부 통합 시험 결과',f'- 검증 커밋: `{sha}`',f'- 실제 실행: [Android 34 CI](https://github.com/lyonbegin/korea-prebook-miniapps/actions/runs/{run})',f'- 엔진 시험: {cp} 통과 / {cf} 실패',f'- 화면 시험: {up} 통과 / {uf} 실패',f'- 부분 검증된 요구사항: {fmt(covered)}',f'- 실패 관련 요구사항: {fmt(failed)}',f'- 아직 미시험: {fmt(uncovered)}',f'- 실제 화면별 캡처/계층 XML 쌍: {len(list((e/"screens").glob("route-*.xml")))}개', '- 전 범위 최종 합격: 0/168. 배포 차단 유지.','', '부분 검증은 가상 SQLite 데이터, 내부 역할 전환 및 로컬 실행에 한정됩니다. 전체 화면별 XML·실행·사용자 승인 및 운영 서버를 검증하지 않았습니다.','', '|구분|요구사항|부분 합격|실패 관련|미시험|최종 합격|','|---|---:|---:|---:|---:|---:|']
+lines=['# 부동산 내부 통합 시험 결과',f'- 검증 커밋: `{sha}`',f'- 실제 실행: [Android 34 CI](https://github.com/lyonbegin/korea-prebook-miniapps/actions/runs/{run})',f'- 엔진 시험: {cp} 통과 / {cf} 실패',f'- 화면 시험: {up} 통과 / {uf} 실패',f'- 부분 검증된 요구사항: {fmt(covered)}',f'- 실패 관련 요구사항: {fmt(failed)}',f'- 아직 미시험: {fmt(uncovered)}',f'- 실제 화면별 캡처/계층 XML 쌍: {len(list((e/"screens").glob("route-*.xml")))}개', '- 전 범위 최종 합격: 0/168. 배포 차단 유지.','', 'T044는 입주 가능일을 시험한 것이므로 실제 퇴거 예정 등록 N08은 집계에서 제외하였습니다. 부분 검증은 가상 SQLite 데이터, 내부 역할 전환 및 로컬 실행에 한정됩니다. 전체 화면별 XML·실행·사용자 승인 및 운영 서버를 검증하지 않았습니다.','', '|구분|요구사항|부분 합격|실패 관련|미시험|최종 합격|','|---|---:|---:|---:|---:|---:|']
 for cat in sorted(set(r[0][0] for r in rows)):
  group=[r for r in rows if r[0].startswith(cat)];passed=sum('PARTIAL_PASS' in r[2:4] and 'FAIL' not in r[2:4] for r in group);failed=sum('FAIL' in r[2:4] for r in group);missing=sum(r[2]==r[3]=='NOT_TESTED' for r in group)
  lines.append(f'|{cat}|{len(group)}|{passed}|{failed}|{missing}|0|')
