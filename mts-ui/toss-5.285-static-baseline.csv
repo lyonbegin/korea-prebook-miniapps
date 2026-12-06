@@ -1,0 +1,2 @@
+app_id,version,source_sha256,base_apk_sha256,base_entries,dex_files,xml_total,res_layout,res_menu,res_navigation,res_raw,assets_template,res_xml,other_assets,manifest_xml,other_xml,arm64_so,armv7_so,hermes_hbc,runtime_screen_count,runtime_status
+TOSS,5.285.0,3757c1f52bf5ef47febd98266b81dd016174085278f5cd0db31cfa7526c70a95,0c7b153518eb00bc0a931dbeb081a14c924c97e1804639bd81d2f68cd881d87d,7380,30,5340,0,0,0,5322,13,1,2,1,1,55,55,2,NOT_COUNTED,STATIC_ONLY
