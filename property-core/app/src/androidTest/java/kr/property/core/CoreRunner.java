@@ -6,9 +6,9 @@ import android.util.Log;
 import java.time.Instant;
 import java.util.*;
 public final class CoreRunner extends Instrumentation {
- private int pass=0,fail=0;private Context ctx;private PropertyStore st;private long home,shop;
+ private boolean ui; private int pass=0,fail=0;private Context ctx;private PropertyStore st;private long home,shop;
  interface Check {void run() throws Exception;}
- @Override public void onCreate(Bundle b){super.onCreate(b);start();}
+ @Override public void onCreate(Bundle b){super.onCreate(b);ui="ui".equals(b.getString("suite"));start();}
  private static void eq(Object a,Object b){if(!Objects.equals(a,b))throw new AssertionError("expected "+b+" got "+a);}
  private static void yes(boolean a){if(!a)throw new AssertionError("condition false");}
  private static void rejected(Check c)throws Exception{try{c.run();}catch(IllegalArgumentException|android.database.sqlite.SQLiteConstraintException expected){return;}throw new AssertionError("expected rejection");}
@@ -18,7 +18,7 @@ public final class CoreRunner extends Instrumentation {
  private void seed(){home=st.createListing("owner","HOME","서울 강서구","마곡 방",1000,65);shop=st.createListing("seller","SHOP","서울 마포구","홍대 상가",3000,180);st.setCondition(home,"owner","LH","YES","fixture","2026-12-06");st.setCondition(home,"owner","pet","ASK","fixture","2026-12-06");st.setCondition(shop,"seller","business","YES","fixture","2026-12-06");st.bindLandlord(home,"owner","landlord");st.bindLandlord(shop,"seller","shoplandlord");st.publish(home,"owner");st.publish(shop,"seller");}
  private void test(String id,String requirements,Check c){long t=System.currentTimeMillis();String result="PASS",detail="ok";try{ctx.deleteDatabase("property-lab.db");st=new PropertyStore(ctx);seed();c.run();pass++;}catch(Throwable e){fail++;result="FAIL";detail=e.toString().replace('|','/').replace('\n',' ');Log.e("PROPERTY_TEST",id,e);}finally{if(st!=null)st.close();}
   String line="PROPERTY_CASE|"+id+"|"+requirements+"|"+result+"|"+(System.currentTimeMillis()-t)+"|"+detail;Log.i("PROPERTY_TEST",line);Bundle b=new Bundle();b.putString("stream",line+"\n");sendStatus(0,b);}
- @Override public void onStart(){ctx=getTargetContext();try{
+ @Override public void onStart(){ctx=getTargetContext();if(ui){new UiChecks(this).run();return;}try{
  test("T001","A01,A02,A10",()->{eq(st.search("HOME","강서",2000,100,Collections.emptyMap()),Collections.singletonList(home));eq(st.search("SHOP","마포",4000,200,Collections.emptyMap()),Collections.singletonList(shop));});
  test("T002","A03,A08,N01,N02",()->eq(st.search("HOME","서울",2000,100,pair("LH","YES","pet","ASK")),Collections.singletonList(home)));
  test("T003","A08,K02",()->eq(st.search("HOME","서울",2000,100,Collections.singletonMap("pet","YES")),Collections.emptyList()));

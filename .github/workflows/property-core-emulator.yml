@@ -59,7 +59,7 @@ jobs:
           profile: pixel_2
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 2
-          script: cd property-core && python3 tests/emulator.py
+          script: cd property-core && python3 tests/emulator.py && python3 tests/ui.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
