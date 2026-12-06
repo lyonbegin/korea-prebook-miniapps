@@ -212,6 +212,120 @@ jobs:
                   await conn.close()
           asyncio.run(run())
           PY
+      - name: Fill remaining verified relationships and factual fields
+        working-directory: unni-global-clone/backend
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import asyncio, collections, datetime, json, os, pathlib, re, zipfile
+          import asyncpg
+          from app.metadata_ingest import _snapshot_insert_media, _snapshot_provenance
+          from app.catalog_refs import safe_link
+          root=pathlib.Path('/tmp/unni-pages/unni/snapshot')
+          catalog=json.loads((root/'catalog.json').read_text())
+          observed=datetime.datetime.fromisoformat(catalog['observedAt'].replace('Z','+00:00'))
+          kinds={'events':('original_event_id','public_attributes','event'),'hospitals':('original_hospital_id','attributes','hospital'),'doctors':('original_doctor_id','public_attributes','doctor')}
+          names={'sql-readback.jsonl','sql-retry.jsonl','sql-new.jsonl','hospital-roster.jsonl','doctor-profile.jsonl'}
+          verified={}
+          pages=set()
+          def addpath(p):
+              if not isinstance(p,str) or not p.startswith('/us'): return
+              p=safe_link(p)
+              if not p:return
+              m=re.fullmatch(r'/us/(events|hospitals|doctors)/([0-9]+)',p)
+              if m:pages.add((p,kinds[m[1]][2]))
+              elif re.fullmatch(r'/us/contents/[a-zA-Z0-9-]{8,80}',p):pages.add((p,'article'))
+          for archive in sorted(pathlib.Path('/tmp/unni-readback-archives').glob('*.zip')):
+              with zipfile.ZipFile(archive) as z:
+                  for member in z.infolist():
+                      base=pathlib.PurePosixPath(member.filename).name
+                      if member.file_size>30_000_000:continue
+                      if base in names:
+                          for line in z.read(member).decode().splitlines():
+                              if not line.strip():continue
+                              row=json.loads(line);k=row.get('kind');i=str(row.get('id',''))
+                              if k not in kinds or not i.isdigit():continue
+                              addpath('/us/'+k+'/'+i)
+                              success=(row.get('sql_verified') is True and str(row.get('sql_id'))==i and row.get('source_status')==200) or (row.get('fresh_write') is True and row.get('sql_exists') is True and row.get('source_http')==200)
+                              if not success:continue
+                              try:t=datetime.datetime.fromisoformat(str(row.get('fetched_at')).replace('Z','+00:00'))
+                              except ValueError:continue
+                              if t.tzinfo is None:continue
+                              if (k,i) not in verified or t>verified[k,i][0]:verified[k,i]=(t,row.get('options'),archive.stem)
+                      elif base in ('discovered.json','doctors.json'):
+                          j=json.loads(z.read(member))
+                          if not isinstance(j,dict):continue
+                          for x in j.get('all',j.get('ids',[])):
+                              if isinstance(x,(list,tuple)) and len(x)==2 and x[0] in kinds and str(x[1]).isdigit():addpath('/us/'+x[0]+'/'+str(x[1]))
+                              elif base=='doctors.json' and str(x).isdigit():addpath('/us/doctors/'+str(x))
+                          for p in (j.get('links') or [])+(j.get('articles') or []):addpath(p)
+          async def main():
+              conn=await asyncpg.connect(os.environ['DATABASE_URL'])
+              counts=collections.Counter()
+              def changed(status):return int(status.split()[-1])
+              try:
+                  async with conn.transaction():
+                      for (kind,i),(stamp,opt,artifact) in sorted(verified.items()):
+                          idcol,attrs,typ=kinds[kind]
+                          if not await conn.fetchval(f'SELECT 1 FROM unni_clone.{kind} WHERE {idcol}=$1',i):continue
+                          counts['provenance_added']+=changed(await conn.execute("""INSERT INTO unni_clone.source_provenance(source_key,entity_type,original_entity_id,canonical_url,reviewed_permission,observed_at,notes)
+                              VALUES($1,$2,$3,$4,'not_reviewed',$5,$6) ON CONFLICT(source_key) DO NOTHING""",'archived-readback:'+kind+':'+i,kind,i,'https://unni.app/us/'+kind+'/'+i,stamp,'Verified SQL readback; GitHub Actions artifact '+artifact))
+                          if kind=='events' and type(opt) is int and 0<opt<=10000:
+                              counts['events_with_observed_option_count']+=changed(await conn.execute("""UPDATE unni_clone.events SET public_attributes=coalesce(public_attributes,'{}'::jsonb)||jsonb_build_object('archived_observed_option_count',$2::int,'archived_option_count_at',$3::text)
+                                  WHERE original_event_id=$1 AND NOT coalesce(public_attributes,'{}'::jsonb)?'archived_observed_option_count'""",i,opt,stamp.isoformat()))
+                      for p,typ in sorted(pages):
+                          counts['page_references_added']+=changed(await conn.execute('INSERT INTO unni_clone.catalog_page_refs(source_path,page_type) VALUES($1,$2) ON CONFLICT(source_path) DO NOTHING',p,typ))
+                          if typ=='article':
+                              counts['article_references_added']+=changed(await conn.execute('INSERT INTO unni_clone.article_refs(original_article_id,canonical_url) VALUES($1,$2) ON CONFLICT(original_article_id) DO NOTHING',p.rsplit('/',1)[-1],'https://unni.app'+p))
+                      counts['event_category_links_added']+=changed(await conn.execute("""INSERT INTO unni_clone.event_categories(original_event_id,category_id)
+                          SELECT DISTINCT e.original_event_id,c.category_id FROM unni_clone.observed_category_events c JOIN unni_clone.events e ON e.original_event_id=c.original_event_id ON CONFLICT DO NOTHING"""))
+                      for item in (catalog.get('articles') or []):
+                          i=str(item.get('id',''));title=item.get('title')
+                          if re.fullmatch(r'[a-zA-Z0-9-]{8,80}',i) and isinstance(title,str) and title.strip():
+                              counts['article_titles_filled']+=changed(await conn.execute("""INSERT INTO unni_clone.article_refs(original_article_id,canonical_url,public_title,observed_at)
+                                VALUES($1,$2,$3,$4) ON CONFLICT(original_article_id) DO UPDATE SET public_title=EXCLUDED.public_title WHERE unni_clone.article_refs.public_title IS NULL OR btrim(unni_clone.article_refs.public_title)=''""",i,'https://unni.app/us/contents/'+i,title[:300],observed))
+                      for path in (root/'details').glob('*.json'):
+                          payload=json.loads(path.read_text());i=str(payload.get('id',''));d=payload.get('detail') or {}
+                          if not i.isdigit() or not isinstance(d,dict):continue
+                          k='events' if path.name.startswith('events-') else 'hospitals' if path.name.startswith('hospitals-') else None
+                          if not k:continue
+                          idcol,attrs,typ=kinds[k]
+                          if not await conn.fetchval(f'SELECT 1 FROM unni_clone.{k} WHERE {idcol}=$1',i):continue
+                          facts={}
+                          if k=='events':
+                              clinic=d.get('clinic') or {}
+                              h=str(clinic.get('id','')) if isinstance(clinic,dict) else ''
+                              if h.isdigit():
+                                  counts['event_hospital_links_filled']+=changed(await conn.execute("""UPDATE unni_clone.events SET original_hospital_id=$2 WHERE original_event_id=$1 AND original_hospital_id IS NULL AND EXISTS(SELECT 1 FROM unni_clone.hospitals WHERE original_hospital_id=$2)""",i,h))
+                              duration=d.get('duration')
+                              if isinstance(duration,(str,int)) and re.fullmatch(r'[0-9]+(?:\s*[-–]\s*[0-9]+)?',str(duration)):facts['duration_minutes_display']=str(duration)
+                              for info in d.get('infoRows') or []:
+                                  if isinstance(info,dict) and info.get('label') in ('VAT','Anesthetic Fees','Aftercare Fees') and info.get('value') in ('Included','None','Not Included','Excluded'):
+                                      facts[info['label']]=info['value']
+                          else:
+                              h=d.get('hospital') or {}
+                              if isinstance(h,dict):
+                                  for key in ('doctorCount','procedureCount'):
+                                      val=h.get(key)
+                                      if type(val) is int and val>=0:facts[key]=val
+                                  if isinstance(h.get('address'),str) and h['address'].strip():
+                                      counts['hospital_addresses_filled']+=changed(await conn.execute("""UPDATE unni_clone.hospitals SET address=$2 WHERE original_hospital_id=$1 AND (address IS NULL OR btrim(address)='')""",i,h['address'][:500]))
+                          if facts:
+                              counts[typ+'_fact_rows_filled']+=changed(await conn.execute(f"""UPDATE unni_clone.{k} SET {attrs}=coalesce({attrs},'{{}}'::jsonb)||jsonb_build_object('saved_detail_facts',$2::jsonb) WHERE {idcol}=$1 AND NOT coalesce({attrs},'{{}}'::jsonb)?'saved_detail_facts'""",i,json.dumps(facts)))
+                          media=d.get('media') or {}
+                          if isinstance(media,dict):
+                              urls=[x['url'] for x in media.get('all',[]) if isinstance(x,dict) and isinstance(x.get('url'),str) and x['url'].startswith('/korea-prebook-miniapps/unni/snapshot/media/')]
+                              before=await conn.fetchval('SELECT count(*) FROM unni_clone.media_assets WHERE entity_type=$1 AND original_entity_id=$2',typ,i)
+                              await _snapshot_insert_media(conn,typ,i,urls)
+                              after=await conn.fetchval('SELECT count(*) FROM unni_clone.media_assets WHERE entity_type=$1 AND original_entity_id=$2',typ,i)
+                              counts['media_references_added']+=after-before
+                  out={'changes':dict(counts),'verified_archive_entities':len(verified),'external_source_requests':0,'note':'Only factual values present in archived evidence or saved detail JSON; option counts are not option rows'}
+                  p=pathlib.Path(os.environ['GITHUB_WORKSPACE'])/'github-only-evidence'/'remaining-factual-fields-import.json'
+                  p.write_text(json.dumps(out,ensure_ascii=False,indent=2))
+                  print('REMAINING_FACTUAL_FIELDS_IMPORT',json.dumps(out),flush=True)
+              finally:await conn.close()
+          asyncio.run(main())
+          PY
       - name: Protect existing catalog counts before publishing
         run: |
           python - <<'PY'
