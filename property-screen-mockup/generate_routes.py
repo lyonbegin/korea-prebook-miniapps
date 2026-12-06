@@ -28,5 +28,6 @@ ids={p['id'] for p in pages}
 assert len(ids)==len(pages)
 assert all(set(p['links']+p['sources'])<=ids for p in pages)
 assert len(refs)==1313
+out.parent.mkdir(parents=True,exist_ok=True)
 out.write_text(json.dumps(pages,ensure_ascii=False,separators=(',',':')),encoding='utf8')
 print(collections.Counter(p['kind'] for p in pages),len(pages))
