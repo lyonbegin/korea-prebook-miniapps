@@ -148,6 +148,70 @@ jobs:
             --source-commit 057dacddfe58fc345023a6a4a632d10017ac5a24 \
             --out "$GITHUB_WORKSPACE/github-only-evidence/discovery-import.json"
           curl -fsS http://127.0.0.1:8000/catalog/status > "$GITHUB_WORKSPACE/github-only-evidence/post-discovery-db-status.json"
+      - name: Recover missing catalog names from historical SQL readbacks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: unni-global-clone/backend
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/unni-readback-archives
+          for artifact in 15781636540 15787690899 15807922466 15936343700 15938618335 15943760599 15943543134 15944204183; do
+            curl -fsSL -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/artifacts/$artifact/zip" -o "/tmp/unni-readback-archives/$artifact.zip"
+          done
+          python - <<'PY'
+          import asyncio, collections, datetime, json, os, pathlib, re, zipfile
+          import asyncpg
+          allowed = {'sql-readback.jsonl', 'sql-retry.jsonl', 'sql-new.jsonl', 'hospital-roster.jsonl', 'doctor-profile.jsonl'}
+          fields = {'events': ('original_event_id', 'public_title', 'public_attributes'), 'hospitals': ('original_hospital_id', 'name', 'attributes'), 'doctors': ('original_doctor_id', 'display_name', 'public_attributes')}
+          candidates = {}
+          for archive in sorted(pathlib.Path('/tmp/unni-readback-archives').glob('*.zip')):
+              with zipfile.ZipFile(archive) as z:
+                  for member in z.infolist():
+                      if pathlib.PurePosixPath(member.filename).name not in allowed or member.file_size > 30_000_000:
+                          continue
+                      for line in z.read(member).decode('utf-8').splitlines():
+                          if not line.strip(): continue
+                          row = json.loads(line)
+                          kind, ident = row.get('kind'), str(row.get('id', ''))
+                          if kind not in fields or not re.fullmatch(r'[0-9]+', ident): continue
+                          if row.get('sql_verified') is True and str(row.get('sql_id')) == ident and row.get('source_status') == 200:
+                              name = row.get('sql_title')
+                          elif row.get('sql_exists') is True and row.get('fresh_write') is True and row.get('source_http') == 200:
+                              name = row.get('title')
+                          else: continue
+                          if not isinstance(name, str) or not name.strip() or len(name) > 1000: continue
+                          name = name.strip()
+                          if re.fullmatch(r'(?:Event|Hospital|Doctor|Unknown)(?: [0-9]+)?', name, re.I): continue
+                          try:
+                              stamp = datetime.datetime.fromisoformat(str(row.get('fetched_at')).replace('Z', '+00:00'))
+                              if stamp.tzinfo is None: continue
+                          except ValueError: continue
+                          key = (kind, ident)
+                          if key not in candidates or stamp > candidates[key][0]:
+                              candidates[key] = (stamp, name, archive.stem, pathlib.PurePosixPath(member.filename).name)
+          async def run():
+              conn = await asyncpg.connect(os.environ['DATABASE_URL'])
+              inserted = collections.Counter()
+              present = collections.Counter()
+              try:
+                  async with conn.transaction():
+                      for (kind, ident), (stamp, name, artifact, member) in sorted(candidates.items()):
+                          idcol, namecol, attrs = fields[kind]
+                          meta = json.dumps({'source_record': 'archived_sql_readback', 'detail_complete': False, 'artifact_id': artifact, 'evidence_file': member})
+                          url = 'https://unni.app/us/' + kind + '/' + ident
+                          sql = f"INSERT INTO unni_clone.{kind} ({idcol},{namecol},source_url,{attrs},fetched_at,rights_status) VALUES ($1,$2,$3,$4::jsonb,$5,'metadata_only') ON CONFLICT ({idcol}) DO NOTHING"
+                          result = await conn.execute(sql, ident, name, url, meta, stamp)
+                          if result == 'INSERT 0 1': inserted[kind] += 1
+                          else: present[kind] += 1
+                  result = {'verified_named_candidates': dict(collections.Counter(k for k,i in candidates)), 'new_catalog_rows': dict(inserted), 'already_present': dict(present), 'scope': 'ID and verified name only; missing details not invented', 'external_source_requests': 0}
+                  p = pathlib.Path(os.environ['GITHUB_WORKSPACE']) / 'github-only-evidence' / 'historical-readback-import.json'
+                  p.parent.mkdir(parents=True, exist_ok=True)
+                  p.write_text(json.dumps(result, ensure_ascii=False, indent=2))
+                  print('HISTORICAL_READBACK_IMPORT', json.dumps(result), flush=True)
+              finally:
+                  await conn.close()
+          asyncio.run(run())
+          PY
       - name: Protect existing catalog counts before publishing
         run: |
           python - <<'PY'
