@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-06T03:11:43.744165+00:00",
-  "sha256": "829a34150b9a66d7b531b60e95b8b7e41839b71f94b8a6b96b7313786350e26d",
-  "bytes": 5047868,
+  "observedAt": "2026-12-06T03:12:26.482779+00:00",
+  "sha256": "9a00747a239a7f96968d85efd5fd5083ce68b10b4ab5d038c89f233eb5d362b8",
+  "bytes": 5137993,
   "counts": {
     "categories": 102,
     "hospitals": 570,
