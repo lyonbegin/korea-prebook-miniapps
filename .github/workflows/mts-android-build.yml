@@ -189,7 +189,7 @@ jobs:
   emulator:
     needs: unit-and-apk
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 110
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -222,15 +222,30 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Configure emulator CPU acceleration and diagnostic fallback
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -e /dev/kvm ]]; then
+            sudo chmod a+rw /dev/kvm
+            ls -l /dev/kvm
+          fi
+          if emulator -accel-check; then
+            echo 'Hardware acceleration available'
+          else
+            echo 'Hardware acceleration unavailable; explicitly enabling supported TCG fallback'
+            echo 'ANDROID_I_WANT_MY_TCG=yes' >> "$GITHUB_ENV"
+          fi
       - name: Run original UI catalog and app flows on Android emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
+          emulator-boot-timeout: 1800
           target: google_apis
           arch: x86_64
           profile: pixel_2
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot -verbose
           script: gradle --no-daemon connectedDebugAndroidTest
       - name: Upload emulator reports
         if: always()
