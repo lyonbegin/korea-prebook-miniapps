@@ -5,7 +5,7 @@ import android.database.sqlite.*;
 import java.util.*;
 import java.time.*;
 public final class PropertyStore extends SQLiteOpenHelper {
- public PropertyStore(Context c){super(c,"property-lab.db",null,8);setWriteAheadLoggingEnabled(true);}
+ public PropertyStore(Context c){super(c,"property-lab.db",null,9);setWriteAheadLoggingEnabled(true);}
  @Override public void onConfigure(SQLiteDatabase d){d.setForeignKeyConstraintsEnabled(true);}
  @Override public void onCreate(SQLiteDatabase d){
   d.execSQL("CREATE TABLE listing(id INTEGER PRIMARY KEY,owner TEXT NOT NULL,landlord TEXT,kind TEXT CHECK(kind IN ('HOME','SHOP')),region TEXT NOT NULL,title TEXT NOT NULL,deposit INTEGER CHECK(deposit>=0),rent INTEGER CHECK(rent>=0),status TEXT NOT NULL DEFAULT 'DRAFT')");
@@ -29,11 +29,12 @@ public final class PropertyStore extends SQLiteOpenHelper {
   addSourceSchema(d);
   addCollaborationSchema(d);
   addAdminSchema(d);
+  addWorkflowSchema(d);
  }
  private void createMedia(SQLiteDatabase d){d.execSQL("CREATE TABLE IF NOT EXISTS media(id INTEGER PRIMARY KEY,listing INTEGER NOT NULL REFERENCES listing(id),kind TEXT NOT NULL CHECK(kind IN ('PHOTO','FLOORPLAN','VIDEO')),label TEXT NOT NULL,path TEXT NOT NULL,UNIQUE(listing,path))");}
  private void createHandover(SQLiteDatabase d){d.execSQL("CREATE TABLE IF NOT EXISTS handover(id INTEGER PRIMARY KEY,listing INTEGER NOT NULL REFERENCES listing(id),kind TEXT NOT NULL CHECK(kind IN ('RIGHTS','EQUIPMENT','FIXTURE')),title TEXT NOT NULL,amount INTEGER NOT NULL CHECK(amount>=0),details TEXT NOT NULL)");}
  private void addAvailabilitySchema(SQLiteDatabase d){d.execSQL("ALTER TABLE listing ADD COLUMN available_from TEXT");d.execSQL("ALTER TABLE listing ADD COLUMN minimum_months INTEGER");d.execSQL("ALTER TABLE listing ADD COLUMN max_people INTEGER");d.execSQL("ALTER TABLE listing ADD COLUMN usage TEXT");d.execSQL("ALTER TABLE visit ADD COLUMN method TEXT NOT NULL DEFAULT 'IN_PERSON'");d.execSQL("CREATE TABLE IF NOT EXISTS listing_view(id INTEGER PRIMARY KEY,listing INTEGER REFERENCES listing(id),actor TEXT NOT NULL)");}
- @Override public void onUpgrade(SQLiteDatabase d,int a,int b){if(a<2&&b>=2)createMedia(d);if(a<3&&b>=3)createHandover(d);if(a<4&&b>=4)addAvailabilitySchema(d);if(a<5&&b>=5)addLocalManagementSchema(d);if(a<6&&b>=6)addSourceSchema(d);if(a<7&&b>=7)addCollaborationSchema(d);if(a<8&&b>=8)addAdminSchema(d);}
+ @Override public void onUpgrade(SQLiteDatabase d,int a,int b){if(a<2&&b>=2)createMedia(d);if(a<3&&b>=3)createHandover(d);if(a<4&&b>=4)addAvailabilitySchema(d);if(a<5&&b>=5)addLocalManagementSchema(d);if(a<6&&b>=6)addSourceSchema(d);if(a<7&&b>=7)addCollaborationSchema(d);if(a<8&&b>=8)addAdminSchema(d);if(a<9&&b>=9)addWorkflowSchema(d);}
  public void setAvailability(long l,String actor,String date,long months,long people,String usage){owner(l,actor);LocalDate.parse(date);need(months>0&&people>0,"기간/인원");db().execSQL("UPDATE listing SET available_from=?,minimum_months=?,max_people=?,usage=? WHERE id=?",new Object[]{date,months,people,clean(usage),l});}
  public List<Long> searchAvailability(String kind,String region,long maxDeposit,long maxRent,Map<String,String> conditions,String date,long months,long people,String usage){if(!date.isEmpty())LocalDate.parse(date);need(months>=0&&people>=0,"기간/인원");List<Long> result=new ArrayList<>();for(long id:search(kind,region,maxDeposit,maxRent,conditions)){String available=value("SELECT available_from FROM listing WHERE id=?",s(id));if(!date.isEmpty()&&(available==null||available.compareTo(date)>0))continue;if(months>0&&(number("SELECT minimum_months FROM listing WHERE id=?",s(id))==0||number("SELECT minimum_months FROM listing WHERE id=?",s(id))>months))continue;if(people>0&&number("SELECT max_people FROM listing WHERE id=?",s(id))<people)continue;String use=value("SELECT usage FROM listing WHERE id=?",s(id));if(!usage.isEmpty()&&(use==null||!use.contains(usage)))continue;result.add(id);}return result;}
  public void recordView(long id,String actor){publicListing(id);insert("listing_view",new String[]{"listing","actor"},id,clean(actor));}
@@ -47,7 +48,7 @@ public final class PropertyStore extends SQLiteOpenHelper {
  private static void need(boolean v,String m){if(!v)throw new IllegalArgumentException(m);}
  private static String clean(String s){need(s!=null&&!s.trim().isEmpty(),"required");return s.trim();}
  private SQLiteDatabase db(){return getWritableDatabase();}
- private long insert(String table,String[] keys,Object... values){ContentValues v=new ContentValues();for(int i=0;i<keys.length;i++){Object x=values[i];if(x instanceof Number)v.put(keys[i],((Number)x).longValue());else v.put(keys[i],String.valueOf(x));}return db().insertOrThrow(table,null,v);}
+ private long insert(String table,String[] keys,Object... values){ContentValues v=new ContentValues();for(int i=0;i<keys.length;i++){Object x=values[i];if(x==null)v.putNull(keys[i]);else if(x instanceof Number)v.put(keys[i],((Number)x).longValue());else v.put(keys[i],String.valueOf(x));}return db().insertOrThrow(table,null,v);}
  public long number(String sql,String...args){try(Cursor c=db().rawQuery(sql,args)){return c.moveToFirst()?c.getLong(0):0;}}
  public String value(String sql,String...args){try(Cursor c=db().rawQuery(sql,args)){return c.moveToFirst()?c.getString(0):null;}}
  private static String s(long x){return Long.toString(x);}
@@ -107,4 +108,27 @@ public final class PropertyStore extends SQLiteOpenHelper {
  public void setAddress(long l,String actor,String address){owner(l,actor);db().execSQL("UPDATE listing SET street_address=? WHERE id=?",new Object[]{clean(address),l});}
  public long experienceCorrection(long reportId,String actor,String body){need("PUBLIC".equals(value("SELECT state FROM report WHERE id=?",s(reportId))),"public experience required");return insert("experience_correction",new String[]{"report","actor","body"},reportId,clean(actor),clean(body));}
  public long claimRequest(long l,String actor,String body){need("source".equals(value("SELECT owner FROM listing WHERE id=?",s(l))),"external listing required");need(!actor.equals("source"),"role");return insert("claim_request",new String[]{"listing","actor","body"},l,clean(actor),clean(body));}
+
+ private void addWorkflowSchema(SQLiteDatabase d){
+  d.execSQL("CREATE TABLE local_invite(id INTEGER PRIMARY KEY,actor TEXT NOT NULL,recipient TEXT NOT NULL,kind TEXT NOT NULL,listing INTEGER REFERENCES listing(id),state TEXT NOT NULL DEFAULT 'PENDING')");
+  d.execSQL("CREATE UNIQUE INDEX unique_local_invite ON local_invite(actor,recipient,kind,IFNULL(listing,0))");
+  d.execSQL("CREATE TABLE dispute_case(id INTEGER PRIMARY KEY,contract INTEGER REFERENCES contract(id),actor TEXT NOT NULL,body TEXT NOT NULL,state TEXT NOT NULL DEFAULT 'LOCAL_PENDING')");
+  d.execSQL("CREATE TABLE local_account(id INTEGER PRIMARY KEY,email TEXT NOT NULL UNIQUE,salt TEXT NOT NULL,verifier TEXT NOT NULL,session_hash TEXT)");
+  d.execSQL("CREATE TABLE local_account_request(id INTEGER PRIMARY KEY,account INTEGER NOT NULL REFERENCES local_account(id) ON DELETE CASCADE,kind TEXT NOT NULL,state TEXT NOT NULL DEFAULT 'LOCAL_PENDING')");
+ }
+ private static boolean testRole(String a){return Arrays.asList("visitor","owner","landlord","agent","source_admin").contains(a);}
+ public long invite(String actor,String recipient,String kind,Long listing){need(testRole(actor)&&testRole(recipient)&&!actor.equals(recipient),"다른 내부 역할 선택");need(Arrays.asList("FRIEND","COLLABORATOR").contains(kind),"초대 유형");if(kind.equals("COLLABORATOR")){need(listing!=null,"매물 필요");owner(listing,actor);}else need(listing==null,"지인 연결");return insert("local_invite",new String[]{"actor","recipient","kind","listing"},actor,recipient,kind,listing);}
+ public void answerInvite(long invite,String actor,boolean accept){need(actor.equals(value("SELECT recipient FROM local_invite WHERE id=?",s(invite))),"수신자만 처리");need("PENDING".equals(value("SELECT state FROM local_invite WHERE id=?",s(invite))),"이미 처리됨");db().execSQL("UPDATE local_invite SET state=? WHERE id=?",new Object[]{accept?"ACCEPTED":"DECLINED",invite});}
+ public long dispute(long contract,String actor,String body){checkContractMember(contract,actor);return insert("dispute_case",new String[]{"contract","actor","body"},contract,actor,clean(body));}
+ private static String randomHex(){byte[] b=new byte[32];new java.security.SecureRandom().nextBytes(b);return hex(b);}
+ private static String hex(byte[] b){StringBuilder s=new StringBuilder();for(byte v:b)s.append(String.format(java.util.Locale.ROOT,"%02x",v&255));return s.toString();}
+ private static String digest(String text){try{return hex(java.security.MessageDigest.getInstance("SHA-256").digest(text.getBytes(java.nio.charset.StandardCharsets.UTF_8)));}catch(Exception e){throw new IllegalStateException(e);}}
+ private static String passwordHash(String password,String salt){try{javax.crypto.spec.PBEKeySpec spec=new javax.crypto.spec.PBEKeySpec(password.toCharArray(),salt.getBytes(java.nio.charset.StandardCharsets.UTF_8),120000,256);try{return hex(javax.crypto.SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).getEncoded());}finally{spec.clearPassword();}}catch(Exception e){throw new IllegalStateException(e);}}
+ public long registerAccount(String email,String pass){email=email.trim().toLowerCase(java.util.Locale.ROOT);need(email.matches("[a-z0-9._+-]+@example[.]invalid"),"시험용 example.invalid 주소만 허용");need(pass.length()>=8&&pass.length()<=128,"비밀번호 8~128자");String salt=randomHex();return insert("local_account",new String[]{"email","salt","verifier"},email,salt,passwordHash(pass,salt));}
+ public String loginAccount(String email,String pass){email=email.trim().toLowerCase(java.util.Locale.ROOT);need(pass.length()<=128,"로그인 실패");String salt=value("SELECT salt FROM local_account WHERE email=?",email),verifier=value("SELECT verifier FROM local_account WHERE email=?",email);need(salt!=null&&java.security.MessageDigest.isEqual(passwordHash(pass,salt).getBytes(java.nio.charset.StandardCharsets.UTF_8),verifier.getBytes(java.nio.charset.StandardCharsets.UTF_8)),"로그인 실패");String token=randomHex();db().execSQL("UPDATE local_account SET session_hash=? WHERE email=?",new Object[]{digest(token),email});return token;}
+ public long sessionAccount(String token){if(token==null||token.isEmpty())return 0;return number("SELECT id FROM local_account WHERE session_hash=?",digest(token));}
+ private long requireAccount(String token){long id=sessionAccount(token);need(id>0,"로그인이 필요합니다.");return id;}
+ public void logoutAccount(String token){long id=requireAccount(token);db().execSQL("UPDATE local_account SET session_hash=NULL WHERE id=?",new Object[]{id});}
+ public long accountRequest(String token,String kind){long id=requireAccount(token);need(Arrays.asList("DATA_ACCESS","IDENTITY_REVIEW","EMAIL_VERIFICATION").contains(kind),"요청 종류");return insert("local_account_request",new String[]{"account","kind"},id,kind);}
+ public void deleteAccount(String token,String pass){long id=requireAccount(token);String salt=value("SELECT salt FROM local_account WHERE id=?",s(id));String h=value("SELECT verifier FROM local_account WHERE id=?",s(id));need(pass.length()<=128&&java.security.MessageDigest.isEqual(passwordHash(pass,salt).getBytes(java.nio.charset.StandardCharsets.UTF_8),h.getBytes(java.nio.charset.StandardCharsets.UTF_8)),"비밀번호 확인 실패");db().execSQL("DELETE FROM local_account WHERE id=?",new Object[]{id});}
 }

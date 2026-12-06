@@ -27,8 +27,9 @@ jobs:
           gradle --no-daemon --max-workers=2 :app:assembleDebug :app:assembleDebugAndroidTest 2>&1 | tee build.log
           sha256sum app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk > apk.sha256
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: success()
         with:
+          overwrite: true
           name: property-core-internal-build
           path: |
             property-core/app/build/outputs/apk/debug/app-debug.apk
@@ -64,4 +65,5 @@ jobs:
         if: always()
         with:
           name: property-core-feature-evidence
+          overwrite: true
           path: property-core/evidence/
