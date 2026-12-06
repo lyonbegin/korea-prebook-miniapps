@@ -32,58 +32,44 @@ async def main():
             catalog_path=args.catalog,
             details_dir=args.details_dir,
         )
-        # Audit the existing raw-response cache from the restored DB dump.
-        # Only metadata is reported; raw response bodies are never printed.
+
+        # Audit metadata in the restored raw-response cache. Never print body bytes.
         async with pool.acquire() as conn:
             try:
                 cache_count = await conn.fetchval(
                     "SELECT COUNT(*) FROM unni_clone.original_response_cache"
                 )
                 by_service = await conn.fetch(
-                    """SELECT upstream_service,COUNT(*) AS records,
-                              COALESCE(SUM(size_bytes),0) AS bytes
+                    """SELECT upstream_service, COUNT(*) AS records,
+                              COALESCE(SUM(size_bytes), 0) AS bytes
                        FROM unni_clone.original_response_cache
                        GROUP BY upstream_service ORDER BY upstream_service"""
                 )
                 by_type = await conn.fetch(
-                    """SELECT COALESCE(response_headers->>'content-type','unknown') AS content_type,
+                    """SELECT COALESCE(response_headers->>'content-type', 'unknown') AS mime_type,
                               COUNT(*) AS records
                        FROM unni_clone.original_response_cache
                        GROUP BY 1 ORDER BY 1"""
                 )
                 event_related = await conn.fetchval(
                     """SELECT COUNT(*) FROM unni_clone.original_response_cache
-                       WHERE upstream_url ~* '(events|service-offers|search-view|hospitals|doctors)'"""
+                       WHERE upstream_url ILIKE '%events%'
+                          OR upstream_url ILIKE '%service-offers%'
+                          OR upstream_url ILIKE '%search-view%'
+                          OR upstream_url ILIKE '%hospitals%'
+                          OR upstream_url ILIKE '%doctors%'"""
                 )
                 cache_samples = await conn.fetch(
                     """SELECT upstream_service,
-                              regexp_replace(upstream_url,'\\?.*        await pool.close()
-
-    output = Path(args.out)
-    output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(
-        json.dumps(summary, ensure_ascii=False, indent=2),
-        encoding="utf-8",
-    )
-    print("SAVED_SNAPSHOT_IMPORT", json.dumps(summary, ensure_ascii=False), flush=True)
-
-    if summary["after"]["events"] < summary["processed"]["events"]:
-        raise SystemExit("Saved event rows failed PostgreSQL readback")
-    if summary["after"]["event_options"] < summary["processed"]["event_options"]:
-        raise SystemExit("Saved event options failed PostgreSQL readback")
-    if summary["after"]["doctors"] < summary["processed"]["doctors"]:
-        raise SystemExit("Saved doctor rows failed PostgreSQL readback")
-    if summary["processed"]["events"] == 0 or summary["processed"]["event_options"] == 0:
-        raise SystemExit("Saved snapshot import produced no event/option records")
-
-
-if __name__ == "__main__":
-    asyncio.run(main())
-,'') AS path,
-                              COALESCE(response_headers->>'content-type','unknown') AS content_type,
-                              status_code,size_bytes,stored_at
+                              split_part(upstream_url, '?', 1) AS path,
+                              COALESCE(response_headers->>'content-type', 'unknown') AS mime_type,
+                              status_code, size_bytes, stored_at
                        FROM unni_clone.original_response_cache
-                       WHERE upstream_url ~* '(events|service-offers|search-view|hospitals|doctors)'
+                       WHERE upstream_url ILIKE '%events%'
+                          OR upstream_url ILIKE '%service-offers%'
+                          OR upstream_url ILIKE '%search-view%'
+                          OR upstream_url ILIKE '%hospitals%'
+                          OR upstream_url ILIKE '%doctors%'
                        ORDER BY stored_at DESC LIMIT 50"""
                 )
                 summary["existing_response_cache"] = {
