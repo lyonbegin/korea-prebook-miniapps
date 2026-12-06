@@ -34,49 +34,49 @@ jobs:
         with:
           name: mts-toss-report
           run-id: 47610855226
-          github-token: \${{ secrets.GITHUB_TOKEN }}
+          github-token: \${{ github.token }}
           path: source-artifacts/toss
       - uses: actions/download-artifact@v4
         if: \${{ hashFiles('app/src/main/assets/mts-source-ui-catalog.jsonl.gz') == '' }}
         with:
           name: mts-tradingview-report
           run-id: 47610855226
-          github-token: \${{ secrets.GITHUB_TOKEN }}
+          github-token: \${{ github.token }}
           path: source-artifacts/tradingview
       - uses: actions/download-artifact@v4
         if: \${{ hashFiles('app/src/main/assets/mts-source-ui-catalog.jsonl.gz') == '' }}
         with:
           name: mts-tickeron-report
           run-id: 47610855226
-          github-token: \${{ secrets.GITHUB_TOKEN }}
+          github-token: \${{ github.token }}
           path: source-artifacts/tickeron
       - uses: actions/download-artifact@v4
         if: \${{ hashFiles('app/src/main/assets/mts-source-ui-catalog.jsonl.gz') == '' }}
         with:
           name: mts-zulutrade-report
           run-id: 47610855226
-          github-token: \${{ secrets.GITHUB_TOKEN }}
+          github-token: \${{ github.token }}
           path: source-artifacts/zulutrade
       - uses: actions/download-artifact@v4
         if: \${{ hashFiles('app/src/main/assets/mts-source-ui-catalog.jsonl.gz') == '' }}
         with:
           name: mts-investing-report
           run-id: 47610855226
-          github-token: \${{ secrets.GITHUB_TOKEN }}
+          github-token: \${{ github.token }}
           path: source-artifacts/investing
       - uses: actions/download-artifact@v4
         if: \${{ hashFiles('app/src/main/assets/mts-source-ui-catalog.jsonl.gz') == '' }}
         with:
           name: mts-simplywallst-report
           run-id: 47610855226
-          github-token: \${{ secrets.GITHUB_TOKEN }}
+          github-token: \${{ github.token }}
           path: source-artifacts/simplywallst
       - uses: actions/download-artifact@v4
         if: \${{ hashFiles('app/src/main/assets/mts-source-ui-catalog.jsonl.gz') == '' }}
         with:
           name: mts-therich-report
           run-id: 47610855226
-          github-token: \${{ secrets.GITHUB_TOKEN }}
+          github-token: \${{ github.token }}
           path: source-artifacts/therich
       - name: Generate merged seven-app UI catalog asset
         if: \${{ hashFiles('app/src/main/assets/mts-source-ui-catalog.jsonl.gz') == '' }}
