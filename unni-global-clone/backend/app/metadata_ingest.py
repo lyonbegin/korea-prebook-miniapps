@@ -907,10 +907,11 @@ async def ingest_saved_catalog_snapshot(pool, catalog_path, details_dir):
                         or (not original_option_id and not source_option["original_option_id"])
                     ):
                         target_key = source_key
-                    elif source_option and original_option_id:
+                    elif source_option and str(source_option["original_option_id"] or "") != original_option_id:
                         # Do not attach a historical price to a different real
                         # option merely because its synthetic key collides.
-                        target_key = event_id + ":history:" + original_option_id
+                        suffix = original_option_id or ("unknown:" + str(order))
+                        target_key = event_id + ":history:" + suffix
                     else:
                         target_key = source_key
 
