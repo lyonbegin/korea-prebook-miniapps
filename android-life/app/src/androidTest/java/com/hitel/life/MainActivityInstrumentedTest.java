@@ -2,7 +2,8 @@ package com.hitel.life;
 
 import static androidx.test.espresso.Espresso.onView;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
-import static org.hamcrest.Matchers.isAssignableFrom;
+import static androidx.test.espresso.matcher.ViewMatchers.withClassName;
+import static org.hamcrest.Matchers.is;
 import static org.junit.Assert.*;
 
 import android.content.Intent;
@@ -36,7 +37,7 @@ public final class MainActivityInstrumentedTest {
         CountDownLatch done = new CountDownLatch(1);
         onView(withId(R.id.hitel_webview)).perform(new ViewAction() {
             @Override public Matcher<View> getConstraints() {
-                return isAssignableFrom(WebView.class);
+                return withClassName(is(WebView.class.getName()));
             }
             @Override public String getDescription() {
                 return "evaluate JavaScript in the running HITEL WebView";
