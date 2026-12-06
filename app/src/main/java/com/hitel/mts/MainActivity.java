@@ -14,6 +14,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.HorizontalScrollView;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -22,6 +23,11 @@ import com.hitel.mts.hub.MtsHub;
 import com.hitel.mts.portfolio.AndroidPortfolioStorage;
 import com.hitel.mts.portfolio.PortfolioLedger;
 import java.util.Locale;
+import org.json.JSONObject;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.zip.GZIPInputStream;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -63,6 +69,35 @@ public final class MainActivity extends Activity {
     private TextView hubStatus;
     private int selectedTab = 0;
     private PortfolioLedger ledger;
+    private List<SourceUiRecord> sourceUiRecords = new ArrayList<>();
+    private String sourceAppFilter = "all";
+    private String sourceTypeFilter = "all";
+    private String sourceQuery = "";
+    private int sourcePageLimit = 100;
+    private LinearLayout sourceResults;
+    private TextView sourceCount;
+
+    private static final class SourceUiRecord {
+        final String id, app, type, kind, title, split, root, elements, ids, idCount, text,
+            includes, custom, click, refs, resourceId, resourceName, callers, sourcePath,
+            candidate, evidenceType, interpretation, parseError, sourceStatus, runtime, source;
+        final String searchable;
+        SourceUiRecord(JSONObject o) {
+            id=o.optString("id"); app=o.optString("app"); type=o.optString("type");
+            kind=o.optString("kind"); title=o.optString("title"); split=o.optString("split");
+            root=o.optString("root"); elements=o.optString("elements"); ids=o.optString("ids");
+            idCount=o.optString("id_count"); text=o.optString("text"); includes=o.optString("includes");
+            custom=o.optString("custom"); click=o.optString("click"); refs=o.optString("refs");
+            resourceId=o.optString("resource_id"); resourceName=o.optString("resource_name");
+            callers=o.optString("callers"); sourcePath=o.optString("source_path");
+            candidate=o.optString("candidate"); evidenceType=o.optString("evidence_type");
+            interpretation=o.optString("interpretation"); parseError=o.optString("parse_error");
+            sourceStatus=o.optString("source_status"); runtime=o.optString("runtime"); source=o.optString("source");
+            searchable=(id+" "+app+" "+type+" "+kind+" "+title+" "+split+" "+root+" "+ids+" "+text+" "+
+                includes+" "+custom+" "+click+" "+refs+" "+callers+" "+sourcePath+" "+candidate+" "+
+                evidenceType+" "+interpretation+" "+sourceStatus).toLowerCase(Locale.ROOT);
+        }
+    }
 
     private static final class Stock {
         private final String name, code, price, change; private final boolean up;
@@ -83,6 +118,7 @@ public final class MainActivity extends Activity {
         getWindow().getDecorView().setSystemUiVisibility(
             View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
         setupHub();
+        loadSourceUiCatalog();
         ledger = new PortfolioLedger(new AndroidPortfolioStorage(this));
         buildShell();
         renderTab(0);
@@ -143,8 +179,8 @@ public final class MainActivity extends Activity {
 
     private void renderTabBar() {
         tabBar.removeAllViews();
-        String[] labels = {"홈", "관심종목", "전략", "내 자산"};
-        String[] icons = {"⌂", "☆", "◎", "▤"};
+        String[] labels = {"홈", "관심종목", "전략", "내 자산", "원본 UI"};
+        String[] icons = {"⌂", "☆", "◎", "▤", "▦"};
         for (int i = 0; i < labels.length; i++) {
             final int tab = i;
             LinearLayout item = new LinearLayout(this);
@@ -170,10 +206,11 @@ public final class MainActivity extends Activity {
             case 3 -> PORTFOLIO;
             default -> HOME;
         };
-        dispatch(feature);
+        if (tab != 4) dispatch(feature);
         if (tab == 1) renderWatchlist();
         else if (tab == 2) renderStrategies();
         else if (tab == 3) renderPortfolio();
+        else if (tab == 4) renderSourceUiCatalog();
         else renderHome();
     }
 
@@ -189,6 +226,203 @@ public final class MainActivity extends Activity {
         } catch (RuntimeException e) {
             hubStatus.setText("허브 호출 실패: " + e.getMessage());
         }
+    }
+
+
+    private void loadSourceUiCatalog() {
+        sourceUiRecords.clear();
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(
+                new GZIPInputStream(getAssets().open("mts-source-ui-catalog.jsonl.gz")),
+                StandardCharsets.UTF_8))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                if (!line.trim().isEmpty()) sourceUiRecords.add(new SourceUiRecord(new JSONObject(line)));
+            }
+            hubStatusText("원본 UI 자료 " + sourceUiRecords.size() + "건 적재 완료");
+        } catch (Exception e) {
+            hubStatusText("원본 UI 자료를 읽지 못했습니다: " + e.getMessage());
+        }
+    }
+
+    private void hubStatusText(String value) {
+        if (hubStatus != null) hubStatus.setText(value);
+    }
+
+    private void renderSourceUiCatalog() {
+        heading("원본 UI 전체 통합", "7개 앱의 XML·화면/컨트롤러·내비게이션 기록을 한 앱 안에 전부 보관합니다.");
+        LinearLayout summary = card();
+        label(summary, sourceUiRecords.size() + "개 원본 분석 항목", INK, 21, true);
+        label(summary, "XML 15,337 · 화면/컨트롤러 후보 2,195 · 내비게이션 후보 1,913", MUTED, 11, false);
+        label(summary, "중복 항목 삭제 없음 · 원본 앱별 구분 유지 · moomoo/eToro 제외", BLUE, 11, true);
+        label(summary, "이 자료는 XML 구조 인덱스입니다. 원본 XML 파일 본문과 실제 런타임 화면은 별도 확보가 필요합니다.", MUTED, 10, false);
+        page.addView(summary);
+
+        addSourceFilterRow(
+            new String[]{"전체 앱","Toss","TradingView","Tickeron","ZuluTrade","Investing.com","Simply Wall St","더리치"},
+            new String[]{"all","toss","tradingview","tickeron","zulutrade","investing","simplywallst","therich"}, true);
+        addSourceFilterRow(
+            new String[]{"전체 기록","XML 전체","Layout XML","화면·컨트롤러","내비게이션"},
+            new String[]{"all","XML","layout","화면·컨트롤러 후보","내비게이션 후보"}, false);
+
+        EditText search = new EditText(this);
+        search.setSingleLine(true);
+        search.setTextSize(13);
+        search.setHint("XML 경로, 클래스, 리소스 ID, 화면 문자열 검색");
+        search.setPadding(dp(13), dp(9), dp(13), dp(9));
+        search.setBackground(round(WHITE, 13));
+        search.setText(sourceQuery);
+        page.addView(search, matchWrap());
+
+        sourceCount = text("검색 결과 계산 중", 11, MUTED, false);
+        sourceCount.setPadding(0, dp(10), 0, dp(6));
+        page.addView(sourceCount);
+        sourceResults = new LinearLayout(this);
+        sourceResults.setOrientation(LinearLayout.VERTICAL);
+        page.addView(sourceResults, matchWrap());
+        search.addTextChangedListener(new TextWatcher() {
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                sourceQuery = s.toString();
+                sourcePageLimit = 100;
+                renderSourceUiResults();
+            }
+            public void afterTextChanged(Editable e) {}
+        });
+        renderSourceUiResults();
+    }
+
+    private void addSourceFilterRow(String[] labels, String[] values, boolean appFilter) {
+        HorizontalScrollView scroll = new HorizontalScrollView(this);
+        scroll.setHorizontalScrollBarEnabled(false);
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setPadding(0, dp(5), 0, dp(5));
+        String active = appFilter ? sourceAppFilter : sourceTypeFilter;
+        for (int i=0;i<labels.length;i++) {
+            final String value = values[i];
+            TextView chip = text(labels[i], 11, active.equals(value) ? WHITE : INK, true);
+            chip.setGravity(Gravity.CENTER);
+            chip.setPadding(dp(12), dp(8), dp(12), dp(8));
+            chip.setBackground(round(active.equals(value) ? BLUE : WHITE, 22));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
+            lp.rightMargin = dp(6);
+            row.addView(chip, lp);
+            chip.setOnClickListener(v -> {
+                if (appFilter) sourceAppFilter = value; else sourceTypeFilter = value;
+                sourcePageLimit = 100;
+                renderSourceUiCatalog();
+            });
+        }
+        scroll.addView(row);
+        page.addView(scroll, matchWrap());
+    }
+
+    private boolean matchesSourceRecord(SourceUiRecord r) {
+        if (!"all".equals(sourceAppFilter) && !sourceAppFilter.equals(r.app)) return false;
+        if ("XML".equals(sourceTypeFilter) && !"XML".equals(r.type)) return false;
+        if ("layout".equals(sourceTypeFilter) && !("XML".equals(r.type) && "layout".equals(r.kind))) return false;
+        if ("화면·컨트롤러 후보".equals(sourceTypeFilter) && !"화면·컨트롤러 후보".equals(r.type)) return false;
+        if ("내비게이션 후보".equals(sourceTypeFilter) && !"내비게이션 후보".equals(r.type)) return false;
+        String q = sourceQuery.trim().toLowerCase(Locale.ROOT);
+        return q.isEmpty() || r.searchable.contains(q);
+    }
+
+    private void renderSourceUiResults() {
+        if (sourceResults == null || sourceCount == null) return;
+        sourceResults.removeAllViews();
+        List<SourceUiRecord> matches = new ArrayList<>();
+        for (SourceUiRecord r : sourceUiRecords) if (matchesSourceRecord(r)) matches.add(r);
+        sourceCount.setText(matches.size() + "개 항목 · " + Math.min(sourcePageLimit, matches.size()) + "개 표시");
+        int limit = Math.min(sourcePageLimit, matches.size());
+        for (int i=0;i<limit;i++) {
+            SourceUiRecord r = matches.get(i);
+            LinearLayout c = card();
+            label(c, sourceAppLabel(r.app) + " · " + r.type + " · " + r.kind, BLUE, 10, true);
+            label(c, r.title.isEmpty() ? "(원본 값 없음)" : r.title, INK, 13, true);
+            if ("XML".equals(r.type)) {
+                label(c, "Root: " + (r.root.isEmpty() ? "구조 미확인" : r.root) +
+                    " · 요소 " + (r.elements.isEmpty() ? "?" : r.elements) +
+                    " · ID " + (r.idCount.isEmpty() ? "?" : r.idCount), MUTED, 10, false);
+            } else {
+                label(c, r.interpretation.isEmpty() ? r.sourcePath : r.interpretation, MUTED, 10, false);
+            }
+            label(c, r.sourceStatus + " · " + r.id, MUTED, 9, false);
+            c.setOnClickListener(v -> showSourceUiDetail(r));
+            sourceResults.addView(c);
+        }
+        if (matches.size() > limit) {
+            action(sourceResults, "다음 100개 더 보기", BLUE, () -> {
+                sourcePageLimit += 100;
+                renderSourceUiResults();
+            });
+        }
+        if (matches.isEmpty()) label(sourceResults, "검색 결과가 없습니다.", MUTED, 13, false);
+    }
+
+    private String sourceAppLabel(String app) {
+        switch (app) {
+            case "toss": return "Toss";
+            case "tradingview": return "TradingView";
+            case "tickeron": return "Tickeron";
+            case "zulutrade": return "ZuluTrade";
+            case "investing": return "Investing.com";
+            case "simplywallst": return "Simply Wall St";
+            case "therich": return "더리치";
+            default: return app;
+        }
+    }
+
+    private void showSourceUiDetail(SourceUiRecord r) {
+        ScrollView scroll = new ScrollView(this);
+        LinearLayout body = new LinearLayout(this);
+        body.setOrientation(LinearLayout.VERTICAL);
+        body.setPadding(dp(16), dp(8), dp(16), dp(16));
+        scroll.addView(body);
+        addDetail(body, "원본 앱", sourceAppLabel(r.app));
+        addDetail(body, "분류", r.type + " / " + r.kind);
+        addDetail(body, "원본 경로 또는 클래스", r.title);
+        addDetail(body, "Split", r.split);
+        addDetail(body, "Root 태그", r.root);
+        addDetail(body, "요소 수 / ID 수", r.elements + " / " + r.idCount);
+        addDetail(body, "리소스 ID", r.resourceId);
+        addDetail(body, "리소스 이름", r.resourceName);
+        addDetail(body, "ID 참조", r.ids);
+        addDetail(body, "문자열 참조", r.text);
+        addDetail(body, "Include 참조", r.includes);
+        addDetail(body, "커스텀 View", r.custom);
+        addDetail(body, "onClick 핸들러", r.click);
+        addDetail(body, "기타 리소스 참조", r.refs);
+        addDetail(body, "DEX 호출 후보", r.callers);
+        addDetail(body, "내비게이션 경로", r.sourcePath);
+        addDetail(body, "후보 값", r.candidate);
+        addDetail(body, "증거 유형", r.evidenceType);
+        addDetail(body, "해석", r.interpretation);
+        addDetail(body, "파싱 오류", r.parseError);
+        addDetail(body, "정적 확인 상태", r.sourceStatus);
+        addDetail(body, "런타임 확인 상태", r.runtime);
+        addDetail(body, "원본 파일", r.source);
+        if ("XML".equals(r.type)) {
+            addDetail(body, "실제 화면 렌더링 상태",
+                "현재 분석 아카이브에는 XML 본문이 아닌 경로와 구조 인덱스가 저장되어 있습니다. 이 항목은 원본 XML을 그대로 inflate한 화면이 아닙니다.");
+        }
+        AlertDialog dialog = new AlertDialog.Builder(this)
+            .setTitle(r.id)
+            .setView(scroll)
+            .setPositiveButton("닫기", null)
+            .create();
+        dialog.show();
+        if (dialog.getWindow() != null) dialog.getWindow().setLayout(
+            Math.min(getResources().getDisplayMetrics().widthPixels - dp(32), dp(520)),
+            Math.min(getResources().getDisplayMetrics().heightPixels - dp(100), dp(620)));
+    }
+
+    private void addDetail(LinearLayout parent, String title, String value) {
+        if (value == null || value.trim().isEmpty()) return;
+        label(parent, title, BLUE, 10, true);
+        TextView content = text(value, 12, INK, false);
+        content.setTextIsSelectable(true);
+        content.setPadding(0, dp(2), 0, dp(9));
+        parent.addView(content);
     }
 
     private void renderHome() {
