@@ -1,0 +1,73 @@
+name: HITEL AI Life Android Emulator Verification
+
+on:
+  push:
+    branches:
+      - feature/hitel-ai-life-ui-20261204
+    paths:
+      - "android-life/**"
+      - "naver-place-analysis/portal/life*"
+      - "naver-place-analysis/portal/industry-engine.mjs"
+      - "naver-place-analysis/portal/native-schema.mjs"
+      - "naver-place-analysis/portal/apk-registry.mjs"
+      - ".github/workflows/hitel-life-android-emulator.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android-emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools platforms;android-35 build-tools;35.0.0"
+      - name: Install Gradle 8.9
+        run: |
+          curl -fsSL https://services.gradle.org/distributions/gradle-8.9-bin.zip -o "$RUNNER_TEMP/gradle-8.9-bin.zip"
+          unzip -q "$RUNNER_TEMP/gradle-8.9-bin.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/gradle-8.9/bin" >> "$GITHUB_PATH"
+      - name: Install, launch, and test on Android emulator (Pixel 6 / API 35)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: |
+            set -o pipefail
+            mkdir -p artifacts
+            gradle -p android-life :app:connectedDebugAndroidTest --stacktrace 2>&1 | tee artifacts/android-emulator-tests.log
+            adb shell monkey -p com.hitel.life 1
+            sleep 3
+            adb exec-out screencap -p > artifacts/hitel-home-after-tests.png
+            adb logcat -d -t 12000 > artifacts/android-emulator-logcat.txt
+            adb shell dumpsys activity activities > artifacts/android-emulator-activities.txt
+      - name: Upload emulator APK (only after instrumentation tests pass)
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: HITEL-AI-Life-emulator-verified-apk
+          path: android-life/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+      - name: Upload emulator evidence and test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: HITEL-AI-Life-emulator-evidence
+          path: |
+            artifacts/
+            android-life/app/build/reports/androidTests/connected/
+            android-life/app/build/outputs/androidTest-results/connected/
+          if-no-files-found: warn
+          retention-days: 30
