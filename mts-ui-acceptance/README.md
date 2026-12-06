@@ -37,13 +37,23 @@ The target is the complete Toss stock/securities-related experience and its MTS 
 | Investing.com | 20 | 2,390 | 1,182 | Not retained in current artifact | Not retained |
 | Simply Wall St | 1 | 406 | 96 | 9,276 | Aggregate counts only |
 | The Rich | 1 | 1,280 | 216 | 49,611 | Aggregate counts only |
-| **Total** | **32** | **15,402** | **6,766** | **328,635 root + 3,605 embedded** | **Incomplete** |
+| **Total** | **32** | **15,402** | **6,766** | **329,030 root + 3,605 embedded** | **Incomplete** |
 
 XML entries include resources, split manifests and other XML; they are not all UI layouts. Layout XML counts include SDK/dependency layouts. None of these counts may be presented as a screen count. Toss's 3,245 layout XML names are mostly numeric resource names and require resource-table, DEX, menu/navigation and runtime correlation.
 
 For Toss, the retained graph covers 273,748 classes, 1,609,558 methods, 7,252,611 invoke sites and 6,083,087 field-reference sites; DEX count reconciliation passed with zero parser errors. The manifest fallback reported 1,270 activities, 1 activity-alias, 61 services, 70 receivers and 21 providers. These include dependency declarations and are not 1,270 user screens.
 
 For The Rich, the retained graph covers 52,941 classes, 305,028 methods, 1,088,907 invoke sites and 643,860 field-reference sites. For Simply Wall St, it covers 9,276 classes, 46,433 methods, 160,559 invoke sites and 82,968 field-reference sites. Name-based feature matches are discovery candidates only; they are not confirmed module boundaries or active screens.
+
+## Initial Toss DEX screen/controller candidates
+
+The retained Toss 5.287.0 graph contains 2,400 classes under `Lim/toss/tosssecurities/`. The main feature subtree has 983 classes: `main` 983, `earning_call` 314, `option_practice` 48, `japan` 20, `global_alert` 13, and `allservice` 6. Core subtrees include watchlistv2 94, storage 87, account 34, indicator 19, alarm 7, option 7, company 2 and price 2 classes. These are class counts, not screen counts.
+
+Named main-flow candidates include `TossSecMainViewModel`, `TossSecHomeViewModel`, `SecuritiesDiscoveryViewModel`, `FeedViewModel`, `WatchlistScreenViewModel`, `WatchlistGuestScreenViewModel`, `WatchlistPagerViewModel`, account edit/opening/top-sheet view models, global alerts and earnings-call view models. The separate candidate register is `toss-dex-screen-candidates.csv`.
+
+A first DEX query found only three `R$layout` references within the `tosssecurities` feature namespace: Japan MTS home, the securities single-page activity base and its single-page fragment base. This does not prove the other screens lack layouts; it shows that a conventional XML-only mapping will miss Compose/WebView/dynamic surfaces. The APK-wide graph also reports Compose and React Native framework indicators and securities WebView classes. The new inventory run must map public resource IDs, DEX callers, menus/navigation and runtime UI hierarchy before a screen is confirmed.
+
+The first product acceptance backlog contains 62 screen/state candidates and 47 functional test cases. All start at `PLANNED_NOT_VERIFIED` / `NOT_RUN`; neither count is presented as the source apps' final screen count.
 
 ## Required inventories
 
