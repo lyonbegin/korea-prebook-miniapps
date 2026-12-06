@@ -27,6 +27,7 @@ assert all(r["screen_status"] == "STATIC_CANDIDATE" for r in screens)
 assert all(r["mapping_status"] in ("NOT_MAPPED","PROPOSED_NOT_VERIFIED") for r in mapping)
 assert all(r["status"] == "NOT_RUN" for r in tests)
 assert len(captures) == 1 and captures[0]["result"] == "FAIL_NATIVE_SIGSEGV"
-assert all(r["app_id"] in expected for r in mapping + screens + tests + captures)
+assert all(r["source_app_id"] in expected for r in mapping)
+assert all(r["app_id"] in expected for r in screens + tests + captures)
 print("MTS_UI_REGISTER_VALIDATION_PASS")
 print(f"apps={len(apps)} toss_and_support_mapping_rows={len(mapping)} screen_candidates={len(screens)} function_tests={len(tests)} historical_runtime_captures={len(captures)}")
