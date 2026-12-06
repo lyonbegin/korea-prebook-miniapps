@@ -59,28 +59,15 @@ jobs:
         run: |
           set -euo pipefail
           remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          if git ls-remote --exit-code --heads "$remote" unni-db-state >/dev/null 2>&1; then
-            git clone --depth=1 --branch unni-db-state "$remote" /tmp/unni-db-state
-            if test -s /tmp/unni-db-state/db/unni-catalog.dump; then
-              test -s /tmp/unni-db-state/db/unni-catalog.dump.sha256
-              expected="$(awk '{print $1}' /tmp/unni-db-state/db/unni-catalog.dump.sha256)"
-              actual="$(sha256sum /tmp/unni-db-state/db/unni-catalog.dump | awk '{print $1}')"
-              if test "$expected" != "$actual"; then
-                echo "POSTGRES_SNAPSHOT_SHA256_MISMATCH expected=$expected actual=$actual"
-                exit 1
-              fi
-              echo "VERIFIED_GITHUB_POSTGRES_SNAPSHOT_SHA256 $actual"
-              pg_restore --clean --if-exists --no-owner --no-acl --dbname="$DATABASE_URL" /tmp/unni-db-state/db/unni-catalog.dump
-              echo "RESTORED_GITHUB_POSTGRES_SNAPSHOT"
-            else
-              echo "NO_EXISTING_POSTGRES_DUMP; initializing from saved GitHub Pages catalog"
-            fi
-          else
-            mkdir -p /tmp/unni-db-state/db
-            git init -b unni-db-state /tmp/unni-db-state
-            git -C /tmp/unni-db-state remote add origin "$remote"
-            echo "NO_PREVIOUS_GITHUB_DB_SNAPSHOT; seed from existing Pages catalog"
-          fi
+          git clone --depth=1 --branch unni-db-state "$remote" /tmp/unni-db-state
+          test -s /tmp/unni-db-state/db/unni-catalog.dump
+          test -s /tmp/unni-db-state/db/unni-catalog.dump.sha256
+          test -s /tmp/unni-db-state/db/manifest.json
+          expected="$(awk '{print $1}' /tmp/unni-db-state/db/unni-catalog.dump.sha256)"
+          actual="$(sha256sum /tmp/unni-db-state/db/unni-catalog.dump | awk '{print $1}')"
+          test "$expected" = "$actual"
+          pg_restore --exit-on-error --single-transaction --clean --if-exists --no-owner --no-acl --dbname="$DATABASE_URL" /tmp/unni-db-state/db/unni-catalog.dump
+          echo "RESTORED_VERIFIED_GITHUB_POSTGRES_SNAPSHOT $actual"
       - name: Install and test the local API
         working-directory: unni-global-clone/backend
         run: |
@@ -139,6 +126,18 @@ jobs:
             --source-commit 057dacddfe58fc345023a6a4a632d10017ac5a24 \
             --out "$GITHUB_WORKSPACE/github-only-evidence/discovery-import.json"
           curl -fsS http://127.0.0.1:8000/catalog/status > "$GITHUB_WORKSPACE/github-only-evidence/post-discovery-db-status.json"
+      - name: Protect existing catalog counts before publishing
+        run: |
+          python - <<'PY'
+          import json, urllib.request
+          from pathlib import Path
+          old=json.loads(Path('/tmp/unni-db-state/db/manifest.json').read_text())['records']
+          with urllib.request.urlopen('http://127.0.0.1:8000/catalog/status', timeout=15) as r:
+              new=json.load(r)['records']
+          bad={k:[v,new.get(k)] for k,v in old.items() if isinstance(v,int) and (not isinstance(new.get(k),int) or new[k]<v)}
+          print('CATALOG_PROTECTION',json.dumps({'before':old,'after':new,'regressions':bad}))
+          if bad: raise SystemExit('Existing catalog counts decreased; publication prohibited')
+          PY
       - name: Export allowlisted PostgreSQL catalog to GitHub Pages
         working-directory: unni-global-clone/backend
         run: |
