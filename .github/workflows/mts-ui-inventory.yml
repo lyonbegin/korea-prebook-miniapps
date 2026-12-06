@@ -1,0 +1,224 @@
+name: MTS UI source XML and component inventory
+on:
+  push:
+    branches: [feature/mts-ui-first-mapping-20261206]
+    paths:
+      - 'mts-ui/**'
+      - 'mts-analysis/static_inventory.py'
+      - 'mts-analysis/module_scan.py'
+      - '.github/workflows/mts-ui-inventory.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mts-ui-inventory-\${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compile inventory scripts and run synthetic parser tests
+        run: |
+          set -euo pipefail
+          python -m py_compile mts-ui/extract_ui_inventory.py mts-ui/test_extractor.py mts-analysis/static_inventory.py mts-analysis/module_scan.py
+          python mts-ui/test_extractor.py
+  collect:
+    needs: preflight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - {name: toss, package: viva.republica.toss}
+          - {name: tradingview, package: com.tradingview.tradingviewapp}
+          - {name: tickeron, package: com.tickeron.mobile}
+          - {name: zulutrade, package: zulu.trade.app}
+          - {name: investing, package: com.fusionmedia.investing}
+          - {name: simplywallst, package: com.simplywallst.app}
+          - {name: therich, package: io.therich.app}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Android resource inspection tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y apktool aapt unzip
+          python -m pip install requests
+      - name: Retrieve latest package and verify package identity
+        id: source
+        env:
+          APP: \${{ matrix.name }}
+          PACKAGE: \${{ matrix.package }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p work/parts work/decoded report
+          python - <<'PY'
+          import hashlib, json, os, pathlib, shutil, subprocess, zipfile
+          import requests
+          app, expected = os.environ["APP"], os.environ["PACKAGE"]
+          work = pathlib.Path("work")
+          parts = work / "parts"
+          attempts = []
+          session = requests.Session()
+          session.headers["User-Agent"] = "Mozilla/5.0 (compatible; MTS-UI-Inventory/1.0)"
+          urls = [
+              f"https://d.apkpure.net/b/APK/{expected}?version=latest",
+              f"https://d.apkpure.com/b/APK/{expected}?version=latest",
+              f"https://d.apkpure.net/b/XAPK/{expected}?version=latest",
+              f"https://d.apkpure.com/b/XAPK/{expected}?version=latest",
+          ]
+          downloaded = False
+          for index, url in enumerate(urls):
+              archive = work / f"download-{index}.zip"
+              try:
+                  with session.get(url, timeout=(20, 120), stream=True) as response:
+                      attempts.append({"url": url, "status": response.status_code})
+                      response.raise_for_status()
+                      total = 0
+                      with archive.open("wb") as out:
+                          for chunk in response.iter_content(1024 * 1024):
+                              if not chunk:
+                                  continue
+                              total += len(chunk)
+                              if total > 800 * 1024 * 1024:
+                                  raise RuntimeError("download exceeded 800 MiB safety cap")
+                              out.write(chunk)
+                  if not zipfile.is_zipfile(archive):
+                      raise RuntimeError("download is not an APK/XAPK ZIP")
+                  with zipfile.ZipFile(archive) as z:
+                      names = z.namelist()
+                      if "AndroidManifest.xml" in names:
+                          shutil.copyfile(archive, parts / "base.apk")
+                      else:
+                          apk_names = [n for n in names if n.lower().endswith(".apk")]
+                          if not apk_names:
+                              raise RuntimeError("archive contains no APK parts")
+                          for i, name in enumerate(apk_names):
+                              target = parts / f"part-{i:02d}.apk"
+                              with z.open(name) as src, target.open("wb") as dst:
+                                  shutil.copyfileobj(src, dst)
+                  downloaded = True
+                  attempts[-1]["downloaded_bytes"] = total
+                  attempts[-1]["apk_parts"] = len(list(parts.glob("*.apk")))
+                  break
+              except Exception as exc:
+                  attempts.append({"url": url, "error": str(exc)})
+                  for f in parts.glob("*.apk"):
+                      f.unlink()
+          (pathlib.Path("report") / "retrieval.json").write_text(
+              json.dumps({"app": app, "expected_package": expected, "downloaded": downloaded, "attempts": attempts}, indent=2),
+              encoding="utf-8")
+          if not downloaded:
+              raise SystemExit("No APK package downloaded")
+          files = sorted(parts.glob("*.apk"))
+          valid = []
+          badging_rows = []
+          for apk in files:
+              p = subprocess.run(["aapt", "dump", "badging", str(apk)], capture_output=True, text=True)
+              text = p.stdout + p.stderr
+              (pathlib.Path("report") / (apk.stem + "-badging.txt")).write_text(text, encoding="utf-8")
+              first = next((line for line in text.splitlines() if line.startswith("package:")), "")
+              package_ok = f"package: name='{expected}'" in first
+              split = "split='" in first
+              badging_rows.append({"file": apk.name, "package_line": first, "package_ok": package_ok, "split": split})
+              if package_ok and not split:
+                  valid.append(apk)
+          (pathlib.Path("report") / "package-verification.json").write_text(
+              json.dumps({"expected": expected, "parts": badging_rows}, indent=2), encoding="utf-8")
+          if len(valid) != 1:
+              raise SystemExit(f"Expected exactly one base APK for {expected}; found {len(valid)}")
+          base = valid[0]
+          if base.name != "base.apk":
+              base.rename(parts / "base.apk")
+              base = parts / "base.apk"
+          p = subprocess.run(["aapt", "dump", "badging", str(base)], capture_output=True, text=True, check=True)
+          line = next(x for x in p.stdout.splitlines() if x.startswith("package:"))
+          (pathlib.Path("report") / "base-badging.txt").write_text(p.stdout, encoding="utf-8")
+          import re
+          version = re.search(r"versionName='([^']*)'", line)
+          version_code = re.search(r"versionCode='([^']*)'", line)
+          (pathlib.Path("report") / "sha256.txt").write_text(
+              "".join(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n" for p in sorted(parts.glob("*.apk"))),
+              encoding="utf-8")
+          with (pathlib.Path("report") / "source.json").open("w", encoding="utf-8") as out:
+              json.dump({"app": app, "package": expected, "version": version.group(1) if version else "unknown",
+                         "version_code": version_code.group(1) if version_code else "unknown",
+                         "base_apk": str(base), "base_sha256": hashlib.sha256(base.read_bytes()).hexdigest(),
+                         "parts": [p.name for p in sorted(parts.glob("*.apk"))]}, out, indent=2)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write(f"base_apk={base}\n")
+              out.write(f"version={version.group(1) if version else 'unknown'}\n")
+          print("PACKAGE_IDENTITY_PASS", expected, version.group(1) if version else "unknown")
+          PY
+      - name: Decode resource XML for base and split APKs
+        id: decode
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p work/decoded report/decode
+          base_ok=0
+          for apk in work/parts/*.apk; do
+            name="$(basename "$apk" .apk)"
+            out="work/decoded/$name"
+            if apktool d -f -s "$apk" -o "$out" > "report/decode/$name.log" 2>&1; then
+              echo "$out" >> work/decoded-roots.txt
+              if [ "$name" = "base" ]; then base_ok=1; fi
+            else
+              echo "$name,APKTOOL_DECODE_FAILED" >> report/decode-failures.csv
+              if [ "$name" = "base" ]; then
+                cat "report/decode/$name.log"
+                exit 1
+              fi
+            fi
+          done
+          test "$base_ok" -eq 1
+      - name: Extract XML, manifest, DEX and hybrid asset inventory
+        env:
+          APP: \${{ matrix.name }}
+          PACKAGE: \${{ matrix.package }}
+          VERSION: \${{ steps.source.outputs.version }}
+          BASE_APK: \${{ steps.source.outputs.base_apk }}
+        run: |
+          set -euo pipefail
+          args=()
+          while IFS= read -r root; do args+=(--decoded-root "$root"); done < work/decoded-roots.txt
+          python mts-ui/extract_ui_inventory.py \
+            --app "$APP" --package "$PACKAGE" --version "$VERSION" \
+            --base-apk "$BASE_APK" "\${args[@]}" --output-dir report/ui
+          python mts-analysis/static_inventory.py --package "$PACKAGE" \
+            --output report/static-inventory.json work/parts/*.apk
+          python mts-analysis/module_scan.py \
+            --output report/module-candidates.json work/parts/*.apk
+      - name: Build concise inventory summary
+        if: always()
+        env:
+          APP: \${{ matrix.name }}
+          PACKAGE: \${{ matrix.package }}
+        run: |
+          python - <<'PY'
+          import json, pathlib
+          report = pathlib.Path("report")
+          source = json.loads((report/"source.json").read_text()) if (report/"source.json").exists() else {}
+          ui = json.loads((report/"ui/summary.json").read_text()) if (report/"ui/summary.json").exists() else {}
+          static = json.loads((report/"static-inventory.json").read_text()) if (report/"static-inventory.json").exists() else []
+          summary = {"app": source.get("app"), "package": source.get("package"), "version": source.get("version"),
+                     "base_sha256": source.get("base_sha256"), "ui": ui, "static_inventory": static}
+          (report/"final-summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mts-ui-\${{ matrix.name }}-inventory
+          path: report/
+          if-no-files-found: warn
+          retention-days: 30
