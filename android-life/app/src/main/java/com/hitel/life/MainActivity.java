@@ -108,25 +108,29 @@ public final class MainActivity extends Activity {
         return true;
     }
 
-    private void launchApp(String key) {
+    private void launchApp(String key, String fallbackUrl) {
         String pkg = APPS.get(key);
-        if (pkg == null) return;
-        Intent launch = getPackageManager().getLaunchIntentForPackage(pkg);
-        if (launch != null) {
-            try { startActivity(launch); return; } catch (ActivityNotFoundException ignored) { }
+        if (pkg != null) {
+            Intent launch = getPackageManager().getLaunchIntentForPackage(pkg);
+            if (launch != null) {
+                try { startActivity(launch); return; } catch (ActivityNotFoundException ignored) { }
+            }
         }
-        try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + pkg))); }
-        catch (ActivityNotFoundException e) {
-            startActivity(new Intent(Intent.ACTION_VIEW,
-                Uri.parse("https://play.google.com/store/apps/details?id=" + pkg)));
+        if (fallbackUrl != null) {
+            Uri fallback = Uri.parse(fallbackUrl);
+            if ("https".equalsIgnoreCase(fallback.getScheme())) {
+                try { startActivity(new Intent(Intent.ACTION_VIEW, fallback)); return; }
+                catch (ActivityNotFoundException ignored) { }
+            }
         }
+        Toast.makeText(this, "연결할 앱이나 웹 서비스를 찾을 수 없습니다.", Toast.LENGTH_SHORT).show();
     }
 
     private final class NativeBridge {
-        @JavascriptInterface public void openApp(String key) {
-            runOnUiThread(() -> launchApp(key));
+        @JavascriptInterface public void openApp(String key, String fallbackUrl) {
+            runOnUiThread(() -> launchApp(key, fallbackUrl));
         }
-        @JavascriptInterface public String appVersion() { return "0.1.0"; }
+        @JavascriptInterface public String appVersion() { return BuildConfig.VERSION_NAME; }
     }
 
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
