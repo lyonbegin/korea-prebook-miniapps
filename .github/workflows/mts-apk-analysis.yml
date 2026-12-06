@@ -211,7 +211,11 @@ jobs:
         if: always()
         with:
           name: mts-${{ matrix.name }}-report
-          path: report/
+          path: |
+            report/
+            work/decoded-*/res/**/*.xml
+            work/decoded-*/assets/**/*.xml
+            work/decoded-*/original/AndroidManifest.xml
           retention-days: 30
 
   unified-ui-app:
@@ -269,6 +273,7 @@ jobs:
           assert count == 19445, f'Expected 19445 records, got {count}'
           print('Validated all 19,445 source UI records')
           PY
+          python tools/package_original_xml.py source-artifacts app/src/main/assets/mts-original-xml-source.zip
       - name: Install Android SDK and accept SDK package licenses
         shell: bash
         run: |
@@ -312,5 +317,6 @@ jobs:
             app/build/outputs/androidTest-results/**
             app/build/outputs/connected_android_test_additional_output/**
             app/src/main/assets/mts-source-ui-catalog.jsonl.gz
+            app/src/main/assets/mts-original-xml-source.zip
           if-no-files-found: warn
           retention-days: 30
