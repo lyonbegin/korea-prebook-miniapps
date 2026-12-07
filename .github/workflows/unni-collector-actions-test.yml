@@ -1,0 +1,130 @@
+name: UNNI existing collector - isolated Actions integration
+on:
+  push:
+    branches: [feature/unni-db-first-20261204]
+    paths:
+      - '.github/workflows/unni-collector-actions-test.yml'
+      - 'unni-global-clone/backend/scripts/db_reconcile.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  collector:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: unni_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d unni_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/unni_test
+      UNNI_API_URL: http://127.0.0.1:8000
+      NO_PROXY: 127.0.0.1,localhost
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install existing collector and API dependencies
+        working-directory: unni-global-clone/backend
+        run: |
+          python -m pip install -r requirements.txt
+          python -m pip install requests
+          python -m py_compile scripts/db_reconcile.py app/main.py app/metadata_ingest.py
+      - name: Start isolated local source and existing gateway
+        working-directory: unni-global-clone/backend
+        run: |
+          set -euo pipefail
+          mkdir -p collector-test-evidence
+          cat >/tmp/unni-actions-fixture.py <<'PY'
+          import sys
+          sys.path.insert(0, 'tests')
+          from test_metadata_unittest import EVENT, SSR_HOSPITAL_DOCTORS, DOCTOR, SOURCE_OPTION_UUIDS
+          from http.server import BaseHTTPRequestHandler, HTTPServer
+          pages = {
+              '/us/events/70809': EVENT.replace('</main></html>', SOURCE_OPTION_UUIDS + '<img src="https://image2.gnsister.com/actions-fixture.webp"></main></html>'),
+              '/us/hospitals/826': SSR_HOSPITAL_DOCTORS,
+              '/us/doctors/1502': DOCTOR,
+          }
+          class Handler(BaseHTTPRequestHandler):
+              def do_GET(self):
+                  body = pages.get(self.path)
+                  status = 200 if body is not None else 403
+                  self.send_response(status)
+                  self.send_header('Content-Type', 'text/html')
+                  self.send_header('Cache-Control', 'no-store')
+                  self.end_headers()
+                  self.wfile.write((body or 'denied').encode())
+          HTTPServer(('127.0.0.1', 8765), Handler).serve_forever()
+          PY
+          cat >/tmp/unni-actions-gateway.py <<'PY'
+          import sys, os
+          sys.path.insert(0, os.getcwd())
+          import uvicorn
+          from app import main
+          # This process is solely an isolated test; never alter deployed origins.
+          main.UPSTREAMS.clear()
+          main.UPSTREAMS['public-web'] = 'http://127.0.0.1:8765'
+          uvicorn.run(main.app, host='127.0.0.1', port=8000)
+          PY
+          PYTHONPATH="$PWD" python -u /tmp/unni-actions-fixture.py >collector-test-evidence/fixture.log 2>&1 &
+          PYTHONPATH="$PWD" python -u /tmp/unni-actions-gateway.py >collector-test-evidence/gateway.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/health >collector-test-evidence/health.json; then
+              python -c 'import json; assert json.load(open("collector-test-evidence/health.json"))["db_table_ready"]'
+              exit 0
+            fi
+            sleep 1
+          done
+          exit 1
+      - name: Run original collector against Actions gateway and check SQL
+        working-directory: unni-global-clone/backend
+        run: |
+          set -euo pipefail
+          PYTHONPATH="$PWD/scripts:$PWD" python - <<'PY'
+          import json, pathlib, asyncio, os, asyncpg
+          from db_reconcile import get_detail, dbread, status
+          out=pathlib.Path('collector-test-evidence')
+          baseline=status()['records']
+          assert baseline['events']==baseline['hospitals']==baseline['doctors']==0, baseline
+          results=[]
+          for kind,i in [('events','70809'),('hospitals','826'),('doctors','1502')]:
+              row,related=get_detail((kind,i))
+              results.append(row)
+              assert row['source_http']==200 and row['sql_exists'] and row['fresh_write'], row
+          denied,_=get_detail(('events','999999999'))
+          assert denied['source_http']==403 and not denied['fresh_write'] and not denied['sql_exists'], denied
+          async def sqlcheck():
+              c=await asyncpg.connect(os.environ['DATABASE_URL'])
+              try:
+                  event=await c.fetchrow("SELECT original_hospital_id FROM unni_clone.events WHERE original_event_id='70809'")
+                  opts=await c.fetch("SELECT local_price FROM unni_clone.event_options WHERE original_event_id='70809' ORDER BY local_price")
+                  history=await c.fetchval("SELECT count(*) FROM unni_clone.option_price_history")
+                  doctor=await c.fetchrow("SELECT original_hospital_id FROM unni_clone.doctors WHERE original_doctor_id='1502'")
+                  media=await c.fetchval("SELECT count(*) FROM unni_clone.media_assets WHERE original_entity_id='70809'")
+                  cache=await c.fetchval("SELECT count(*) FROM unni_clone.original_response_cache")
+                  assert event['original_hospital_id']=='826', event
+                  assert [float(x['local_price']) for x in opts]==[163.68,286.44], opts
+                  assert history>=2 and doctor['original_hospital_id']=='826' and media>=1 and cache==0
+                  return {'options':len(opts),'price_history':history,'media_refs':media,'doctor_hospital_link':True,'raw_cache':cache}
+              finally:
+                  await c.close()
+          result={'mode':'isolated existing test fixtures, not production data','collector':results,'denied':denied,'sql':asyncio.run(sqlcheck()),'external_source_requests':0,'production_rows_added':0}
+          (out/'result.json').write_text(json.dumps(result,indent=2))
+          print('EXISTING_COLLECTOR_ACTIONS_TEST_PASS',json.dumps(result))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unni-existing-collector-actions-test
+          path: unni-global-clone/backend/collector-test-evidence/
