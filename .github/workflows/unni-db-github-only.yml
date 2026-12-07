@@ -326,6 +326,157 @@ jobs:
               finally:await conn.close()
           asyncio.run(main())
           PY
+      - name: Recover saved exact option prices and listing prices
+        working-directory: unni-global-clone/backend
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import asyncio, collections, datetime, decimal, json, os, pathlib, re
+          import asyncpg
+          root=pathlib.Path('/tmp/unni-pages/unni/snapshot')
+          catalog=json.loads((root/'catalog.json').read_text())
+          stamp=datetime.datetime.fromisoformat(catalog['observedAt'].replace('Z','+00:00'))
+          def amount(x, currency=None):
+              if type(x) in (int,float):s=str(x)
+              elif isinstance(x,str):
+                  s=x.strip()
+                  if currency=='USD':
+                      if not s.startswith('        run: |
+          python - <<'PY'
+          import json, urllib.request
+          from pathlib import Path
+          old=json.loads(Path('/tmp/unni-db-state/db/manifest.json').read_text())['records']
+          with urllib.request.urlopen('http://127.0.0.1:8000/catalog/status', timeout=15) as r:
+              new=json.load(r)['records']
+          bad={k:[v,new.get(k)] for k,v in old.items() if isinstance(v,int) and (not isinstance(new.get(k),int) or new[k]<v)}
+          print('CATALOG_PROTECTION',json.dumps({'before':old,'after':new,'regressions':bad}))
+          if bad: raise SystemExit('Existing catalog counts decreased; publication prohibited')
+          PY
+      - name: Reject loss of existing catalog primary keys
+        run: |
+          set -euo pipefail
+          psql -X -qAt -v ON_ERROR_STOP=1 "$DATABASE_URL" -f /tmp/unni-catalog-pks.sql | LC_ALL=C sort > /tmp/unni-candidate-pks.txt
+          LC_ALL=C comm -23 /tmp/unni-existing-pks.txt /tmp/unni-candidate-pks.txt > /tmp/unni-missing-pks.txt
+          echo "CATALOG_MISSING_PRIMARY_KEYS $(wc -l </tmp/unni-missing-pks.txt)"
+          test ! -s /tmp/unni-missing-pks.txt
+      - name: Export allowlisted PostgreSQL catalog to GitHub Pages
+        working-directory: unni-global-clone/backend
+        run: |
+          python -u scripts/db_export_pages.py --out /tmp/unni-pages/unni/snapshot/database.json
+      - name: Persist PostgreSQL catalog dump in GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/unni-db-state/db
+          pg_dump --format=custom --no-owner --no-acl --schema=unni_clone \
+            --exclude-table=unni_clone.inquiries \
+            --exclude-table=unni_clone.inquiry_messages \
+            --exclude-table=unni_clone.original_response_cache \
+            --file=/tmp/unni-db-state/db/unni-catalog.dump "$DATABASE_URL"
+          (cd /tmp/unni-db-state && sha256sum db/unni-catalog.dump > db/unni-catalog.dump.sha256)
+          # Independently restore the candidate before committing either public snapshot.
+          verify_url="${DATABASE_URL%/*}/unni_clone_verify"
+          psql -X -v ON_ERROR_STOP=1 "$DATABASE_URL" -c 'CREATE DATABASE unni_clone_verify'
+          pg_restore --exit-on-error --single-transaction --no-owner --no-acl --dbname="$verify_url" /tmp/unni-db-state/db/unni-catalog.dump
+          cat >/tmp/unni-catalog-fingerprints.sql <<'SQL'
+          SELECT format($q$SELECT %L, count(*), encode(sha256(convert_to(coalesce(string_agg(row_hash, '' ORDER BY row_hash), ''), 'UTF8')), 'hex') FROM (SELECT encode(sha256(convert_to(to_jsonb(t)::text, 'UTF8')), 'hex') AS row_hash FROM %I.%I AS t) s;$q$,
+                 table_schema || '.' || table_name, table_schema, table_name)
+          FROM information_schema.tables
+          WHERE table_schema = 'unni_clone' AND table_type = 'BASE TABLE'
+            AND table_name NOT IN ('inquiries', 'inquiry_messages', 'original_response_cache')
+          ORDER BY table_schema, table_name;
+          \gexec
+          SQL
+          psql -X -qAt -v ON_ERROR_STOP=1 "$DATABASE_URL" -f /tmp/unni-catalog-fingerprints.sql | LC_ALL=C sort > /tmp/unni-source-fingerprints.txt
+          psql -X -qAt -v ON_ERROR_STOP=1 "$verify_url" -f /tmp/unni-catalog-fingerprints.sql | LC_ALL=C sort > /tmp/unni-restored-fingerprints.txt
+          test -s /tmp/unni-source-fingerprints.txt
+          diff -q /tmp/unni-source-fingerprints.txt /tmp/unni-restored-fingerprints.txt
+          echo "CANDIDATE_DUMP_RESTORE_VERIFIED_TABLES $(wc -l </tmp/unni-restored-fingerprints.txt)"
+          curl -fsS http://127.0.0.1:8000/catalog/status > /tmp/unni-db-state/db/manifest.json
+          git -C /tmp/unni-db-state config user.name "github-actions[bot]"
+          git -C /tmp/unni-db-state config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C /tmp/unni-db-state add db/
+          if ! git -C /tmp/unni-db-state diff --cached --quiet; then
+            git -C /tmp/unni-db-state commit -m "Persist UNNI public catalog PostgreSQL snapshot"
+            git -C /tmp/unni-db-state push -u origin HEAD:unni-db-state
+          fi
+      - name: Publish catalog JSON to GitHub Pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git -C /tmp/unni-pages config user.name "github-actions[bot]"
+          git -C /tmp/unni-pages config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C /tmp/unni-pages add unni/snapshot/database.json unni/snapshot/database-manifest.json
+          if ! git -C /tmp/unni-pages diff --cached --quiet; then
+            git -C /tmp/unni-pages commit -m "Update UNNI public catalog database snapshot"
+            git -C /tmp/unni-pages push origin gh-pages
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unni-github-only-acquisition-evidence
+          path: |
+            db-first-evidence/
+            github-only-evidence/
+            /tmp/unni-local-api.log
+            /tmp/unni-health.json
+          if-no-files-found: warn
+):return None
+                      s=s[1:]
+                  elif currency=='KRW':
+                      if not s.startswith('₩'):return None
+                      s=s[1:]
+              else:return None
+              if not re.fullmatch(r'[0-9]+(?:,[0-9]{3})*(?:\.[0-9]+)?',s):return None
+              v=decimal.Decimal(s.replace(',',''))
+              return v if v.is_finite() and v>=0 else None
+          async def main():
+              c=await asyncpg.connect(os.environ['DATABASE_URL']);counts=collections.Counter()
+              try:
+                  async with c.transaction():
+                      for path in sorted((root/'details').glob('events-*.json')):
+                          j=json.loads(path.read_text());eid=str(j.get('id',''))
+                          if not eid.isdigit() or path.stem!='events-'+eid:continue
+                          for opt in j.get('options') or []:
+                              if not isinstance(opt,dict):continue
+                              p=opt.get('prices') or {};oid=opt.get('sourceOptionId')
+                              if not isinstance(p,dict) or p.get('currency')!='USD':continue
+                              sale=amount(p.get('salePrice'),'USD')
+                              orig=amount(p.get('originalPrice'),'USD')
+                              local=amount(p.get('localPrice'),'KRW') if p.get('localCurrency')=='KRW' else None
+                              discount=amount(p.get('discountPercent'))
+                              if discount is not None and discount>100:discount=None
+                              if sale is None:continue
+                              rows=await c.fetch("""SELECT source_option_key,local_price FROM unni_clone.event_options WHERE original_event_id=$1 AND original_option_id=$2""",eid,str(oid)) if oid else []
+                              if len(rows)!=1:
+                                  rows=await c.fetch("""SELECT source_option_key,local_price FROM unni_clone.event_options WHERE original_event_id=$1 AND display_order=$2 AND public_name=$3 AND public_attributes->>'source'='saved_pages_snapshot'""",eid,int(opt.get('index') or 0),str(opt.get('title') or ''))
+                              if len(rows)!=1:
+                                  counts['unmatched_options']+=1;continue
+                              key=rows[0]['source_option_key'];counts['verified_option_prices']+=1
+                              res=await c.execute("""UPDATE unni_clone.event_options SET local_price=$2 WHERE source_option_key=$1 AND local_price IS NULL AND currency='USD'""",key,sale)
+                              counts['option_prices_filled']+=int(res.split()[-1])
+                              # Do not count an identical observation twice or invent a price history.
+                              exists=await c.fetchval("""SELECT 1 FROM unni_clone.option_price_history WHERE source_option_key=$1 AND usd_sale_price IS NOT DISTINCT FROM $2 AND usd_original_price IS NOT DISTINCT FROM $3 AND local_krw IS NOT DISTINCT FROM $4 AND discount_percent IS NOT DISTINCT FROM $5""",key,sale,orig,local,discount)
+                              if exists:continue
+                              res=await c.execute("""INSERT INTO unni_clone.option_price_history(source_option_key,observed_at,usd_sale_price,usd_original_price,local_krw,discount_percent) VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT DO NOTHING""",key,stamp,sale,orig,local,discount)
+                              counts['distinct_saved_price_observations_added']+=int(res.split()[-1])
+                      for item in (catalog.get('items') or {}).values():
+                          if not isinstance(item,dict) or item.get('type')!='event':continue
+                          eid=str(item.get('id',''));sale=amount(item.get('price'),'USD')
+                          if not eid.isdigit() or sale is None:continue
+                          prices=[str(v) for x in item.get('originalPrices',[]) if (v:=amount(x,'USD')) is not None]
+                          fact={'display_price_usd':str(sale),'displayed_prices_usd':prices,'snapshot_observed_at':stamp.isoformat()}
+                          res=await c.execute("""UPDATE unni_clone.events SET public_attributes=coalesce(public_attributes,'{}'::jsonb)||jsonb_build_object('saved_listing_price',$2::jsonb) WHERE original_event_id=$1 AND NOT coalesce(public_attributes,'{}'::jsonb)?'saved_listing_price'""",eid,json.dumps(fact))
+                          counts['event_listing_price_fields_added']+=int(res.split()[-1])
+                  result={'changes':dict(counts),'external_source_requests':0,'source':'existing saved GitHub Pages detail and listing JSON; identical price observations excluded'}
+                  out=pathlib.Path(os.environ['GITHUB_WORKSPACE'])/'github-only-evidence'/'exact-saved-price-import.json'
+                  out.write_text(json.dumps(result,indent=2))
+                  print('EXACT_SAVED_PRICE_IMPORT',json.dumps(result),flush=True)
+              finally:await c.close()
+          asyncio.run(main())
+          PY
       - name: Protect existing catalog counts before publishing
         run: |
           python - <<'PY'
