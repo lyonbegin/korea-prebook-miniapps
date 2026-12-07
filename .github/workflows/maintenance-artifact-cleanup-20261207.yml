@@ -1,0 +1,77 @@
+name: One-time superseded MTS artifact cleanup
+on:
+  push:
+    branches: [maintenance/actions-artifact-cleanup-20261207]
+    paths: ['.github/workflows/maintenance-artifact-cleanup-20261207.yml']
+permissions:
+  actions: write
+  contents: read
+jobs:
+  cleanup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Delete only verified obsolete MTS intermediate artifacts
+        run: |
+          python3 - <<'PY'
+          import os, json, subprocess, collections
+          repo=os.environ['GITHUB_REPOSITORY']
+          branch='feature/toss-mts-apk-analysis-20261201'
+          allowed={'mts-toss-report','mts-tradingview-report','mts-investing-report','mts-therich-report','mts-tickeron-report','mts-zulutrade-report','mts-simplywallst-report','mts-source-ui-bundle'}
+          workflows={436329526,442682321}
+          def api(path):
+              return json.loads(subprocess.check_output(['gh','api',path],text=True))
+          root='repos/'+repo
+          items={}
+          for page in range(1,4):
+              data=api(root+'/actions/artifacts?per_page=100&page='+str(page))
+              for a in data['artifacts']:
+                  w=a.get('workflow_run') or {}
+                  if a['name'] in allowed and not a['expired'] and w.get('head_branch')==branch:
+                      items[a['id']]=a
+          runs={}
+          for a in items.values():
+              rid=a['workflow_run']['id']
+              if rid not in runs:
+                  runs[rid]=api(root+'/actions/runs/'+str(rid))
+          groups=collections.defaultdict(list)
+          for a in items.values():
+              r=runs[a['workflow_run']['id']]
+              if r['head_branch']==branch and r['workflow_id'] in workflows and r['status']=='completed':
+                  groups[(r['workflow_id'],a['name'])].append((a,r))
+          candidates=[]
+          for key, rows in groups.items():
+              rows.sort(key=lambda t:(t[0]['created_at'],t[0]['id']),reverse=True)
+              # Keep two newest distinct runs for diagnosis, and the newest successful run.
+              keep=set(list(dict.fromkeys(r['id'] for a,r in rows))[:2])
+              successes=[r['id'] for a,r in rows if r['conclusion']=='success']
+              if successes: keep.add(successes[0])
+              for i,(a,r) in enumerate(rows):
+                  if r['id'] in keep: continue
+                  newer=[(b,s) for b,s in rows[:i] if s['id']!=r['id'] and b['size_in_bytes']>=0.8*a['size_in_bytes']]
+                  # Failure outputs are removable when two more recent complete comparable outputs exist.
+                  # Successful outputs require a newer successful comparable output.
+                  if r['conclusion'] in {'failure','cancelled','timed_out'}:
+                      eligible=len({s['id'] for b,s in newer})>=2
+                  elif r['conclusion']=='success':
+                      eligible=any(s['conclusion']=='success' for b,s in newer)
+                  else: eligible=False
+                  if eligible: candidates.append((a,r))
+          print('CLEANUP_PLAN',len(candidates),sum(a['size_in_bytes'] for a,r in candidates),flush=True)
+          count=total=errors=0
+          for a,r in candidates:
+              aid=a['id']
+              p=subprocess.run(['gh','api','--method','DELETE',root+'/actions/artifacts/'+str(aid)],capture_output=True,text=True)
+              if p.returncode:
+                  errors+=1
+                  print('DELETE_FAILED',aid,p.stderr.strip(),flush=True)
+              else:
+                  count+=1; total+=a['size_in_bytes']
+                  print('DELETED',aid,a['name'],r['id'],r['conclusion'],a['size_in_bytes'],flush=True)
+          print('CLEANUP_RESULT',json.dumps({'deleted':count,'bytes':total,'errors':errors,'considered':len(items)}),flush=True)
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+              f.write(f'Deleted {count} superseded artifacts, {total} bytes; errors {errors}. Releases, caches, workflow runs, DBs and deployments untouched.\n')
+          if errors: raise SystemExit(1)
+          PY
