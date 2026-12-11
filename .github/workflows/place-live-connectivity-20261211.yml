@@ -25,13 +25,13 @@ jobs:
         shell: bash
         run: |
           python -u - <<'PY'
-          import json, subprocess, tempfile, time, shutil
+          import json, subprocess, tempfile, time, shutil, re
           from pathlib import Path
           from urllib.parse import urlsplit
           from playwright.sync_api import sync_playwright
           pid='2094020400'
           url='https://map.naver.com/p/entry/place/'+pid
-          result={'navigation_status':None,'blocked':[],'graphql_responses':0,'matched_stats':False,'body_errors':0}
+          result={'navigation_status':None,'blocked':[],'graphql_responses':0,'matched_stats':False,'optional_null':False,'detail_document':False,'body_errors':0}
           with tempfile.TemporaryDirectory() as profile, sync_playwright() as pw:
               proc=subprocess.Popen([shutil.which('google-chrome') or pw.chromium.executable_path,'--headless=new','--no-sandbox','--disable-dev-shm-usage','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
               try:
@@ -53,6 +53,7 @@ jobs:
                           result['blocked'].append({'host':u.hostname,'status':r.status})
                           print('ACCESS_RESTRICTED',u.hostname,r.status,flush=True)
                       if r.request.resource_type=='document':
+                          if u.hostname=='pcmap.place.naver.com' and r.status==200 and pid in u.path.split('/'): result['detail_document']=True
                           print('DOCUMENT_STATUS',u.hostname,r.status,flush=True)
                       if u.hostname=='pcmap-api.place.naver.com' and u.path=='/graphql':
                           result['graphql_responses']+=1
@@ -77,7 +78,13 @@ jobs:
                               r=req.response()
                               if not r or r.status!=200: continue
                               data=r.json()
-                              for entry in (data if isinstance(data,list) else [data]):
+                              ops=req.post_data_json
+                              entries=data if isinstance(data,list) else [data]
+                              ops=ops if isinstance(ops,list) else [ops]
+                              if len(ops)!=len(entries): continue
+                              frame=urlsplit(req.frame.url)
+                              if frame.hostname!='pcmap.place.naver.com' or pid not in frame.path.split('/'): continue
+                              for entry,op in zip(entries,ops):
                                   if not isinstance(entry,dict): continue
                                   if entry.get('errors'):
                                       print('NATURAL_GRAPHQL_ERRORS count='+str(len(entry['errors'])),flush=True)
@@ -87,14 +94,22 @@ jobs:
                                   for root_name, value in d.items():
                                       if root_name in ('visitorReviewStats','placeDetail'):
                                           print('ROOT_SHAPE',root_name,type(value).__name__,'id_present='+str(isinstance(value,dict) and value.get('id') is not None),'id_matches='+str(isinstance(value,dict) and str(value.get('id'))==pid),flush=True)
+                                  vars=op.get('variables',{}) if isinstance(op,dict) else {}
+                                  if not isinstance(vars,dict): continue
+                                  inp=vars.get('input') if isinstance(vars.get('input'),dict) else {}
+                                  ids=[str(v) for v in (vars.get('id'),vars.get('businessId'),inp.get('businessId')) if v is not None]
+                                  if not ids or set(ids)!={pid} or entry.get('errors'): continue
                                   stats=d.get('visitorReviewStats')
+                                  if 'visitorReviewStats' in d and stats is None:
+                                      result['optional_null']=True
+                                      print('LIVE_NATIVE_REQUEST_ID_MATCHED_OPTIONAL_NULL',flush=True)
                                   if isinstance(stats,dict) and str(stats.get('id'))==pid:
                                       result['matched_stats']=True
                                       print('LIVE_MATCHED_PUBLIC_STATS',flush=True)
                           except Exception as e:
                               result['body_errors']+=1
                               print('BODY_READ_ERROR',type(e).__name__,flush=True)
-                      if result['matched_stats']: break
+                      if result['detail_document'] and (result['matched_stats'] or result['optional_null']): break
                       page.wait_for_timeout(150)
                   print('LIVE_RESULT',json.dumps(result),flush=True)
                   print('FRAME_HOSTS',json.dumps(sorted({urlsplit(f.url).hostname or 'blank' for f in page.frames})),flush=True)
@@ -106,6 +121,6 @@ jobs:
                       proc.terminate()
                       try: proc.wait(timeout=10)
                       except subprocess.TimeoutExpired: proc.kill(); proc.wait()
-          if result['blocked'] or not result['matched_stats']:
+          if result['blocked'] or not result['detail_document'] or not (result['matched_stats'] or result['optional_null']):
               raise SystemExit(2)
           PY
