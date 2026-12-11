@@ -1,0 +1,111 @@
+name: Place CDP response regression
+on:
+  push:
+    branches: ['test/place-cdp-response-20261211']
+    paths: ['.github/workflows/place-cdp-response-ci-20261211.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  chrome-response-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Playwright and verify Chrome
+        run: |
+          python -m pip install playwright==1.57.0
+          if command -v google-chrome >/dev/null; then
+            google-chrome --version
+          else
+            python -m playwright install --with-deps chromium
+          fi
+      - name: Real Chrome CDP and response diagnostics (local fixture)
+        shell: bash
+        run: |
+          python -u - <<'PY'
+          import json, sqlite3, subprocess, tempfile, threading, time, shutil
+          from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+          from urllib.request import urlopen
+          from playwright.sync_api import sync_playwright
+
+          class Handler(BaseHTTPRequestHandler):
+              def log_message(self, *args): pass
+              def do_GET(self):
+                  self.send_response(200); self.send_header('Content-Type','text/html'); self.end_headers()
+                  self.wfile.write(b'<html><body>Local synthetic test only</body></html>')
+              def do_POST(self):
+                  req=json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+                  pid=req['id']
+                  data={'data':{'visitorReviewStats':{'id':pid,'review':{'totalCount':1}}}}
+                  if req['case']=='null': data={'data':{'visitorReviewStats':None}}
+                  if req['case']=='missing': data={'data':{}}
+                  if req['case']=='wrong_id': data['data']['visitorReviewStats']['id']='999999'
+                  if req['case']=='graphql_error': data={'errors':[{'extensions':{'code':'INVALID_REQUEST'}}],'data':None}
+                  raw=json.dumps([data]).encode()
+                  self.send_response(200); self.send_header('Content-Type','application/json'); self.send_header('Content-Length',str(len(raw))); self.end_headers(); self.wfile.write(raw)
+
+          def reason(payload,pid):
+              if not isinstance(payload,list) or len(payload)!=1 or not isinstance(payload[0],dict): return 'UNEXPECTED_BATCH_SHAPE'
+              e=payload[0]
+              if e.get('errors'): return 'GRAPHQL_ERRORS'
+              d=e.get('data')
+              if not isinstance(d,dict): return 'DATA_NULL_OR_NOT_OBJECT'
+              if 'visitorReviewStats' not in d: return 'EXPECTED_ROOT_MISSING'
+              root=d['visitorReviewStats']
+              if root is None: return 'EXPECTED_ROOT_NULL'
+              if not isinstance(root,dict): return 'EXPECTED_ROOT_NOT_OBJECT'
+              if root.get('id') is None: return 'BUSINESS_ID_MISSING'
+              if str(root['id'])!=pid: return 'BUSINESS_ID_MISMATCH'
+              if not any(k in root for k in ('review','visitorReviewsTotal','ratingReviewsTotal')): return 'MISSING_STATS_FIELDS'
+              return 'MATCHED_STATS'
+
+          server=ThreadingHTTPServer(('127.0.0.1',0),Handler)
+          threading.Thread(target=server.serve_forever,daemon=True).start()
+          origin='http://127.0.0.1:'+str(server.server_port)
+          with tempfile.TemporaryDirectory() as profile, sync_playwright() as pw:
+              executable=shutil.which('google-chrome') or pw.chromium.executable_path
+              proc=subprocess.Popen([executable,'--headless=new','--no-sandbox','--disable-dev-shm-usage','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+              try:
+                  from pathlib import Path
+                  active=Path(profile)/'DevToolsActivePort'
+                  for _ in range(200):
+                      if active.exists(): break
+                      if proc.poll() is not None: raise RuntimeError('CHROME_EXITED')
+                      time.sleep(.1)
+                  port=int(active.read_text().splitlines()[0])
+                  browser=pw.chromium.connect_over_cdp('http://127.0.0.1:'+str(port))
+                  print('REAL_CHROME_CDP_CONNECTED',browser.version,flush=True)
+                  page=browser.contexts[0].pages[0]
+                  page.goto(origin)
+                  db=sqlite3.connect(':memory:')
+                  db.execute('CREATE TABLE detail(id TEXT PRIMARY KEY, payload TEXT)')
+                  cases={'valid':'MATCHED_STATS','null':'EXPECTED_ROOT_NULL','missing':'EXPECTED_ROOT_MISSING','wrong_id':'BUSINESS_ID_MISMATCH','graphql_error':'GRAPHQL_ERRORS'}
+                  for case,expected in cases.items():
+                      body={'id':'100001','case':case}
+                      with page.expect_response(lambda r:r.url==origin+'/graphql' and r.request.method=='POST',timeout=10000) as info:
+                          js=page.evaluate('''async ({url,body}) => {const response=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});return {status:response.status,payload:await response.clone().json()};}''',{'url':origin+'/graphql','body':body})
+                      response=info.value
+                      response.finished()
+                      cdp=response.json()
+                      assert js['status']==response.status==200
+                      assert js['payload']==cdp
+                      assert reason(js['payload'],body['id'])==expected
+                      assert reason(cdp,body['id'])==expected
+                      if expected=='MATCHED_STATS':
+                          with db: db.execute('INSERT INTO detail VALUES (?,?)',(body['id'],json.dumps(cdp)))
+                      print('FIXTURE_RESULT',case,expected,'fetch=ok cdp=ok',flush=True)
+                  assert db.execute('SELECT count(*) FROM detail').fetchone()[0]==1
+                  assert db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
+                  print('SQLITE_VALID_ONLY_OK')
+                  print('FIXTURE_CI_PASS (not a live provider test)')
+                  browser.close()
+              finally:
+                  if proc.poll() is None:
+                      proc.terminate()
+                      try: proc.wait(timeout=10)
+                      except subprocess.TimeoutExpired: proc.kill(); proc.wait()
+                  server.shutdown()
+          PY
