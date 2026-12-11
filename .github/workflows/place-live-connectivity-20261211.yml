@@ -1,0 +1,107 @@
+name: Place live public page connectivity check
+on:
+  push:
+    branches: ['test/place-cdp-response-20261211']
+    paths: ['.github/workflows/place-live-connectivity-20261211.yml']
+permissions:
+  contents: read
+jobs:
+  live-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install browser client
+        run: |
+          python -m pip install playwright==1.57.0
+          if command -v google-chrome >/dev/null; then
+            google-chrome --version
+          else
+            python -m playwright install --with-deps chromium
+          fi
+      - name: Single normal public page navigation
+        shell: bash
+        run: |
+          python -u - <<'PY'
+          import json, subprocess, tempfile, time, shutil
+          from pathlib import Path
+          from urllib.parse import urlsplit
+          from playwright.sync_api import sync_playwright
+          pid='2094020400'
+          url='https://map.naver.com/p/entry/place/'+pid
+          result={'navigation_status':None,'blocked':[],'graphql_responses':0,'matched_stats':False,'body_errors':0}
+          with tempfile.TemporaryDirectory() as profile, sync_playwright() as pw:
+              proc=subprocess.Popen([shutil.which('google-chrome') or pw.chromium.executable_path,'--headless=new','--no-sandbox','--disable-dev-shm-usage','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+              try:
+                  active=Path(profile)/'DevToolsActivePort'
+                  for _ in range(200):
+                      if active.exists(): break
+                      if proc.poll() is not None: raise RuntimeError('CHROME_EXITED')
+                      time.sleep(.1)
+                  port=int(active.read_text().splitlines()[0])
+                  browser=pw.chromium.connect_over_cdp('http://127.0.0.1:'+str(port))
+                  print('CDP_CONNECTED',browser.version,flush=True)
+                  context=browser.contexts[0]
+                  page=context.pages[0]
+                  candidates=[]
+                  def on_response(r):
+                      u=urlsplit(r.url)
+                      if u.hostname not in ('map.naver.com','pcmap.place.naver.com','pcmap-api.place.naver.com'): return
+                      if r.status in (401,403,429):
+                          result['blocked'].append({'host':u.hostname,'status':r.status})
+                          print('ACCESS_RESTRICTED',u.hostname,r.status,flush=True)
+                      if r.request.resource_type=='document':
+                          print('DOCUMENT_STATUS',u.hostname,r.status,flush=True)
+                      if u.hostname=='pcmap-api.place.naver.com' and u.path=='/graphql':
+                          result['graphql_responses']+=1
+                          print('NATURAL_GRAPHQL_RESPONSE',r.status,r.request.method,flush=True)
+                  def on_finished(req):
+                      u=urlsplit(req.url)
+                      if u.hostname=='pcmap-api.place.naver.com' and u.path=='/graphql':
+                          candidates.append(req)
+                  context.on('response',on_response)
+                  context.on('requestfinished',on_finished)
+                  print('LIVE_NAVIGATION_START',url,flush=True)
+                  try:
+                      nav=page.goto(url,wait_until='domcontentloaded',timeout=20000)
+                      result['navigation_status']=nav.status if nav else None
+                  except Exception as e:
+                      print('NAVIGATION_ERROR',type(e).__name__,str(e).splitlines()[0][:200],flush=True)
+                  until=time.monotonic()+12
+                  while not result['blocked'] and time.monotonic()<until:
+                      while candidates and not result['blocked']:
+                          req=candidates.pop(0)
+                          try:
+                              r=req.response()
+                              if not r or r.status!=200: continue
+                              data=r.json()
+                              for entry in (data if isinstance(data,list) else [data]):
+                                  if not isinstance(entry,dict): continue
+                                  if entry.get('errors'):
+                                      print('NATURAL_GRAPHQL_ERRORS count='+str(len(entry['errors'])),flush=True)
+                                  d=entry.get('data')
+                                  if not isinstance(d,dict): continue
+                                  stats=d.get('visitorReviewStats')
+                                  if isinstance(stats,dict) and str(stats.get('id'))==pid:
+                                      result['matched_stats']=True
+                                      print('LIVE_MATCHED_PUBLIC_STATS',flush=True)
+                          except Exception as e:
+                              result['body_errors']+=1
+                              print('BODY_READ_ERROR',type(e).__name__,flush=True)
+                      if result['matched_stats']: break
+                      page.wait_for_timeout(150)
+                  print('LIVE_RESULT',json.dumps(result),flush=True)
+                  print('FRAME_HOSTS',json.dumps(sorted({urlsplit(f.url).hostname or 'blank' for f in page.frames})),flush=True)
+                  context.remove_listener('response',on_response)
+                  context.remove_listener('requestfinished',on_finished)
+                  browser.close()
+              finally:
+                  if proc.poll() is None:
+                      proc.terminate()
+                      try: proc.wait(timeout=10)
+                      except subprocess.TimeoutExpired: proc.kill(); proc.wait()
+          if result['blocked'] or not result['matched_stats']:
+              raise SystemExit(2)
+          PY
