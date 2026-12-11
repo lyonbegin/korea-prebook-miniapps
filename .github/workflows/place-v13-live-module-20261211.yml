@@ -1,0 +1,97 @@
+name: V13 live native detail module
+on:
+  push:
+    branches: ['test/place-cdp-response-20261211']
+    paths: ['.github/workflows/place-v13-live-module-20261211.yml']
+permissions:
+  contents: read
+jobs:
+  live-module:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Playwright and Chrome check
+        run: |
+          python -m pip install playwright==1.57.0
+          if command -v google-chrome >/dev/null; then
+            google-chrome --version
+          else
+            python -m playwright install --with-deps chromium
+          fi
+      - name: Live V13 module against three public pages (no synthetic responses)
+        run: |
+          python -u - <<'PY'
+          import datetime, hashlib, json, pathlib, shutil, sqlite3, subprocess, sys, tempfile, time
+          from types import SimpleNamespace
+          from playwright.sync_api import sync_playwright
+          src=pathlib.Path('ci/place-v13/detail_public_v13.py')
+          digest=hashlib.sha256(src.read_bytes()).hexdigest()
+          print('V13_MODULE_SHA256',digest,flush=True)
+          assert digest=='a5bd80a4102dd75912ec60dbd90a84f90616ffc4d0ff89dc4124be8c1f31f0bf','SOURCE_MISMATCH'
+          sys.path.insert(0,str(src.parent))
+          import detail_public_v13 as module
+          class AccessStop(Exception): pass
+          allowed=set('id placeId businessId name title feedId category period visitorReviewsTotal ratingReviewsTotal avgRating totalCount count score review scores starDistribution analysis themes menus label code'.split())
+          def project(v,depth=0):
+              if depth>12: return None
+              if isinstance(v,list): return [project(x,depth+1) for x in v]
+              if isinstance(v,dict): return {k:project(x,depth+1) for k,x in v.items() if k in allowed}
+              return v if type(v) in (str,int,float,bool) or v is None else None
+          def log(event,**fields): print(event,json.dumps(fields,ensure_ascii=False),flush=True)
+          ids=['2094020400','1562665216','1441447105']
+          failures=[]
+          with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
+              base=pathlib.Path(tmp)
+              stop=base/'stop.json'
+              def atomic(p,v): p.write_text(json.dumps(v))
+              def guard():
+                  if stop.exists(): raise AccessStop('STOP_MARKER')
+              m=SimpleNamespace(w=SimpleNamespace(atomic=atomic,project=project),STOP=stop,utc=lambda:datetime.datetime.now(datetime.timezone.utc).isoformat(),AccessStop=AccessStop)
+              profile=base/'chrome'
+              proc=subprocess.Popen([shutil.which('google-chrome') or pw.chromium.executable_path,'--headless=new','--no-sandbox','--disable-dev-shm-usage','--remote-debugging-port=0','--user-data-dir='+str(profile),'about:blank'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+              try:
+                  active=profile/'DevToolsActivePort'
+                  for _ in range(200):
+                      if active.exists(): break
+                      if proc.poll() is not None: raise RuntimeError('CHROME_EXITED')
+                      time.sleep(.1)
+                  port=int(active.read_text().splitlines()[0])
+                  browser=pw.chromium.connect_over_cdp('http://127.0.0.1:'+str(port))
+                  print('REAL_CHROME_CDP_CONNECTED',browser.version,flush=True)
+                  g=SimpleNamespace(page=browser.contexts[0].pages[0],check=guard)
+                  db=sqlite3.connect(base/'test.sqlite3')
+                  db.execute('CREATE TABLE observed(pid TEXT,root TEXT,value_state TEXT,PRIMARY KEY(pid,root))')
+                  for pid in ids:
+                      try:
+                          roots,elapsed=module.capture(g,m,pid,log)
+                          assert roots
+                          with db:
+                              for root,value in roots.items():
+                                  db.execute('INSERT INTO observed VALUES(?,?,?)',(pid,root,'NULL_OBSERVED' if value is None else 'PRESENT'))
+                          log('LIVE_SQL_COMMITTED',place_id=pid,roots=sorted(roots),null_roots=[k for k,v in roots.items() if v is None],elapsed_ms=elapsed)
+                      except AccessStop as e:
+                          log('LIVE_ACCESS_STOP',reason=str(e))
+                          failures.append(pid)
+                          break
+                      except Exception as e:
+                          log('LIVE_MODULE_FAILURE',place_id=pid,error=type(e).__name__,reason=str(e)[:100])
+                          failures.append(pid)
+                          break
+                      if pid!=ids[-1]: time.sleep(15)
+                  n=db.execute('SELECT COUNT(DISTINCT pid) FROM observed').fetchone()[0]
+                  log('LIVE_MODULE_TOTAL',attempt_scope=len(ids),observed=n,non_null=db.execute("SELECT COUNT(DISTINCT pid) FROM observed WHERE value_state='PRESENT'").fetchone()[0],null_only=db.execute("SELECT COUNT(DISTINCT pid) FROM observed WHERE pid NOT IN (SELECT pid FROM observed WHERE value_state='PRESENT')").fetchone()[0],integrity=db.execute('PRAGMA integrity_check').fetchone()[0],failures=len(failures))
+                  db.close()
+                  browser.close()
+              finally:
+                  if proc.poll() is None:
+                      proc.terminate()
+                      try: proc.wait(timeout=10)
+                      except subprocess.TimeoutExpired: proc.kill();proc.wait()
+          if failures or n!=len(ids): raise SystemExit(2)
+          PY
