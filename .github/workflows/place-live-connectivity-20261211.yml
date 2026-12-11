@@ -83,6 +83,10 @@ jobs:
                                       print('NATURAL_GRAPHQL_ERRORS count='+str(len(entry['errors'])),flush=True)
                                   d=entry.get('data')
                                   if not isinstance(d,dict): continue
+                                  print('NATURAL_RESPONSE_ROOTS',json.dumps(sorted(d.keys())),flush=True)
+                                  for root_name, value in d.items():
+                                      if root_name in ('visitorReviewStats','placeDetail'):
+                                          print('ROOT_SHAPE',root_name,type(value).__name__,'id_present='+str(isinstance(value,dict) and value.get('id') is not None),'id_matches='+str(isinstance(value,dict) and str(value.get('id'))==pid),flush=True)
                                   stats=d.get('visitorReviewStats')
                                   if isinstance(stats,dict) and str(stats.get('id'))==pid:
                                       result['matched_stats']=True
