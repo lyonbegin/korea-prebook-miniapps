@@ -50,14 +50,28 @@ function PublicBreachNotice(){
     </div>}
  </section>;
 }
+const SERVICE_GROUPS=["의료·건강","헤어·뷰티","음식·맛집","동네매장","교육·과외","운세·사주","전문상담","아이돌봄","요양·간병","청소·가사","생활수리","이사·운송","부동산","자동차","반려동물","운동·레저","여행·숙박","행사·촬영","디지털","제조·농어촌","동네생활","공공·지역","창업·사업","일자리"];
 export function HomeScreen({data,go}){
+ const [group,setGroup]=useState("의료·건강");
  const sections=data?.homeSections||[];
  const events=data?.events||[];
  const body=sections.length?sections:[{title:data?.homePromo?.title||"Treatment deals",subtitle:data?.homePromo?.subtitle||"",events}];
  return <>
   <div className="hero-search source-search"><button onClick={()=>go("/search")}><Search size={20}/>Search by procedure, clinic, or concern</button></div>
+  <div className="category-scroll" aria-label="서비스 분야">
+    {SERVICE_GROUPS.map(name=><button key={name} className={group===name?"active":""} aria-pressed={group===name} onClick={()=>setGroup(name)}>{name}</button>)}
+  </div>
+  {group!=="의료·건강"&&<div className="listing-heading"><small>{group} · 등록된 자료가 없습니다.</small><button onClick={()=>setGroup("의료·건강")}>의료·건강 보기</button></div>}
+  {group==="의료·건강"&&<>
   <PublicBreachNotice/>
   <div className="source-category-strip" aria-label="Browse source categories">{CATEGORIES.map((name,i)=><button key={name} onClick={()=>go("/search?category="+encodeURIComponent(name))}><span className="source-category-icon">{data?.homeCategoryIcons?.[name]?<img src={data.homeCategoryIcons[name]} alt="" loading="lazy"/>:GLYPHS[i]}</span>{name}</button>)}</div>
+  <div className="category-scroll" aria-label="의료 서비스">
+    <button onClick={()=>go("/hospitals")}>병원·의료진·약국 {data.clinicCount}</button>
+    <button onClick={()=>go("/events")}>시술·가격 {data.eventCount}</button>
+    <button onClick={()=>go("/hospitals?kind=mdt")}>비대면진료</button>
+    <button onClick={()=>go("/hospitals?kind=mdp")}>약국</button>
+    {(data.departments||[]).map(dept=><button key={dept} onClick={()=>go("/hospitals?q="+encodeURIComponent(dept))}>{dept}</button>)}
+  </div>
   <HomePromoCarousel slides={data?.homeBanners||[]} go={go}/>
   {body.map((section,i)=>/Unni.s Column/i.test(section.title)?
     <section className="home-section source-column-section" key={i}>
@@ -79,6 +93,7 @@ export function HomeScreen({data,go}){
     <div className="article-list">{data.articles.map(a=><ArticleCard key={a.sourceHref} item={a} go={go}/>)}</div>
   </section>}
   {sections.length===0&&!events.length&&<EmptyState title="Original homepage offers unavailable" route="/events"/>}
+  </>}
  </>;
 }
 export function SearchScreen({go,query,setQuery}){
@@ -161,7 +176,7 @@ export function ListingScreen({route,data,go,query,setQuery}){
    }
  }
  function submit(e){e.preventDefault();go(isClinic?"/hospitals?q="+encodeURIComponent(query):buildEventRoute({query:query}));}
- const heading=isArticles?"Beauty columns":isClinic?"Find clinics":params.has("district")?(data.pageTitle||"Area procedures"):originalQuery?"'"+originalQuery+"' Procedures":"All procedures";
+ const heading=params.get("kind")==="mdt"?"비대면진료 의료진":params.get("kind")==="mdp"?"약국":isArticles?"Beauty columns":isClinic?"Find clinics":params.has("district")?(data.pageTitle||"Area procedures"):originalQuery?"'"+originalQuery+"' Procedures":"All procedures";
  return <div className="listing-page">
   <Tabs active={isArticles?"articles":isClinic?"clinics":"procedures"} go={go}/>
   {!isArticles&&<form className="listing-search" onSubmit={submit}><Search size={20}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search procedures or clinics"/><button>Search</button></form>}

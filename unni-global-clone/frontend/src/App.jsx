@@ -1,5 +1,5 @@
 import React,{useCallback,useEffect,useState} from "react";
-import {ArrowLeft,Heart,Home,MapPin,Menu,Search,Stethoscope,UserRound,X,ChevronRight} from "lucide-react";
+import {ArrowLeft,Home,Menu,Search,Sparkles,UserRound,X,ChevronRight} from "lucide-react";
 import {readRoute,pushRoute} from "./lib/navigation";
 import {loadSnapshotRoute} from "./lib/staticSnapshot";
 import {SourceLink} from "./ui/Components";
@@ -36,7 +36,9 @@ function FactualDetail({data,route,onBack}){
  {item.image&&<img style={{width:"100%",maxHeight:300,objectFit:"contain"}} src={item.image} alt=""/>}
  <p>{item.summary}</p>{item.price&&<h2>{item.price}</h2>}{item.rating&&<p>Rating: {item.rating} ({item.reviewCount||"—"})</p>}
  <p className="small-muted">Saved listing record. Detailed options or information were not captured. No live lookup or booking is performed.</p>
- <button onClick={onBack}>Back to list</button> <SourceLink route={route}>Official details (external)</SourceLink></section>;
+ <button onClick={onBack}>Back to list</button> {item.external
+   ? <a href={item.external} target="_blank" rel="noopener noreferrer">원문 정보 보기</a>
+   : <SourceLink route={route}>Official details (external)</SourceLink>}</section>;
 }
 function IconButton({label,onClick,children}){return <button type="button" className="icon-button" aria-label={label} onClick={onClick}>{children}</button>;}
 export default function App(){
@@ -75,6 +77,7 @@ export default function App(){
  },[route]);
  const parsedQuery=new URLSearchParams(route.split("?")[1]||"");
  useEffect(()=>{setDialog(false);setMenu(false);setQuery(parsedQuery.get("q")||parsedQuery.get("category")||"")},[route]);
+ const [sheet,setSheet]=useState("");
  const title=data?.pageTitle||"";
  const toggleSave=useCallback(()=>setSaved(previous=>{const current=fullRoute();const next=previous.includes(current)?previous.filter(x=>x!==current):[...previous,current];localStorage.setItem(SAVED_KEY,JSON.stringify(next));return next;}),[]);
  const active=route==="/"?"home":route.startsWith("/hospitals")||route.startsWith("/doctors")?"clinics":
@@ -93,9 +96,9 @@ export default function App(){
     <div className="header-spacer"/>
     {route!=="/"&&<IconButton label="Search" onClick={()=>go("/search")}><Search size={23}/></IconButton>}
     <a className="source-original-login" href="https://unni.app/us" target="_blank" rel="noopener noreferrer" title="Opens official UNNI website for sign-in">Log in/Sign-up</a>
-    <IconButton label="Menu" onClick={()=>setMenu(v=>!v)}>{menu?<X size={19}/>:<Menu size={19}/>}</IconButton>
+    <IconButton label="메뉴 및 설정" onClick={()=>setMenu(v=>!v)}>{menu?<X size={19}/>:<Menu size={19}/>}</IconButton>
   </div></header>
-  {menu&&<aside className="dropdown-menu">{[["Home","/"],["Procedures","/events"],["Clinics","/hospitals"],["Beauty columns","/contents"],["Community","/community"],["My inquiries","/inquiries"],["Saved","/saved"]].map(([label,path])=><button key={label} onClick={()=>go(path)}>{label}<ChevronRight size={16}/></button>)}</aside>}
+  {menu&&<aside className="dropdown-menu">{[["지역 설정","/district-filter?returnToHome=true"],["Home","/"],["Procedures","/events"],["Clinics","/hospitals"],["Beauty columns","/contents"],["Community","/community"],["My inquiries","/inquiries"],["Saved","/saved"]].map(([label,path])=><button key={label} onClick={()=>{setMenu(false);go(path)}}>{label}<ChevronRight size={16}/></button>)}</aside>}
   <main className="app-content">
    {data?.snapshotAt&&<p style={{fontSize:11,color:"#777",padding:"6px 12px",margin:0}}>Saved public catalog · {new Date(data.snapshotAt).toLocaleDateString("en-CA")} · prices not live</p>}
    {route==="/search"?<SearchScreen go={go} query={query} setQuery={setQuery}/>
@@ -115,12 +118,19 @@ export default function App(){
     :data?<AccessLimitedScreen data={data} route={route}/>
     :<EmptyState route={route}/>}
   </main>
-  {(!data?.detailKind||route==="/")&&!route.startsWith("/inquiries")&&<>  <nav className="source-global-bottom" aria-label="Original site navigation">
-    {[["Home",Home,"/"],["Clinics",MapPin,"/hospitals"],["Procedures",Stethoscope,"/events"],["Community",UserRound,"/community"],["Columns",Menu,"/contents"]].map(([label,Icon,destination])=>
-      <button key={label} className={(destination==="/"&&route==="/")||(destination!=="/"&&route.startsWith(destination))?"active":""} onClick={()=>go(destination)}>
-        <Icon size={21}/><small>{label}</small>
-      </button>)}
-   </nav></>}
+  {(!data?.detailKind||route==="/")&&<nav className="source-global-bottom" aria-label="주요 메뉴" style={{gridTemplateColumns:"repeat(3,1fr)"}}>
+    <button className={active==="home"?"active":""} onClick={()=>go("/")}><Home size={21}/><small>홈</small></button>
+    <button onClick={()=>setSheet("AI 상담")}><Sparkles size={21}/><small>AI 상담</small></button>
+    <button onClick={()=>setSheet("MY")}><UserRound size={21}/><small>MY</small></button>
+  </nav>}
+  {sheet&&<div className="modal-backdrop" onClick={()=>setSheet("")}>
+    <section className="modal-sheet" role="dialog" aria-label={sheet} onClick={e=>e.stopPropagation()}>
+      <div className="modal-head"><h2>{sheet}</h2><button onClick={()=>setSheet("")} aria-label="닫기"><X size={20}/></button></div>
+      {sheet==="MY"?[["저장한 항목","/saved"],["내 문의","/inquiries"]].map(([text,path])=>
+        <button className="clinic-card" key={path} onClick={()=>{setSheet("");go(path)}}>{text}<ChevronRight size={18}/></button>)
+        :<p>AI 에이전트 연결 준비 중입니다.</p>}
+    </section>
+  </div>}
   <SourceFooter/>
   <InquiryPanel open={dialog} onClose={()=>setDialog(false)} selection={consultSelection} title={title} route={route}/>
  </div></div>;
