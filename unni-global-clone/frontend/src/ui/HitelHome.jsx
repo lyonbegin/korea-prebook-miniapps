@@ -45,7 +45,7 @@ export default function HitelHome({data,loading,go,region,onRegion}){
     return choices[offset%choices.length];
   }
   const rows=[
-    ["우리 동네에서 찾는 하루","jobs", [["jobs",0],["food",2],["beauty",0],["shops",4]]],
+    ["우리 동네에서 찾는 하루","jobs", [["jobs",0],["food",13],["beauty",0],["shops",0]]],
     ["가족을 위한 돌봄과 배움","childcare",[["childcare",4],["eldercare",7],["education",1],["pets",8]]],
     ["집 안팎의 일을 맡길 때","cleaning",[["cleaning",2],["repair",1],["moving",3],["auto",4]]],
     ["집에서 시작하는 상담","professional",[["medical",8],["professional",0],["fortune",1],["digital",1]]],

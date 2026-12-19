@@ -94,7 +94,7 @@ function ExampleDetail({item,config,go}){
   const others=group.filter(x=>x.id!==service.id).slice(0,3);
   return <div className="hp-page hp-detail-page hp-unni-detail">
     <div className="hp-detail-media"><img src={item.image} alt=""/><span className="hp-media-label">가상 예시 · 대표 이미지</span></div>
-    <div className="hp-detail-title"><div><small>{config.name} · {item.address}</small><h1>{item.title}</h1><p>{service.title} · {item.unit}</p></div><LikeButton item={item}/></div>
+    <div className="hp-detail-title"><div><small>{config.name} · {item.address}</small><h1>{item.title}</h1><p>{item.kind==="service"?item.when:service.title} · {item.unit}</p></div><LikeButton item={item}/></div>
     <DataNote/>
     <section className="hp-detail-section"><Heading title={config.id==="jobs"?"근무 조건":"이용 조건"}/><p className="demo-copy">{item.body}</p>
       <dl>{Object.entries(item.fields).map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>

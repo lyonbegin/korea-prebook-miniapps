@@ -18,3 +18,14 @@
 .demo-copy{line-height:1.7;font-size:15px;margin:12px 0}
 .demo-row .section-heading button{white-space:nowrap}
 @media(max-width:749px){.hitel .demo-desktop{display:none}.demo-row .section-heading button{font-size:12px}.demo-row .section-heading h2{font-size:18px}.demo-row .offer-price-line{flex-wrap:wrap}.demo-row .section-heading{flex-wrap:wrap;gap:6px}.hitel .demo-river{font-size:13px}}
+.hitel .demo-desktop button,.hitel .demo-link,.hitel .demo-river,.hitel .demo-intents button,.hitel .hp-compare-table button{appearance:none;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer}
+.hitel .demo-intents,.hitel .demo-note{box-sizing:border-box;max-width:1088px;margin:0 auto}
+.hitel .demo-intents button{font-size:14px;background:#f5f6f8;font-weight:600}
+.hitel .demo-intents button:hover{background:#fff0e9;color:#c43b18}
+.hitel .demo-note{padding:4px 16px 12px;font-size:13px}
+.hitel .demo-river{background:#fff3ed;font-size:14px;font-weight:600}
+.hitel .demo-link{border-bottom:1px solid #eee;font-size:15px}
+.hitel .demo-desktop button{font-size:14px;font-weight:700}
+.hitel .demo-desktop button:first-child{color:#dc4721}
+.hitel .hp-compare-table th small{display:block;margin-top:5px;color:#717780}
+@media(max-width:400px){.hitel .demo-river{font-size:13px}}
