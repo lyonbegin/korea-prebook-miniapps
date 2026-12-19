@@ -115,4 +115,5 @@ export const serviceType=(config,index)=>({
 });
 export const actionLabel=flow=>({booking:"예약",order:"주문",quote:"견적·의뢰",application:"이용 신청",transaction:"거래·참가",information:"문의·신청",job:"지원"}[flow]||"신청");
 const REGION_ALIASES={"강남구":["강남","gangnam"],"서초구":["서초","seocho"],"송파구":["송파","songpa"],"마포구":["마포","mapo"],"서울 전체":["서울","seoul"],"경기도":["경기","gyeonggi"],"부산":["부산","busan"],"인천":["인천","incheon"],"대구":["대구","daegu"],"대전":["대전","daejeon"],"광주":["광주","gwangju"]};
-export function matchesRegion(item,region){if(!region||region==="전체 지역")return true;const aliases=REGION_ALIASES[region]||[region],text=(item.title+" "+item.summary).toLowerCase();return aliases.some(alias=>text.includes(alias.toLowerCase()));}
+export function matchesRegion(item,region){if(!region||region==="전체 지역")return true;if(item.demo)return region==="서울 전체"?item.address.startsWith("서울 "):item.address.includes(region);const aliases=REGION_ALIASES[region]||[region],text=(item.title+" "+item.summary).toLowerCase();return aliases.some(alias=>text.includes(alias.toLowerCase()));}
+

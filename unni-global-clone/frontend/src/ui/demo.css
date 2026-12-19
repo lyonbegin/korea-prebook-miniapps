@@ -1,0 +1,20 @@
+.hitel .demo-desktop{display:flex;gap:16px;margin-right:20px}
+.demo-desktop button,.demo-river,.demo-intents{display:flex;align-items:center;gap:7px}
+.demo-desktop button{font-size:14px;font-weight:700}
+.demo-desktop button:first-child,.demo-river span{color:#de4625}
+.demo-intents{padding:10px 16px;overflow-x:auto;scrollbar-width:none}
+.demo-intents button{white-space:nowrap;border:1px solid #e5e7ea;padding:9px 13px;border-radius:24px;font-size:14px}
+.demo-note{color:#616770;font-size:13px;line-height:1.6;padding:0 16px;margin:6px 0}
+.demo-row .offer-media{position:relative;aspect-ratio:1.42}
+.demo-row .offer-media img{width:100%;height:100%;object-fit:cover}
+.demo-tag{position:absolute;left:9px;bottom:9px;background:#192331cc;color:white;padding:4px 8px;border-radius:6px;font-size:12px}
+.demo-row .offer-price-line small{font-size:12px;color:#676f7c}
+.demo-row .offer-subtitle{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.hitel .demo-river{margin-top:20px;width:100%;background:#fff3ed;padding:16px;border-radius:15px;font-size:14px;text-align:left;font-weight:600}
+.demo-river span{white-space:nowrap;font-weight:800}
+.demo-river svg{margin-left:auto;flex:none}
+.demo-link{display:flex;align-items:center;justify-content:space-between;width:100%;padding:16px 0;border-bottom:1px solid #eee;text-align:left;gap:8px;font-size:15px}
+.demo-link strong{white-space:nowrap;color:#e44e2a}
+.demo-copy{line-height:1.7;font-size:15px;margin:12px 0}
+.demo-row .section-heading button{white-space:nowrap}
+@media(max-width:749px){.hitel .demo-desktop{display:none}.demo-row .section-heading button{font-size:12px}.demo-row .section-heading h2{font-size:18px}.demo-row .offer-price-line{flex-wrap:wrap}.demo-row .section-heading{flex-wrap:wrap;gap:6px}.hitel .demo-river{font-size:13px}}

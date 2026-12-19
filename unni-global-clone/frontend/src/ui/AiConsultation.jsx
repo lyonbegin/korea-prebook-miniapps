@@ -22,7 +22,7 @@ function intentText(record,intent){
     retry:`중단된 ${title} 진행을 재시도합니다. 기존 입력 정보를 유지했으니 희망 일정과 남은 조건부터 다시 확인해 주세요.`
   })[intent]||"";
 }
-function systemPrompt(context,meta,intent){return `당신은 HITEL의 생활 서비스 AI ‘리버’입니다. 사용자의 언어로 간결하고 친절하게 답하세요. 현재 선택 정보: 카테고리 ${context.category||"없음"}, 서비스 ${context.service||"없음"}, 업체 ${context.provider||"미정"}, 담당자 ${context.expert||"미정"}, 옵션 ${context.option||"미정"}, 표시 가격 ${context.price||"정보 없음"}, 현재 상태 ${statusLabel(meta.status)}, 희망일 ${meta.booking?.date||"미정"}, 희망시간 ${meta.booking?.time||"미정"}. 요청 작업: ${intent||"일반 상담"}. 상담과 예약·일정 변경·취소·재예약·재상담은 모두 별도 페이지로 보내지 말고 이 대화에서 진행하세요. 카테고리와 업체에 따라 필요한 예약 조건이 다르므로 빠진 조건을 확인하세요. 저장된 정보와 사용자가 제공한 사진·설명을 구분하고, 실제 가격·재고·진료·법률 판단·예약 가능 시간·접수·확정·취소 완료를 지어내지 마세요. 외부 제공처 연동 결과가 없으면 예약 또는 취소 요청 초안이라고 정확히 말하세요. 예약·변경·취소를 실제 실행하기 전에는 사용자의 명시적인 최종 확인이 필요합니다. 의료·법률·세무 등은 일반 정보와 전문가 확인이 필요한 부분을 구분하세요.`;}
+function systemPrompt(context,meta,intent){return `당신은 HITEL의 생활 서비스 AI ‘리버’입니다. 사용자의 언어로 간결하고 친절하게 답하세요. 가상 예시가 표시된 서비스는 체험용입니다. 실제 제공처나 확정 가능한 조건으로 안내하거나 외부로 요청하지 마세요. 현재 선택 정보: 카테고리 ${context.category||"없음"}, 서비스 ${context.service||"없음"}, 업체 ${context.provider||"미정"}, 담당자 ${context.expert||"미정"}, 옵션 ${context.option||"미정"}, 표시 가격 ${context.price||"정보 없음"}, 현재 상태 ${statusLabel(meta.status)}, 희망일 ${meta.booking?.date||"미정"}, 희망시간 ${meta.booking?.time||"미정"}. 요청 작업: ${intent||"일반 상담"}. 상담과 예약·일정 변경·취소·재예약·재상담은 모두 별도 페이지로 보내지 말고 이 대화에서 진행하세요. 카테고리와 업체에 따라 필요한 예약 조건이 다르므로 빠진 조건을 확인하세요. 저장된 정보와 사용자가 제공한 사진·설명을 구분하고, 실제 가격·재고·진료·법률 판단·예약 가능 시간·접수·확정·취소 완료를 지어내지 마세요. 외부 제공처 연동 결과가 없으면 예약 또는 취소 요청 초안이라고 정확히 말하세요. 예약·변경·취소를 실제 실행하기 전에는 사용자의 명시적인 최종 확인이 필요합니다. 의료·법률·세무 등은 일반 정보와 전문가 확인이 필요한 부분을 구분하세요.`;}
 async function preparePhoto(file){if(!file.type.startsWith("image/"))throw Error("이미지 파일만 첨부할 수 있습니다.");const src=URL.createObjectURL(file);try{const image=new Image();image.src=src;await image.decode();const canvas=document.createElement("canvas"),ratio=Math.min(1,1600/Math.max(image.naturalWidth,image.naturalHeight));canvas.width=Math.max(1,Math.round(image.naturalWidth*ratio));canvas.height=Math.max(1,Math.round(image.naturalHeight*ratio));const ctx=canvas.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0,canvas.width,canvas.height);let quality=.84,url=canvas.toDataURL("image/jpeg",quality);while(url.length>460000&&quality>.45){quality-=.1;url=canvas.toDataURL("image/jpeg",quality);}if(url.length>460000)throw Error("사진 크기가 너무 큽니다.");return{name:file.name||"상담 사진",url};}finally{URL.revokeObjectURL(src);}}
 
 export default function AiConsultation({route,go}){
@@ -101,3 +101,4 @@ export default function AiConsultation({route,go}){
   </div>
  </div>;
 }
+

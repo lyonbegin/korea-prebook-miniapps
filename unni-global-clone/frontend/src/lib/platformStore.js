@@ -13,7 +13,7 @@ export const readLikes=()=>{const value=read(LIKES_KEY);return Array.isArray(val
 export const isLiked=path=>readLikes().some(x=>x.path===path);
 export function toggleLike(item){
   const current=readLikes(),exists=current.some(x=>x.path===item.path);
-  const next=exists?current.filter(x=>x.path!==item.path):[{id:item.id||item.path,path:item.path,title:item.title||item.path,categoryId:item.categoryId||"",savedAt:new Date().toISOString()},...current];
+  const next=exists?current.filter(x=>x.path!==item.path):[{id:item.id||item.path,path:item.path,title:(item.demo?"[예시] ":"")+(item.title||item.path),categoryId:item.categoryId||"",savedAt:new Date().toISOString()},...current];
   write(LIKES_KEY,next.slice(0,100));changed();return !exists;
 }
 export const readActions=()=>{const value=read(ACTIONS_KEY);return Array.isArray(value)?value.filter(x=>x&&x.id):[];};
@@ -28,7 +28,7 @@ export function saveRegion(region){try{localStorage.setItem(REGION_KEY,region);}
 export function readRecent(){const value=read(RECENT_KEY);return Array.isArray(value)?value.filter(x=>x&&x.path&&x.title):[];}
 export function trackRecent(item){
   if(!item?.path||!item?.title)return;
-  const next=[{path:item.path,title:item.title,categoryId:item.categoryId||"medical",kind:item.kind||"service",viewedAt:Date.now()},...readRecent().filter(x=>x.path!==item.path)];
+  const next=[{path:item.path,title:(item.demo?"[예시] ":"")+item.title,categoryId:item.categoryId||"medical",kind:item.kind||"service",viewedAt:Date.now()},...readRecent().filter(x=>x.path!==item.path)];
   write(RECENT_KEY,next.slice(0,40));changed();
 }
 export function clearRecent(){write(RECENT_KEY,[]);changed();}
@@ -36,7 +36,7 @@ export function readComparisons(){const value=read(COMPARE_KEY);return Array.isA
 export function saveComparison(config,items){
   if(!config||!items?.length)return;
   const ids=items.map(x=>x.id),id=config.id+":"+ids.slice().sort().join(",");
-  const item={id,categoryId:config.id,itemIds:ids,itemTitles:items.map(x=>x.title),path:`/category/${config.id}/compare?items=${ids.join(",")}`,updatedAt:Date.now()};
+  const item={id,categoryId:config.id,itemIds:ids,itemTitles:items.map(x=>(x.demo?"[예시] ":"")+x.title),path:`/category/${config.id}/compare?items=${ids.join(",")}`,updatedAt:Date.now()};
   write(COMPARE_KEY,[item,...readComparisons().filter(x=>x.id!==id)].slice(0,30));changed();
 }
 export function readAiPreferences(){const value=read(AI_SETTINGS_KEY,{});return{autoRead:!!value.autoRead,voiceInput:value.voiceInput!==false};}
@@ -44,3 +44,4 @@ export function saveAiPreferences(value){write(AI_SETTINGS_KEY,{autoRead:!!value
 export function readApiKey(){try{return localStorage.getItem(API_KEY)||"";}catch{return"";}}
 export function saveApiKey(value){try{localStorage.setItem(API_KEY,value);}catch{}window.dispatchEvent(new Event("hitel:settingschange"));}
 export function clearApiKey(){try{localStorage.removeItem(API_KEY);}catch{}window.dispatchEvent(new Event("hitel:settingschange"));}
+
