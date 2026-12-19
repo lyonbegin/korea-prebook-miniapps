@@ -2,9 +2,17 @@
 // No API credentials, inquiries or user records are needed.
 import {execFileSync} from "node:child_process";
 import {createHash} from "node:crypto";
-import {existsSync,mkdirSync,readFileSync,writeFileSync} from "node:fs";
+import {existsSync,mkdirSync,mkdtempSync,readFileSync,writeFileSync} from "node:fs";
+import {tmpdir} from "node:os";
+import {resolve} from "node:path";
 
-const git=(...args)=>execFileSync("git",args,{maxBuffer:128*1024*1024});
+const checkedOut=resolve("../..");
+let repository=checkedOut;
+if(!existsSync(resolve(checkedOut,".git"))){
+  repository=mkdtempSync(resolve(tmpdir(),"hitel-public-catalog-"));
+  execFileSync("git",["clone","--bare","--filter=blob:none","https://github.com/lyonbegin/korea-prebook-miniapps.git",repository],{stdio:"inherit"});
+}
+const git=(...args)=>execFileSync("git",["-C",repository,...args],{maxBuffer:128*1024*1024});
 function source(branch,override){
   if(override)return override;
   const ref="refs/remotes/origin/"+branch;
@@ -16,7 +24,7 @@ const dir="public/snapshot/";
 mkdirSync(dir,{recursive:true});
 if(!existsSync(dir+"database.json")||!existsSync(dir+"catalog.json")){
   const pages=source("gh-pages",process.env.UNNI_PAGES_REF);
-  const archive=git("-C","../..","archive",pages,"unni/snapshot");
+  const archive=git("archive",pages,"unni/snapshot");
   execFileSync("tar",["-xf","-","--strip-components=2","-C",dir],{input:archive});
 }
 const md=source("feature/mydoctor-hermes-to-react-web-20261114",process.env.MYDOCTOR_REF);

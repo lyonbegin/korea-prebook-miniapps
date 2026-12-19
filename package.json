@@ -1,0 +1,11 @@
+{
+  "name": "korea-prebook-hitel-preview",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "npm --prefix unni-global-clone/frontend ci && npm --prefix unni-global-clone/frontend run build && node scripts/sync-hitel-dist.mjs",
+    "dev": "npm --prefix unni-global-clone/frontend run dev",
+    "start": "npm --prefix unni-global-clone/frontend run start"
+  }
+}
