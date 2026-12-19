@@ -1,9 +1,10 @@
 import React,{useEffect,useMemo,useState} from "react";
-import {ArrowLeft,ChevronRight,Clock,ExternalLink,Heart,MapPin,Search,Share2,SlidersHorizontal,Star,Trash2,X} from "lucide-react";
+import {ArrowLeft,ChevronRight,ExternalLink,Heart,MapPin,Search,Share2,SlidersHorizontal,Star,X} from "lucide-react";
 import {CATEGORY_GROUPS,getCategory,matchesRegion,serviceType} from "../lib/categoryConfig";
-import {aiRoute,bookingRoute,categoryImage,contextFrom} from "../lib/platformContext";
-import {isLiked,readActions,readLikes,removeAction,saveActionDraft,toggleLike} from "../lib/platformStore";
+import {aiRoute,categoryImage,contextFrom} from "../lib/platformContext";
+import {isLiked,saveComparison,toggleLike,trackRecent} from "../lib/platformStore";
 import CategoryIcon from "./CategoryIcon";
+import RiverConcierge from "./RiverConcierge";
 import {PromoCarousel} from "./HitelHome";
 
 const paramsOf=route=>new URLSearchParams(route.split("?")[1]||"");
@@ -20,7 +21,7 @@ function findItem(config,data,kind,key){
 function Heading({eyebrow,title,more,onMore}){return <div className="section-heading"><div>{eyebrow&&<small>{eyebrow}</small>}<h2>{title}</h2></div>{more&&<button onClick={onMore}>{more}<ChevronRight size={16}/></button>}</div>;}
 function Blank({title,detail,action,onAction}){return <div className="hp-blank"><Search size={27}/><h3>{title}</h3><p>{detail}</p>{action&&<button onClick={onAction}>{action}<ChevronRight size={16}/></button>}</div>;}
 function DataNote({medical,snapshotAt}){return <p className="hp-data-note">{medical?`저장된 공개 자료${snapshotAt?" · "+new Date(snapshotAt).toLocaleDateString("ko-KR"):""} · 실시간 가격·예약 정보가 아닙니다.`:"현재 카테고리 분류와 화면 흐름을 제공합니다. 실제 업체·가격·후기 자료는 아직 연결되지 않았습니다."}</p>;}
-function CommonActionBar({config,item={},go,option="",price="",source=""}){const context=contextFrom(config,item,{option,price,source:source||item.path||`/category/${config.id}`});return <div className="hp-sticky-actions hp-common-actions"><button onClick={()=>go(aiRoute(context))}>상담하기</button><button className="primary" onClick={()=>go(bookingRoute(context))}>예약하기</button></div>;}
+function CommonActionBar({config,item={},go,option="",price="",source=""}){const context=contextFrom(config,item,{option,price,source:source||item.path||`/category/${config.id}`});return <RiverConcierge className="hp-sticky-actions hp-river-sticky" onClick={()=>go(aiRoute(context))}/>;}
 function consultCategory(config,go,item={}){return aiRoute(contextFrom(config,item,{source:item.path||`/category/${config.id}`}));}
 
 function LikeButton({item,onChange}){const[liked,setLiked]=useState(()=>isLiked(item.path));useEffect(()=>setLiked(isLiked(item.path)),[item.path]);return <button className="hp-icon-action" aria-label={item.title+" 관심등록"} aria-pressed={liked} onClick={()=>{setLiked(toggleLike(item));onChange?.();}}><Heart size={19} fill={liked?"#fa5a33":"none"}/></button>;}
@@ -44,7 +45,7 @@ function CategoryHome({config,data,go}){
     <button className="hp-search-entry" onClick={()=>go("/platform/search?category="+config.id)}><Search size={19}/>{config.name}에서 검색<ChevronRight size={17}/></button>
     <div className="hh-grid hp-subcategory-grid">{config.subcategories.slice(0,14).map((name,index)=><button key={name} onClick={()=>go(`/category/${config.id}/list?tab=services&sub=${index}`)}><span className={`source-category-icon hue-${index%5}`}><span>{String(index+1).padStart(2,"0")}</span></span>{name}</button>)}{config.subcategories.length>14&&<button onClick={()=>go(`/category/${config.id}/list?tab=services`)}><span className="source-category-icon"><SlidersHorizontal size={22}/></span>전체보기</button>}</div>
     {medical&&<PromoCarousel slides={data?.homeBanners||[]} go={go}/>}<DataNote medical={medical} snapshotAt={data?.snapshotAt}/>
-    <div className="hp-quick-links"><button onClick={()=>go(`/category/${config.id}/list?tab=services`)}>{config.offering}<ChevronRight size={16}/></button>{config.features.provider&&<button onClick={()=>go(`/category/${config.id}/list?tab=providers`)}>{config.provider}<ChevronRight size={16}/></button>}<button onClick={()=>go(`/category/${config.id}/compare`)}>비교하기<ChevronRight size={16}/></button><button onClick={()=>go(`/category/${config.id}/action`)}>예약하기<ChevronRight size={16}/></button></div>
+    <div className="hp-quick-links"><button onClick={()=>go(`/category/${config.id}/list?tab=services`)}>{config.offering}<ChevronRight size={16}/></button>{config.features.provider&&<button onClick={()=>go(`/category/${config.id}/list?tab=providers`)}>{config.provider}<ChevronRight size={16}/></button>}<button onClick={()=>go(`/category/${config.id}/compare`)}>비교하기<ChevronRight size={16}/></button><button onClick={()=>go("/my")}>MY 관리<ChevronRight size={16}/></button></div>
     <section className="home-section"><Heading eyebrow={medical?"SAVED PUBLIC CATALOG":"SERVICE TYPES"} title={medical?"지금 이용 가능한 서비스":"세부 서비스 유형"} more="전체보기" onMore={()=>go(`/category/${config.id}/list?tab=services`)}/>
       {real.length?<div className="hp-card-list">{real.slice(0,6).map(item=><ServiceCard key={item.path} item={item} go={go} onCompare={selected=>go(`/category/${config.id}/compare?items=${selected.id}`)}/>)}</div>:<Blank title="등록된 서비스가 없습니다" detail="실제 공개 자료가 연결되면 이 영역에 표시됩니다."/>}
     </section>
@@ -84,6 +85,7 @@ function CategoryList({config,data,go,route,region,onRegion}){
 
 function ServiceDetail({config,data,go,route}){
   const key=pathOf(route).split("/").pop(),found=findItem(config,data,"service",key),item=found||{...serviceType(config,Number(key)||0),image:categoryImage(config.id)},[version,setVersion]=useState(0),[shared,setShared]=useState(false),[selected,setSelected]=useState(0);
+  useEffect(()=>{trackRecent(item);},[item.path,item.title]);
   const typeOnly=item.kind==="type",options=(typeOnly?config.compare.slice(0,4):[item.title]).map((label,index)=>({title:index===0?item.title:label,description:index===0?"기본 제공 범위와 실제 가격은 제공처에서 확인합니다.":label+" 조건과 추가 비용을 제공처에서 확인합니다.",price:index===0?item.price:""}));
   const current=options[selected]||options[0],jump=id=>document.getElementById(id)?.scrollIntoView({block:"start",behavior:"smooth"});
   async function share(){try{if(navigator.share)await navigator.share({title:item.title,url:location.href});else{await navigator.clipboard.writeText(location.href);setShared(true);}}catch{/* Cancelled native share. */}}
@@ -108,6 +110,7 @@ function ServiceDetail({config,data,go,route}){
 
 function ProfileDetail({config,data,go,route,kind}){
   const key=pathOf(route).split("/").pop(),preview=key==="preview",item=findItem(config,data,kind,key),title=preview?`${kind==="provider"?config.provider:config.expert} 상세 구성`:item?.title||"등록 정보 없음";
+  useEffect(()=>{if(item)trackRecent(item);},[item?.path,item?.title]);
   const fields=kind==="provider"?["소개",`대표 ${config.offering}`,`${config.expert} 소개`,"전체 가격표","시설 및 편의정보","실제 이용 후기","위치 및 교통정보"]:["자기소개","경력 및 자격",`전문 ${config.offering}`,...(config.features.portfolio?["포트폴리오"]:[]),"이용 가능 시간","상담 및 서비스 가격","후기"];
   return <div className="hp-page hp-detail-page"><div className="hp-profile-head"><span>{item?.image?<img src={item.image} alt=""/>:<CategoryIcon name={config.icon} size={42}/>}</span><div><small>{preview?"화면 구성 안내":config.name}</small><h1>{title}</h1><p>{item?.summary||`실제 ${kind==="provider"?config.provider:config.expert} 자료가 연결되지 않았습니다.`}</p></div></div>
     <DataNote medical={config.id==="medical"&&!preview} snapshotAt={data?.snapshotAt}/><section className="hp-detail-section"><dl>{fields.map(field=><div key={field}><dt>{field}</dt><dd>{item&&field==="소개"?item.summary||"확인 필요":"등록된 확인 자료 없음"}</dd></div>)}</dl></section>
@@ -125,6 +128,7 @@ function comparisonValue(item,field,index){
 }
 function CompareScreen({config,data,go,route}){
   const ids=(paramsOf(route).get("items")||"").split(",").filter(Boolean),all=servicesFor(config,data),items=ids.map(id=>all.find(item=>item.id===id)).filter(Boolean).slice(0,3);
+  useEffect(()=>{if(items.length)saveComparison(config,items);},[route,data]);
   return <div className="hp-page hp-compare-page"><div className="hp-list-heading"><div><small>{config.name}</small><h1>{config.flow==="information"?"정보 비교":config.flow==="job"?"조건 비교":"가격·조건 비교"}</h1></div><button onClick={()=>go(`/category/${config.id}/list?tab=services`)}>항목 선택</button></div>
     <DataNote medical={config.id==="medical"} snapshotAt={data?.snapshotAt}/>{items.length?<><div className="hp-compare-scroll"><table className="hp-compare-table"><thead><tr><th>비교 항목</th>{items.map(item=><th key={item.id}><span>{item.title}</span><small>{item.kind==="type"?"서비스 유형":config.offering}</small></th>)}</tr></thead><tbody>{config.compare.map((field,index)=><tr key={field}><th>{field}</th>{items.map(item=><td key={item.id}>{comparisonValue(item,field,index)}</td>)}</tr>)}<tr><th>예상 총액</th>{items.map(item=><td key={item.id}>추가 비용 확인 전<br/>산정하지 않음</td>)}</tr></tbody></table></div><div className="hp-info-box">같은 단위·용량·횟수·포함 조건이 확인되지 않은 항목은 단순 금액으로 우열을 표시하지 않습니다.</div><CommonActionBar config={config} item={items[0]} go={go} source={items[0].path}/></>:<Blank title="비교할 항목을 선택해 주세요" detail="서비스 목록에서 최대 3개까지 선택할 수 있습니다. 실제 가격이 없으면 확인 필요로 표시합니다." action="서비스 선택하기" onAction={()=>go(`/category/${config.id}/list?tab=services`)}/>}</div>;
 }
@@ -135,15 +139,10 @@ function ReviewsScreen({config,data,go,route}){
     {reviews.length?<div>{reviews.map(review=><article key={review.id}><b>{review.title}</b><p>{review.body}</p></article>)}</div>:<Blank title={filter==="latest"?"확인 가능한 후기 본문이 없습니다":"해당 형식의 후기가 없습니다"} detail="후기 수나 평점을 실제 후기 본문으로 대체하지 않습니다. 원문 계정이 필요한 후기는 복사하지 않습니다."/>}<DataNote medical={config.id==="medical"} snapshotAt={data?.snapshotAt}/>{item&&<button className="hp-outline-button" onClick={()=>go(item.kind==="type"?item.path:`/category/${config.id}/service/${item.id}`)}>해당 서비스 보기<ChevronRight size={16}/></button>}</div>;
 }
 
-function ActionScreen({config,data,go,route}){
-  const params=paramsOf(route),itemId=params.get("item")||"0",source=params.get("source")||"",found=itemId?findItem(config,data,"service",itemId):null,item=found||{id:itemId,title:params.get("service")||config.offering,path:source||`/category/${config.id}`,price:params.get("price")||"",providerName:params.get("provider")||"",image:categoryImage(config.id)},[date,setDate]=useState(""),[time,setTime]=useState("협의"),[note,setNote]=useState(""),[saved,setSaved]=useState(null);
-  const context=contextFrom(config,item,{source,provider:params.get("provider")||item.providerName,providerId:params.get("providerId")||"",expert:params.get("expert")||"",expertId:params.get("expertId")||"",option:params.get("option")||"",optionId:params.get("optionId")||"",price:params.get("price")||item.price});
-  function submit(event){event.preventDefault();setSaved(saveActionDraft({categoryId:config.id,categoryName:config.name,action:"예약",title:item.title,path:context.source||item.path,date:date+(time?" "+time:""),note}));}
-  return <div className="hp-page hp-action-page hp-booking-page"><div className="hp-list-heading"><div><small>{config.name}</small><h1>예약하기</h1></div></div><div className="hp-selected-action"><img src={item.image||categoryImage(config.id)} alt=""/><div><b>{item.title}</b><span>{context.provider||config.provider+" 선택 전"}</span>{context.expert&&<span>{context.expert}</span>}{context.option&&<span>{context.option}</span>}</div></div>
-    <DataNote medical={config.id==="medical"&&!!found} snapshotAt={data?.snapshotAt}/><form id="booking-form" className="hp-draft-form" onSubmit={submit}><h2>예약 정보</h2><div className="hp-booking-summary"><div><span>서비스</span><b>{item.title}</b></div><div><span>옵션</span><b>{context.option||"기본 옵션 · 제공처 확인"}</b></div><div><span>가격</span><b>{context.price||"실제 가격 확인 필요"}</b></div><div><span>제공처·담당자</span><b>{context.provider||config.provider+" 선택 전"}{context.expert?" · "+context.expert:""}</b></div></div><label>희망 날짜<input type="date" value={date} onChange={event=>setDate(event.target.value)}/></label><label>희망 시간<select value={time} onChange={event=>setTime(event.target.value)}><option value="협의">제공처와 시간 협의</option><option value="오전">오전 희망</option><option value="오후">오후 희망</option><option value="저녁">저녁 희망</option></select></label><p className="hp-data-note">희망 시간은 실제 예약 가능 시간이 아닙니다. 제공처가 확인한 후에만 예약이 확정됩니다.</p><label>요청 메모<textarea maxLength={300} value={note} onChange={event=>setNote(event.target.value)} placeholder="개인정보·건강정보·계정정보는 입력하지 마세요"/></label><p>현재 정적 미리보기에서는 예약 정보를 이 브라우저에만 저장합니다. 업체에 전송되거나 예약이 접수·확정되지 않습니다.</p></form>
-    {saved&&<div className="hp-save-result"><b>예약 초안을 저장했습니다.</b><p>제공처에 전송되지 않았으며 예약 신청·확정 상태가 아닙니다.</p><button onClick={()=>go("/my?tab=activity")}>MY에서 확인<ChevronRight size={16}/></button></div>}
-    <div className="hp-sticky-actions hp-common-actions"><button type="button" onClick={()=>go(aiRoute(context))}>상담하기</button><button className="primary" type="submit" form="booking-form">예약하기</button></div>
-  </div>;
+function LegacyActionRedirect({config,go,route}){
+  const params=paramsOf(route),context={category:config.id,service:params.get("service")||config.offering,serviceId:params.get("item")||"",provider:params.get("provider")||"",providerId:params.get("providerId")||"",expert:params.get("expert")||"",expertId:params.get("expertId")||"",option:params.get("option")||"",optionId:params.get("optionId")||"",price:params.get("price")||"",source:params.get("source")||`/category/${config.id}`};
+  useEffect(()=>{go(aiRoute(context));},[route]);
+  return <div className="hp-page"><Blank title="리버 상담으로 연결합니다" detail="상담과 예약은 별도 페이지가 아니라 리버 대화에서 함께 진행합니다."/></div>;
 }
 
 export function GlobalSearch({data,go,route}){
@@ -161,18 +160,6 @@ export function GlobalSearch({data,go,route}){
   </div>;
 }
 
-export function MyScreen({go,route}){
-  const initial=paramsOf(route).get("tab")||"activity",[tab,setTab]=useState(initial),[likes,setLikes]=useState(readLikes),[actions,setActions]=useState(readActions);
-  useEffect(()=>setTab(initial),[initial]);
-  const choose=value=>{setTab(value);if(value==="saved")setLikes(readLikes());else setActions(readActions());};
-  return <div className="hp-page hp-my-page"><div className="hp-list-heading"><div><small>이 브라우저에 저장된 기록</small><h1>MY</h1></div></div><div className="hp-tabs"><button className={tab==="activity"?"active":""} onClick={()=>choose("activity")}>진행 중인 일</button><button className={tab==="saved"?"active":""} onClick={()=>choose("saved")}>관심 항목</button></div>
-    <div className="hp-my-summary"><button onClick={()=>choose("activity")}><b>{actions.length}</b><span>저장된 초안</span></button><button onClick={()=>choose("saved")}><b>{likes.length}</b><span>관심 항목</span></button><button onClick={()=>go("/inquiries")}><b>문의</b><span>기존 문의 기록</span></button></div>
-    {tab==="activity"&&(actions.length?<div className="hp-action-records">{actions.map(item=><article key={item.id}><span className="hp-status">초안 · 미전송</span><h2>{item.title}</h2><p>{item.categoryName} · {item.action}</p>{item.date&&<p><Clock size={14}/>{item.date}</p>}{item.note&&<p>{item.note}</p>}<div><button onClick={()=>go(item.path)}>선택 항목 보기</button><button aria-label="초안 삭제" onClick={()=>{removeAction(item.id);setActions(readActions());}}><Trash2 size={16}/></button></div></article>)}</div>:<Blank title="진행 중인 일이 없습니다" detail="이용 방법 화면에서 저장한 초안만 이곳에 표시됩니다. 실제 접수나 확정 기록은 아닙니다." action="서비스 찾기" onAction={()=>go("/")}/>) }
-    {tab==="saved"&&(likes.length?<div className="hp-saved-records">{likes.map(item=><button key={item.path} onClick={()=>go(item.path)}><Heart size={18} fill="#fa5a33"/><span><b>{item.title}</b><small>{getCategory(item.categoryId).name}</small></span><ChevronRight size={17}/></button>)}</div>:<Blank title="관심 항목이 없습니다" detail="서비스 카드의 하트를 눌러 이 브라우저에 저장해 보세요." action="서비스 찾기" onAction={()=>go("/")}/>) }
-    <p className="hp-data-note">MY의 초안과 관심 항목은 현재 브라우저에만 저장됩니다. 다른 기기와 동기화되지 않으며 브라우저 데이터를 삭제하면 사라집니다.</p>
-  </div>;
-}
-
 export default function CategoryTemplate({route,data,go,region,onRegion}){
   const parts=pathOf(route).split("/").filter(Boolean),config=getCategory(parts[1]),view=parts[2]||"home";
   if(view==="list")return <CategoryList config={config} data={data} go={go} route={route} region={region} onRegion={onRegion}/>;
@@ -180,6 +167,6 @@ export default function CategoryTemplate({route,data,go,region,onRegion}){
   if(view==="provider"||view==="expert")return <ProfileDetail config={config} data={data} go={go} route={route} kind={view}/>;
   if(view==="compare")return <CompareScreen config={config} data={data} go={go} route={route}/>;
   if(view==="reviews")return <ReviewsScreen config={config} data={data} go={go} route={route}/>;
-  if(view==="action")return <ActionScreen config={config} data={data} go={go} route={route}/>;
+  if(view==="action")return <LegacyActionRedirect config={config} go={go} route={route}/>;
   return <CategoryHome config={config} data={data} go={go}/>;
 }

@@ -1,13 +1,16 @@
 import React,{useCallback,useEffect,useState} from "react";
 import {ArrowLeft,Home,Menu,Search,Sparkles,UserRound,X,ChevronRight} from "lucide-react";
 import {readRoute,pushRoute} from "./lib/navigation";
-import {aiRoute,bookingRoute} from "./lib/platformContext";
+import {aiRoute} from "./lib/platformContext";
+import {trackRecent} from "./lib/platformStore";
 import {loadSnapshotRoute} from "./lib/staticSnapshot";
 import {SourceLink} from "./ui/Components";
 import {SourceFooter,ErrorState,EmptyState} from "./ui/Components";
 import {InquiryPanel,InquiriesScreen} from "./ui/InquiryPanel";
 import {DistrictFilterScreen} from "./ui/DistrictFilter";
 import PlatformShell from "./ui/PlatformShell";
+import RiverConcierge from "./ui/RiverConcierge";
+import AppSettings from "./ui/AppSettings";
 import {HomeScreen,SearchScreen,SearchResultsScreen,ListingScreen,EventScreen,HospitalScreen,DoctorScreen,ArticleScreen,SavedScreen,AccessLimitedScreen} from "./ui/Screens";
 
 const SAVED_KEY="unni_clone_saved_pages_v2";
@@ -32,7 +35,7 @@ function useSource(route){
  },[route,version]);
  return {...state,refresh};
 }
-function medicalContext(data,route,payload={}){const option=payload.option||{},clinic=payload.clinic||{},doctor=payload.doctor||{};return {category:"medical",service:data.pageTitle,serviceId:data.id||"",provider:clinic.name||"",providerId:clinic.id||"",expert:doctor.name||"",expertId:doctor.id||"",option:option.title||"",optionId:option.sourceOptionId||"",price:option.prices?.salePrice||option.price||"",source:route};}
+function medicalContext(data,route,payload={}){const option=payload.option||{},clinic=payload.clinic||{},doctor=payload.doctor||{};return {category:"medical",service:data.pageTitle,serviceId:data.id||"",provider:clinic.name||"",providerId:clinic.id||"",expert:doctor.name||"",expertId:doctor.id||"",option:option.title||"",optionId:option.sourceOptionId||"",price:option.prices?.salePrice||option.price||"",address:data.clinicAddress||data.detail?.hospital?.address||"",source:route};}
 function FactualDetail({data,route,onBack,go}){
  const item=data.snapshotItem;
  return <section className="listing-page"><div className="listing-heading"><h1>{item.title}</h1></div>
@@ -41,7 +44,7 @@ function FactualDetail({data,route,onBack,go}){
  <p className="small-muted">Saved listing record. Detailed options or information were not captured. No live lookup or booking is performed.</p>
  <button onClick={onBack}>Back to list</button> {item.external
    ? <a href={item.external} target="_blank" rel="noopener noreferrer">원문 정보 보기</a>
-   : <SourceLink route={route}>Official details (external)</SourceLink>}<div className="factual-actions"><button onClick={()=>go(aiRoute({category:"medical",service:item.title,serviceId:item.id,source:route}))}>상담하기</button><button onClick={()=>go(bookingRoute({category:"medical",service:item.title,serviceId:item.id,source:route}))}>예약하기</button></div></section>;
+   : <SourceLink route={route}>Official details (external)</SourceLink>}<RiverConcierge className="hp-river-inline" onClick={()=>go(aiRoute({category:"medical",service:item.title,serviceId:item.id,source:route}))}/></section>;
 }
 function IconButton({label,onClick,children}){return <button type="button" className="icon-button" aria-label={label} onClick={onClick}>{children}</button>;}
 function Catalog({route,go}){
@@ -49,7 +52,7 @@ function Catalog({route,go}){
  const[selectionRoute,setSelectionRoute]=useState(fullRoute);
  useEffect(()=>setSelectionRoute(route),[route]);
  useEffect(()=>{const sync=()=>setSelectionRoute(fullRoute());window.addEventListener("unni:optionchange",sync);return()=>window.removeEventListener("unni:optionchange",sync)},[]);
- const[saved,setSaved]=useState(readSaved),[dialog,setDialog]=useState(false),[menu,setMenu]=useState(false),[consultSelection,setConsultSelection]=useState(null);
+ const[saved,setSaved]=useState(readSaved),[dialog,setDialog]=useState(false),[menu,setMenu]=useState(false),[settingsPanel,setSettingsPanel]=useState(""),[consultSelection,setConsultSelection]=useState(null);
  const[query,setQuery]=useState(""),[menuVersion,setMenuVersion]=useState(0);
  const[promo,setPromo]=useState(()=>sessionStorage.getItem("unni_promo_hide")!=="1");
  useEffect(()=>{
@@ -79,8 +82,8 @@ function Catalog({route,go}){
      window.visualViewport?.removeEventListener("scroll",update)};
  },[route]);
  const parsedQuery=new URLSearchParams(route.split("?")[1]||"");
- useEffect(()=>{setDialog(false);setMenu(false);setQuery(parsedQuery.get("q")||parsedQuery.get("category")||"")},[route]);
- const [sheet,setSheet]=useState("");
+ useEffect(()=>{setDialog(false);setMenu(false);setSettingsPanel("");setQuery(parsedQuery.get("q")||parsedQuery.get("category")||"")},[route]);
+ useEffect(()=>{if(data?.detailKind&&["events","hospitals","doctors"].includes(data.detailKind)&&data.pageTitle)trackRecent({path:route.split("?")[0],title:data.pageTitle,categoryId:"medical",kind:data.detailKind});},[route,data?.pageTitle,data?.detailKind]);
  const title=data?.pageTitle||"";
  const toggleSave=useCallback(()=>setSaved(previous=>{const current=fullRoute();const next=previous.includes(current)?previous.filter(x=>x!==current):[...previous,current];localStorage.setItem(SAVED_KEY,JSON.stringify(next));return next;}),[]);
  const active=route==="/"?"home":route.startsWith("/hospitals")||route.startsWith("/doctors")?"clinics":
@@ -98,10 +101,9 @@ function Catalog({route,go}){
        <button type="button" className="source-uni-logo" onClick={()=>go("/")}><span className="source-logo-mark">◢</span><b>unni</b></button></>}
     <div className="header-spacer"/>
     {route!=="/"&&<IconButton label="Search" onClick={()=>go("/search")}><Search size={23}/></IconButton>}
-    <a className="source-original-login" href="https://unni.app/us" target="_blank" rel="noopener noreferrer" title="Opens official UNNI website for sign-in">Log in/Sign-up</a>
     <IconButton label="메뉴 및 설정" onClick={()=>setMenu(v=>!v)}>{menu?<X size={19}/>:<Menu size={19}/>}</IconButton>
   </div></header>
-  {menu&&<aside className="dropdown-menu">{[["지역 설정","/district-filter?returnToHome=true"],["Home","/"],["Procedures","/events"],["Clinics","/hospitals"],["Beauty columns","/contents"],["Community","/community"],["My inquiries","/inquiries"],["Saved","/saved"]].map(([label,path])=><button key={label} onClick={()=>{setMenu(false);go(path)}}>{label}<ChevronRight size={16}/></button>)}</aside>}
+  {menu&&<aside className="dropdown-menu">{[["MY 상담·예약 관리","/my"],["Home","/"],["Procedures","/events"],["Clinics","/hospitals"],["Beauty columns","/contents"],["Community","/community"],["기존 문의 기록","/inquiries"],["Saved","/saved"]].map(([label,path])=><button key={label} onClick={()=>{setMenu(false);go(path)}}>{label}<ChevronRight size={16}/></button>)}<strong>설정·계정</strong><button onClick={()=>{setMenu(false);go("/district-filter?returnToHome=true")}}>선택 지역<ChevronRight size={16}/></button>{[["AI 연결·음성·추론 설정","settings"],["내 기록·개인정보 관리","data"],["계정·동기화","account"]].map(([label,value])=><button key={value} onClick={()=>{setMenu(false);setSettingsPanel(value)}}>{label}<ChevronRight size={16}/></button>)}</aside>}
   <main className="app-content">
    {data?.snapshotAt&&<p style={{fontSize:11,color:"#777",padding:"6px 12px",margin:0}}>Saved public catalog · {new Date(data.snapshotAt).toLocaleDateString("en-CA")} · prices not live</p>}
    {route==="/search"?<SearchScreen go={go} query={query} setQuery={setQuery}/>
@@ -113,9 +115,9 @@ function Catalog({route,go}){
     :data&&route.startsWith("/district-filter")?<DistrictFilterScreen route={route} data={data} go={go}/>
     :data&&route.startsWith("/search?")?<SearchResultsScreen route={route} data={data} go={go}/>
     :data?.snapshotItem?<FactualDetail data={data} route={route} go={go} onBack={()=>go(data.snapshotItem.type==="hospital"?"/hospitals":data.snapshotItem.type==="article"?"/contents":"/events")}/>
-    :data?.detailKind==="events"?<EventScreen route={route} data={data} go={go} isSaved={saved.includes(selectionRoute)} onSave={toggleSave} onConsult={payload=>go(aiRoute(medicalContext(data,fullRoute(),payload)))} onBook={payload=>go(bookingRoute(medicalContext(data,fullRoute(),payload)))}/>
-    :data?.detailKind==="hospitals"?<HospitalScreen route={route} data={data} go={go} isSaved={saved.includes(selectionRoute)} onSave={toggleSave} onConsult={payload=>go(aiRoute(medicalContext(data,fullRoute(),payload)))} onBook={payload=>go(bookingRoute(medicalContext(data,fullRoute(),payload)))}/>
-    :data?.detailKind==="doctors"?<DoctorScreen route={route} data={data} go={go} onConsult={payload=>go(aiRoute(medicalContext(data,fullRoute(),payload)))} onBook={payload=>go(bookingRoute(medicalContext(data,fullRoute(),payload)))}/>
+    :data?.detailKind==="events"?<EventScreen route={route} data={data} go={go} isSaved={saved.includes(selectionRoute)} onSave={toggleSave} onConsult={payload=>go(aiRoute(medicalContext(data,fullRoute(),payload)))}/>
+    :data?.detailKind==="hospitals"?<HospitalScreen route={route} data={data} go={go} isSaved={saved.includes(selectionRoute)} onSave={toggleSave} onConsult={payload=>go(aiRoute(medicalContext(data,fullRoute(),payload)))}/>
+    :data?.detailKind==="doctors"?<DoctorScreen route={route} data={data} go={go} onConsult={payload=>go(aiRoute(medicalContext(data,fullRoute(),payload)))}/>
     :data?.detailKind==="contents"?<ArticleScreen route={route} data={data}/>
     :data&&(/^(\/events|\/hospitals|\/contents)/.test(route))?<ListingScreen route={route} data={data} go={go} query={query} setQuery={setQuery}/>
     :data?<AccessLimitedScreen data={data} route={route}/>
@@ -124,16 +126,9 @@ function Catalog({route,go}){
   {(!data?.detailKind||route==="/")&&<nav className="source-global-bottom" aria-label="주요 메뉴" style={{gridTemplateColumns:"repeat(3,1fr)"}}>
     <button className={active==="home"?"active":""} onClick={()=>go("/")}><Home size={21}/><small>홈</small></button>
     <button onClick={()=>go("/ai")}><Sparkles size={21}/><small>AI 상담</small></button>
-    <button onClick={()=>setSheet("MY")}><UserRound size={21}/><small>MY</small></button>
+    <button onClick={()=>go("/my")}><UserRound size={21}/><small>MY</small></button>
   </nav>}
-  {sheet&&<div className="modal-backdrop" onClick={()=>setSheet("")}>
-    <section className="modal-sheet" role="dialog" aria-label={sheet} onClick={e=>e.stopPropagation()}>
-      <div className="modal-head"><h2>{sheet}</h2><button onClick={()=>setSheet("")} aria-label="닫기"><X size={20}/></button></div>
-      {sheet==="MY"?[["저장한 항목","/saved"],["내 문의","/inquiries"]].map(([text,path])=>
-        <button className="clinic-card" key={path} onClick={()=>{setSheet("");go(path)}}>{text}<ChevronRight size={18}/></button>)
-        :<p>AI 에이전트 연결 준비 중입니다.</p>}
-    </section>
-  </div>}
+  <AppSettings panel={settingsPanel} onClose={next=>setSettingsPanel(next||"")} go={path=>{setSettingsPanel("");go(path)}}/>
   <SourceFooter/>
   <InquiryPanel open={dialog} onClose={()=>setDialog(false)} selection={consultSelection} title={title} route={route}/>
  </div></div>;
