@@ -62,6 +62,11 @@ export function SearchResultsScreen({route,data,go}){
    {procedures.length?<div className="offer-grid">{procedures.slice(0,8).map(o=><OfferCard key={o.sourceHref} item={o} go={go}/>)}</div>:
     <EmptyState title="검색된 시술이 없습니다." route={route}/>}
   </section>
+  {data.doctors?.length>0&&<section className="search-result-group">
+   <SectionHeading title={"의료진 "+data.doctors.length+"명"}/>
+   {data.doctors.slice(0,8).map(x=><ClinicCard key={x.path} item={x} go={go}/>)}
+   {data.doctors.length>8&&<button className="demo-link" onClick={()=>go("/medical?tab=의료진&q="+encodeURIComponent(phrase))}>전체보기</button>}
+  </section>}
   <section className="search-result-group">
    <SectionHeading title="병원" more="전체보기" onMore={()=>go("/hospitals?q="+encodeURIComponent(phrase))}/>
    {clinics.length?<div className="clinic-list">{clinics.slice(0,8).map(c=><ClinicCard key={c.sourceHref} item={c} go={go}/>)}</div>:

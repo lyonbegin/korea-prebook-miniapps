@@ -51,8 +51,9 @@ export async function loadSnapshotRoute(route){
  const area=p.get("districtName")||p.get("district")||"";
  const districts=area.split(",").map(x=>norm(c.districtNames[x]||x)).filter(Boolean);
  const byArea=x=>!districts.length||districts.some(d=>norm(x.title+" "+x.summary).includes(d));
+ const medicalMatches=path==="/search"&&query&&!districts.length?(await medicalIndex()).providers.filter(x=>matches({title:x.name,summary:[x.specialty,...(x.tags||[])].join(" ")},query)).map(x=>({title:x.name,path:x.original||"/medical?type=doctor&id="+x.id,summary:x.specialty||x.tags?.slice(0,3).join(" · "),rating:x.rating})):[]; 
  const eventItems=category?category.map(k=>c.items[k]).filter(Boolean):c.events.filter(x=>matches(x,query));
  return {pageTitle:query||"Saved public catalog",count:null,
- events:eventItems.filter(byArea),hospitals:c.hospitals.filter(x=>(!p.get("kind")||x.id.startsWith(p.get("kind")+"-"))&&matches(x,query)&&byArea(x)),articles:c.articles.filter(x=>matches(x,query)),doctors:[],snapshotAt:c.observedAt};
+ events:eventItems.filter(byArea),hospitals:c.hospitals.filter(x=>(!p.get("kind")||x.id.startsWith(p.get("kind")+"-"))&&matches(x,query)&&byArea(x)),articles:c.articles.filter(x=>matches(x,query)),doctors:medicalMatches,snapshotAt:c.observedAt};
 }
 

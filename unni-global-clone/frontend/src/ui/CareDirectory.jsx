@@ -16,7 +16,7 @@ export default function CareDirectory({data,route,go}){
  return <section className="home-section care-directory">
   <div className="section-heading"><h2>{heading}</h2><button onClick={()=>go(page?path:"/category/medical")}>{page?label:"의료·건강"}</button></div>
   {page?<><p className="small-muted">저장된 공개 정보입니다. 현재 가격과 진료 가능 여부는 달라질 수 있습니다.</p>
-   {page.tables.map(({headers,rows},i)=>rows.length>0&&<div className="d2-scroll-table" key={i}><table><thead><tr>{headers.map((h,j)=><th key={j}>{clean(h)}</th>)}</tr></thead><tbody>{rows.map((r,j)=><tr key={j}>{r.map((v,k)=><td key={k}>{clean(v)}</td>)}</tr>)}</tbody></table></div>)}
+   {page.tables.map(({headers,rows},i)=>rows.length>0&&<div className="d2-scroll-table" key={i}><table>{page.path.startsWith("/medical-cost/")&&page.tables.length===2&&<caption style={{textAlign:"left",fontWeight:700,paddingBottom:8}}>{page.path.endsWith("/다이어트약")?(i===0?"경구약 가격":"주사제 가격"):i===0?"병원 처방 진료비":"약국 약 가격"}</caption>}<thead><tr>{headers.map((h,j)=><th key={j}>{clean(h)}</th>)}</tr></thead><tbody>{rows.map((r,j)=><tr key={j}>{r.map((v,k)=><td key={k}>{clean(v)}</td>)}</tr>)}</tbody></table></div>)}
    {!page.tables.length&&<p>{clean(page.title)!==heading&&clean(page.title)} 저장된 항목과 관련 자료만 표시합니다.</p>}
    {page.links.map((l,i)=>{
     const id=l.path.match(/hospital_id=(\d+)/)?.[1],match=topics.find(t=>t.path===l.path&&t.path!==page.path);

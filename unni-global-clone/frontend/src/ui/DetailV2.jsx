@@ -68,8 +68,8 @@ function Price({value}){
    {value.originalPrice&&<del>{value.originalPrice}</del>}
    {value.discountPercent!==null&&value.discountPercent!==undefined&&<b className="d2-percent">{value.discountPercent}%</b>}
    <strong>{value.salePrice||"가격 미등록"}</strong></div>
-   {value.localPrice&&<small>Converted to USD (local currency: {value.localPrice})</small>}
-   {value.vatIncluded&&<span className="d2-tag">VAT included</span>}
+   {value.localPrice&&<small>현지 가격 {value.localPrice}</small>}
+   {value.vatIncluded&&<span className="d2-tag">부가세 포함</span>}
  </div>;
 }
 const attrLabels={area:"Treatment area",steroid:"Steroid",origin:"Product origin",brand:"Brand",handpiece:"Handpiece",energy:"Energy",quantity:"Quantity",unit:"Unit",sessions:"Sessions"};
@@ -92,14 +92,14 @@ function OptionList({detail,selected,setSelected,resolveOption}){
    pushRoute(url.pathname+url.search);
    window.dispatchEvent(new Event("unni:optionchange"));
  }
- return <Block id="d2-options"><Header sub={opts.length+" options"}>가격 및 옵션</Header>
+ return <Block id="d2-options"><Header sub={opts.length+"개"}>가격 및 옵션</Header>
   {opts.length?<><div className="d2-options">{opts.slice(0,all?opts.length:Math.max(8,idx+1)).map((o,i)=><button key={i+"-"+o.title}
      className={"d2-option "+(idx===i?"chosen":"")} onClick={()=>choose(o,i)}>
      <span className="d2-radio">{idx===i&&<Check size={14}/>}</span>
      <span className="d2-option-main"><small>옵션 {i+1}</small><b>{o.title}</b><Attributes value={o.attributes}/><Price value={o.prices}/></span>
   </button>)}</div>
-  {opts.length>8&&<button className="d2-show-more" onClick={()=>setAll(!all)}>{all?"Show fewer":"View all "+opts.length+" options"}<ChevronDown size={17}/></button>}
-  {selected&&<div className="d2-selected"><small>Selected option {idx+1}</small><strong>{selected.title}</strong><Price value={selected.prices}/></div>}</>:
+  {opts.length>8&&<button className="d2-show-more" onClick={()=>setAll(!all)}>{all?"Show fewer":"View all "+opts.length+"개"}<ChevronDown size={17}/></button>}
+  {selected&&<div className="d2-selected"><small>선택한 옵션 {idx+1}</small><strong>{selected.title}</strong><Price value={selected.prices}/></div>}</>:
   <p className="d2-unavailable">Complete source options could not be verified. No synthetic option has been added.</p>}
  </Block>;
 }
@@ -188,16 +188,17 @@ export function EventDetailV2({route,data,go,isSaved,onSave,onConsult}){
  };
  const selected=resolveOption(chosen);
  const clinic=d.clinic||{},clinicPath=clinic.path||null;
+ const showOptions=d.options.length>1||!!data.id;
  return <article className="d2-detail">
   <Gallery media={d.media} label={data.pageTitle}/>
   <div className="d2-top"><span className="d2-eyebrow">{data.label||"시술·진료"}</span><h1>{data.pageTitle}</h1>
    {d.stats.rating&&<div className="d2-ratings"><Star size={17} fill="currentColor"/><b>{d.stats.rating}</b>{d.stats.reviews&&<small>{d.stats.reviews}건의 후기</small>}</div>}
    {selected&&<div className="d2-featured d2-featured-public">
       <div className="d2-featured-head"><span>옵션 {selected.index||1}</span>
-       <button type="button" onClick={()=>{window.dispatchEvent(new Event("unni:options:expand"));document.getElementById("d2-options")?.scrollIntoView({behavior:"smooth",block:"start"})}}>전체보기</button>
+       {showOptions&&<button type="button" onClick={()=>{window.dispatchEvent(new Event("unni:options:expand"));document.getElementById("d2-options")?.scrollIntoView({behavior:"smooth",block:"start"})}}>전체보기</button>}
       </div>
       <b>{selected.title}</b>
-      {selected.summary&&<small className="d2-option-summary">{selected.summary}</small>}
+      {selected.summary&&<small className="d2-option-summary">{selected.summary.split(" $")[0]}</small>}
       <Price value={selected.prices}/>
    </div>}
    {(clinic.name||clinic.station)&&<div className="d2-clinic-summary">
@@ -209,11 +210,11 @@ export function EventDetailV2({route,data,go,isSaved,onSave,onConsult}){
      <SourceLink route={route}>Original</SourceLink></div>
   </div>
   <JumpBar items={[{id:"d2-reviews",name:"후기",active:!!(d.originalReviewGate||d.stats.rating||d.review)},{id:"d2-about",name:"소개",active:!!d.sections.about?.text},
-   {id:"d2-info",name:"정보",active:!!d.sections.info?.text},{id:"d2-options",name:"가격·옵션",active:!!d.options.length},
+   {id:"d2-info",name:"정보",active:!!d.sections.info?.text},{id:"d2-options",name:"가격·옵션",active:showOptions&&!!d.options.length},
    {id:"d2-details",name:"상세",active:d.media.detail.length>0},{id:"d2-clinic",name:data.providerLabel||"병원",active:!!clinic.name}]}/>
   <ReviewBox detail={d} route={route}/>
   <MedicalInfo detail={d} recommendedExplicit={data.recommendedExplicit}/>
-  {!!d.options.length&&<OptionList detail={d} selected={selected} setSelected={setChosen} resolveOption={resolveOption}/>}
+  {showOptions&&!!d.options.length&&<OptionList detail={d} selected={selected} setSelected={setChosen} resolveOption={resolveOption}/>}
   {data.id&&<PriceObservationPanel eventId={data.id} selectedIndex={Math.max(0,Number(selected?.index||1)-1)}/>}
   {(d.sections.details?.rich?.length>0||d.media.detail.length>0)&&<Block id="d2-details"><Header>상세 정보</Header>
     <div className="d2-long-images">
@@ -262,8 +263,8 @@ export function HospitalDetailV2({route,data,go,isSaved,onSave,onConsult}){
  const proper=candidates.filter(x=>/\bDr\.|\bDoctor\b/i.test(x.title)||!/(?:Clinic|Hospital)\b/i.test(x.title));
  const sourceDoctors=proper;
  return <article className="d2-detail d2-clinic-detail"><Gallery media={d.media} label={data.pageTitle}/>
-   <div className="d2-top"><span className="d2-eyebrow">{data.label||"병원"}</span><h1>{data.pageTitle}</h1><div className="d2-ratings"><Star size={17} fill="currentColor"/>
-   <b>{score||"—"}</b>{reviews&&<small>{reviews}건의 후기</small>}</div>
+   <div className="d2-top"><span className="d2-eyebrow">{data.label||"병원"}</span><h1>{data.pageTitle}</h1>{(score||reviews)&&<div className="d2-ratings"><Star size={17} fill="currentColor"/>
+   <b>{score||"—"}</b>{reviews&&<small>{reviews}건의 후기</small>}</div>}
    <div className="d2-actionbar"><button aria-label={data.pageTitle+" 관심등록"} aria-pressed={isSaved} onClick={onSave}><Heart size={18} fill={isSaved?"#fa4374":"none"}/>{isSaved?"저장됨":"저장"}</button><SourceLink route={route}/></div></div>
    <JumpBar items={[{id:h.highlightNames?.length?"d2-highlights":"d2-about",name:"소개",active:h.highlightNames?.length||h.about?.text},{id:"d2-doctors",name:"의료진",active:sourceDoctors.length},{id:"d2-clinic-events",name:"시술·진료",active:data.events?.length},{id:"d2-reviews",name:"후기",active:d.review||d.originalReviewGate||score},{id:"d2-related",name:"관련 정보",active:data.extra}]}/>
    {h.highlightNames?.length>0&&<Block id="d2-highlights"><Header sub={h.highlightNames.length+" highlights"}>병원 특징</Header>
