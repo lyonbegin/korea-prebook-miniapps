@@ -214,3 +214,9 @@
 html{scroll-padding-bottom:125px}
 .d2-detail{padding-bottom:max(125px,env(safe-area-inset-bottom))}
 .d2-show-more,.d2-preview-inquiry,.d2-option{scroll-margin-top:100px;scroll-margin-bottom:135px}
+
+/* Shared visible consultation and booking actions across medical details. */
+.d2-common-sticky{position:fixed;z-index:900;isolation:isolate;left:0;right:0;bottom:var(--unni-physical-bottom,0px);display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#fff;border-top:1px solid #e7eaed;padding:11px 16px max(11px,env(safe-area-inset-bottom));pointer-events:auto}
+.d2-common-sticky button{min-height:48px;border:1px solid #ff633a;border-radius:8px;background:#fff;color:#c44622;font-size:16px;font-weight:750;cursor:pointer}
+.d2-common-sticky button.primary{background:#ff633a;color:#fff}
+.d2-detail:has(.d2-common-sticky){padding-bottom:max(135px,env(safe-area-inset-bottom))}

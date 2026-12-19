@@ -1,6 +1,7 @@
 import React,{useCallback,useEffect,useState} from "react";
 import {ArrowLeft,Home,Menu,Search,Sparkles,UserRound,X,ChevronRight} from "lucide-react";
 import {readRoute,pushRoute} from "./lib/navigation";
+import {aiRoute,bookingRoute} from "./lib/platformContext";
 import {loadSnapshotRoute} from "./lib/staticSnapshot";
 import {SourceLink} from "./ui/Components";
 import {SourceFooter,ErrorState,EmptyState} from "./ui/Components";
@@ -31,7 +32,8 @@ function useSource(route){
  },[route,version]);
  return {...state,refresh};
 }
-function FactualDetail({data,route,onBack}){
+function medicalContext(data,route,payload={}){const option=payload.option||{},clinic=payload.clinic||{},doctor=payload.doctor||{};return {category:"medical",service:data.pageTitle,serviceId:data.id||"",provider:clinic.name||"",providerId:clinic.id||"",expert:doctor.name||"",expertId:doctor.id||"",option:option.title||"",optionId:option.sourceOptionId||"",price:option.prices?.salePrice||option.price||"",source:route};}
+function FactualDetail({data,route,onBack,go}){
  const item=data.snapshotItem;
  return <section className="listing-page"><div className="listing-heading"><h1>{item.title}</h1></div>
  {item.image&&<img style={{width:"100%",maxHeight:300,objectFit:"contain"}} src={item.image} alt=""/>}
@@ -39,7 +41,7 @@ function FactualDetail({data,route,onBack}){
  <p className="small-muted">Saved listing record. Detailed options or information were not captured. No live lookup or booking is performed.</p>
  <button onClick={onBack}>Back to list</button> {item.external
    ? <a href={item.external} target="_blank" rel="noopener noreferrer">원문 정보 보기</a>
-   : <SourceLink route={route}>Official details (external)</SourceLink>}</section>;
+   : <SourceLink route={route}>Official details (external)</SourceLink>}<div className="factual-actions"><button onClick={()=>go(aiRoute({category:"medical",service:item.title,serviceId:item.id,source:route}))}>상담하기</button><button onClick={()=>go(bookingRoute({category:"medical",service:item.title,serviceId:item.id,source:route}))}>예약하기</button></div></section>;
 }
 function IconButton({label,onClick,children}){return <button type="button" className="icon-button" aria-label={label} onClick={onClick}>{children}</button>;}
 function Catalog({route,go}){
@@ -110,10 +112,10 @@ function Catalog({route,go}){
     :data&&route==="/"?<HomeScreen data={data} go={go}/>
     :data&&route.startsWith("/district-filter")?<DistrictFilterScreen route={route} data={data} go={go}/>
     :data&&route.startsWith("/search?")?<SearchResultsScreen route={route} data={data} go={go}/>
-    :data?.snapshotItem?<FactualDetail data={data} route={route} onBack={()=>go(data.snapshotItem.type==="hospital"?"/hospitals":data.snapshotItem.type==="article"?"/contents":"/events")}/>
-    :data?.detailKind==="events"?<EventScreen route={route} data={data} go={go} isSaved={saved.includes(selectionRoute)} onSave={toggleSave} onConsult={payload=>{setConsultSelection(payload||{});setDialog(true)}}/>
-    :data?.detailKind==="hospitals"?<HospitalScreen route={route} data={data} go={go} isSaved={saved.includes(selectionRoute)} onSave={toggleSave} onConsult={payload=>{setConsultSelection(payload||{});setDialog(true)}}/>
-    :data?.detailKind==="doctors"?<DoctorScreen route={route} data={data} go={go}/>
+    :data?.snapshotItem?<FactualDetail data={data} route={route} go={go} onBack={()=>go(data.snapshotItem.type==="hospital"?"/hospitals":data.snapshotItem.type==="article"?"/contents":"/events")}/>
+    :data?.detailKind==="events"?<EventScreen route={route} data={data} go={go} isSaved={saved.includes(selectionRoute)} onSave={toggleSave} onConsult={payload=>go(aiRoute(medicalContext(data,fullRoute(),payload)))} onBook={payload=>go(bookingRoute(medicalContext(data,fullRoute(),payload)))}/>
+    :data?.detailKind==="hospitals"?<HospitalScreen route={route} data={data} go={go} isSaved={saved.includes(selectionRoute)} onSave={toggleSave} onConsult={payload=>go(aiRoute(medicalContext(data,fullRoute(),payload)))} onBook={payload=>go(bookingRoute(medicalContext(data,fullRoute(),payload)))}/>
+    :data?.detailKind==="doctors"?<DoctorScreen route={route} data={data} go={go} onConsult={payload=>go(aiRoute(medicalContext(data,fullRoute(),payload)))} onBook={payload=>go(bookingRoute(medicalContext(data,fullRoute(),payload)))}/>
     :data?.detailKind==="contents"?<ArticleScreen route={route} data={data}/>
     :data&&(/^(\/events|\/hospitals|\/contents)/.test(route))?<ListingScreen route={route} data={data} go={go} query={query} setQuery={setQuery}/>
     :data?<AccessLimitedScreen data={data} route={route}/>
@@ -121,7 +123,7 @@ function Catalog({route,go}){
   </main>
   {(!data?.detailKind||route==="/")&&<nav className="source-global-bottom" aria-label="주요 메뉴" style={{gridTemplateColumns:"repeat(3,1fr)"}}>
     <button className={active==="home"?"active":""} onClick={()=>go("/")}><Home size={21}/><small>홈</small></button>
-    <button onClick={()=>setSheet("AI 상담")}><Sparkles size={21}/><small>AI 상담</small></button>
+    <button onClick={()=>go("/ai")}><Sparkles size={21}/><small>AI 상담</small></button>
     <button onClick={()=>setSheet("MY")}><UserRound size={21}/><small>MY</small></button>
   </nav>}
   {sheet&&<div className="modal-backdrop" onClick={()=>setSheet("")}>
@@ -140,6 +142,6 @@ function Catalog({route,go}){
 
 export default function App(){
  const[route,go]=useNavigation(),path=route.split("?")[0];
- const platform=path==="/"||path==="/my"||path==="/platform/search"||path.startsWith("/category/");
+ const platform=path==="/"||path==="/my"||path==="/ai"||path==="/platform/search"||path.startsWith("/category/");
  return platform?<PlatformShell route={route} go={go}/>:<Catalog route={route} go={go}/>;
 }

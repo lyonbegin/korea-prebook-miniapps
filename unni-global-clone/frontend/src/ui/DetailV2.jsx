@@ -161,7 +161,7 @@ function StuckBar({price,clinic=false,onClick}){
 }
 function JumpBar({items}){return <nav className="d2-jumps">{items.filter(x=>x.active).map(x=><button key={x.id} onClick={()=>document.getElementById(x.id)?.scrollIntoView({behavior:"smooth",block:"start"})}>{x.name}</button>)}</nav>}
 async function share(title){const url=location.href;if(navigator.share){try{await navigator.share({title,url});return}catch{}}try{await navigator.clipboard.writeText(url)}catch{}}
-export function EventDetailV2({route,data,go,isSaved,onSave,onConsult}){
+export function EventDetailV2({route,data,go,isSaved,onSave,onConsult,onBook}){
  const d=data.detail,[chosen,setChosen]=useState(d.options[d.initialOptionIndex]||null);
  const facts=usePublicCatalog("events",data.id);
  useEffect(()=>setChosen(d.options[d.initialOptionIndex]||null),[route.split("?")[0],d.initialOptionIndex,d.options[0]?.title]);
@@ -194,7 +194,7 @@ export function EventDetailV2({route,data,go,isSaved,onSave,onConsult}){
    </div>}
    <div className="d2-actionbar"><button onClick={onSave}><Heart size={18} fill={isSaved?"#fa4374":"none"}/>{isSaved?"Saved":"Save"}</button>
      <button onClick={()=>share(data.pageTitle)}><Share2 size={18}/> Share</button>
-     <button className="d2-preview-inquiry" onClick={()=>onConsult?.({eventId:data.id,option:selected,clinic})}><MessageCircle size={17}/> Consultation</button>
+     <button className="d2-preview-inquiry" onClick={()=>onConsult?.({eventId:data.id,option:selected,clinic})}><MessageCircle size={17}/> 상담하기</button>
      <SourceLink route={route}>Original</SourceLink></div>
   </div>
   <JumpBar items={[{id:"d2-reviews",name:"Reviews",active:d.originalReviewGate},{id:"d2-about",name:"About",active:!!d.sections.about?.text},
@@ -215,10 +215,10 @@ export function EventDetailV2({route,data,go,isSaved,onSave,onConsult}){
     <div className="d2-clinic-name"><b>{clinic.name}</b>{clinicPath&&<button onClick={()=>go(clinicPath)}>Clinic details <ChevronRight size={18}/></button>}</div>
     <MapBlock image={d.media.map} address={data.clinicAddress} clinicName={clinic.name}/></Block>}
   {(data.events||[]).length>0&&<Block id="d2-popular"><Header>Popular Procedures</Header><div className="d2-grid">{data.events.slice(0,12).map(x=><OfferCard key={x.sourceHref} item={x} go={go}/>)}</div></Block>}
-  <FixedDetailAction><div className="d2-source-review-sticky"><button type="button" onClick={()=>document.getElementById("d2-reviews")?.scrollIntoView({behavior:"smooth",block:"start"})}>View reviews</button></div></FixedDetailAction>
+  <FixedDetailAction><div className="d2-common-sticky"><button type="button" onClick={()=>onConsult?.({eventId:data.id,option:selected,clinic})}>상담하기</button><button type="button" className="primary" onClick={()=>onBook?.({eventId:data.id,option:selected,clinic})}>예약하기</button></div></FixedDetailAction>
  </article>;
 }
-export function HospitalDetailV2({route,data,go,isSaved,onSave,onConsult}){
+export function HospitalDetailV2({route,data,go,isSaved,onSave,onConsult,onBook}){
  const d=data.detail,h=d.hospital||{};
  const facts=usePublicCatalog("hospitals",data.id);
  const reviews=d.stats.reviews||facts?.public_review_count||facts?.attributes?.review_count||"";
@@ -252,7 +252,7 @@ export function HospitalDetailV2({route,data,go,isSaved,onSave,onConsult}){
  return <article className="d2-detail d2-clinic-detail"><Gallery media={d.media} label={data.pageTitle}/>
    <div className="d2-top"><span className="d2-eyebrow">CLINIC</span><h1>{data.pageTitle}</h1><div className="d2-ratings"><Star size={17} fill="currentColor"/>
    <b>{score||"—"}</b>{reviews&&<small>{Number(String(reviews).replace(/,/g,"")).toLocaleString("en-US")} Reviews</small>}</div>
-   <div className="d2-actionbar"><button onClick={onSave}><Heart size={18} fill={isSaved?"#fa4374":"none"}/>{isSaved?"Saved":"Save"}</button><button className="d2-preview-clinic-contact" onClick={()=>onConsult?.({clinic:{id:data.id,name:data.pageTitle}})}><MessageCircle size={17}/> Independent consultation</button><SourceLink route={route}/></div></div>
+   <div className="d2-actionbar"><button onClick={onSave}><Heart size={18} fill={isSaved?"#fa4374":"none"}/>{isSaved?"Saved":"Save"}</button><button className="d2-preview-clinic-contact" onClick={()=>onConsult?.({clinic:{id:data.id,name:data.pageTitle}})}><MessageCircle size={17}/> 상담하기</button><SourceLink route={route}/></div></div>
    <nav className="d2-clinic-tabs" aria-label="Clinic sections">
     {[["Clinic Info","d2-highlights"],["Procedures","d2-clinic-events"],["Reviews","d2-reviews"]].map(([label,id])=>
       <button key={id} onClick={()=>document.getElementById(id)?.scrollIntoView({behavior:"smooth",block:"start"})}>{label}</button>)}
@@ -274,13 +274,10 @@ export function HospitalDetailV2({route,data,go,isSaved,onSave,onConsult}){
    {data.events?.length>0&&<Block id="d2-clinic-events"><Header sub={h.procedureCount?h.procedureCount+" procedures":null}>Procedures</Header>
      <div className="d2-grid">{data.events.map(x=><OfferCard item={x} go={go} key={x.sourceHref}/>)}</div></Block>}
    <ReviewBox detail={d} route={route}/>
-   <FixedDetailAction><div className="d2-source-clinic-sticky">
-    <a href={"https://unni.app/us/hospitals/"+encodeURIComponent(data.id)} target="_blank" rel="noopener noreferrer"
-       title="The original UNNI website is required for its own login and clinic booking">Log in to apply for a free<br/>consultation</a>
-  </div></FixedDetailAction>
+   <FixedDetailAction><div className="d2-common-sticky"><button type="button" onClick={()=>onConsult?.({clinic:{id:data.id,name:data.pageTitle}})}>상담하기</button><button type="button" className="primary" onClick={()=>onBook?.({clinic:{id:data.id,name:data.pageTitle}})}>예약하기</button></div></FixedDetailAction>
  </article>;
 }
-export function DoctorDetailV2({route,data,go}){
+export function DoctorDetailV2({route,data,go,onConsult,onBook}){
  const d=data.detail;
  const facts=usePublicCatalog("doctors",data.id);
  const reviews=d.stats.reviews||facts?.public_attributes?.reviews||"";
@@ -322,6 +319,7 @@ export function DoctorDetailV2({route,data,go}){
    <Block key={i}><Header>{s.title}</Header><p className="d2-para">{s.description}</p></Block>)}
   {data.hospitals?.length>0&&<Block><Header>Works at</Header>{data.hospitals.map(x=><ClinicCard item={x} go={go} key={x.sourceHref}/>)}</Block>}
   <Block><SourceLink route={route}>Doctor at source</SourceLink></Block>
+  <FixedDetailAction><div className="d2-common-sticky"><button type="button" onClick={()=>onConsult?.({doctor:{id:data.id,name:data.pageTitle},clinic:{id:clinicId,name:clinicName}})}>상담하기</button><button type="button" className="primary" onClick={()=>onBook?.({doctor:{id:data.id,name:data.pageTitle},clinic:{id:clinicId,name:clinicName}})}>예약하기</button></div></FixedDetailAction>
  </article>;
 }
 export function ArticleDetailV2({route,data,go}){
