@@ -159,10 +159,10 @@ function comparisonValue(item,field,index){
   return "확인 필요";
 }
 function CompareScreen({config,data,go,route}){
-  const ids=(paramsOf(route).get("items")||"").split(",").filter(Boolean),all=servicesFor(config,data),items=ids.map(id=>all.find(item=>item.id===id)).filter(Boolean).slice(0,3);
+  const ids=(paramsOf(route).get("items")||"").split(",").filter(Boolean),all=[...servicesFor(config,data),...config.subcategories.map((_,i)=>serviceType(config,i))],items=ids.map(id=>all.find(item=>item.id===id)).filter(Boolean).slice(0,3);
   useEffect(()=>{if(items.length)saveComparison(config,items);},[route,data]);
   if(items.length&&items.every(x=>x.demo))return <div className="hp-page hp-compare-page"><h1>가격·조건 비교</h1><DataNote/>
-    <div className="hp-compare-scroll"><table><thead><tr><th>가상 예시</th>{items.map(x=><th key={x.id}><button onClick={()=>go(x.path)}>{x.title} ›</button><small>{x.providerName}</small></th>)}</tr></thead><tbody>
+    <div className="hp-compare-scroll"><table className="hp-compare-table"><thead><tr><th>가상 예시</th>{items.map(x=><th key={x.id}><button onClick={()=>go(x.path)}>{x.title} ›</button><small>{x.providerName}</small></th>)}</tr></thead><tbody>
     {[...new Set(items.flatMap(x=>Object.keys(x.fields)))].map(field=><tr key={field}><th>{field}</th>{items.map(x=><td key={x.id}>{x.fields[field]||"—"}</td>)}</tr>)}</tbody></table></div>
     <button className="demo-link" onClick={()=>go("/category/"+config.id+"/list?tab=services&sub="+items[0].typeIndex+"&pick="+items[0].id)}>비교 대상 다시 고르기<ChevronRight/></button>
     {items.map(x=><button className="demo-link" key={x.id} onClick={()=>go(consultCategory(config,go,x))}>{x.address} · {x.title}<strong>리버 상담 ›</strong></button>)}</div>;
