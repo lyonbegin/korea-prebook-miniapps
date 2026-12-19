@@ -82,7 +82,7 @@ for(const page of pages){
     if(!hospital&&!provider)continue;
     const id=hospital?"mdh-"+hospital[1]:"mdt-"+provider[1];
     const title=link.label.split(/ 의사 | 병원 상세 보기| 야간 진료| 일요일 진료| 토요일 진료/)[0];
-    include("hospitals",id,title,provider?"비대면진료 · 의료진 원문 확인":"병원 정보 · 원문 확인",{external:"https://my-doctor.io"+link.path});
+    include("hospitals",id,title,provider?"비대면진료 의료진":"병원 정보",{external:"https://my-doctor.io"+link.path});
   }
   for(const p of page.pharmacy_cards||[]){
     include("hospitals","mdp-"+hash(p.name+"|"+p.address),p.name,"약국 · "+p.address,{external:"https://my-doctor.io"+page.path});
@@ -203,5 +203,7 @@ for(const x of c.doctors){
 }
 const uniqueServices=[...new Map(services.map(x=>[x.id,x])).values()];
 console.log("Medical source relations",uniqueServices.length,clinics.size,providers.size,pricing.length);
-writeFileSync(dir+"medical.json",JSON.stringify({services:uniqueServices,clinics:[...clinics.values()],providers:[...providers.values()],pricing}));
+const topics=pages.filter(p=>/^\/(medical-cost|medicine|healthLab)\//.test(p.path))
+ .map(({path,title,headline,tables,links})=>({path,title,headline,tables,links:links.filter(l=>/^\/(hospital\/detail|medicine\/|healthLab\/|medical-cost\/)/.test(l.path))}));
+writeFileSync(dir+"medical.json",JSON.stringify({topics,services:uniqueServices,clinics:[...clinics.values()],providers:[...providers.values()],pricing}));
 

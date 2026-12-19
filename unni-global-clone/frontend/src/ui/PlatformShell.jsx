@@ -10,17 +10,17 @@ import AiConsultation from "./AiConsultation";
 import MyScreen from "./MyScreen";
 import AppSettings from "./AppSettings";
 
-export default function PlatformShell({route,go}){
+export default function PlatformShell({route,go,children}){
   const[data,setData]=useState(null),[loading,setLoading]=useState(true),[error,setError]=useState(""),[version,setVersion]=useState(0),[panel,setPanel]=useState(""),[region,setRegion]=useState(readRegion);
   const dialog=useRef(null),root=pathOf(route),isHome=root==="/",mainPanel=panel==="menu"||panel==="region";
   function pathOf(value){return value.split("?")[0];}
-  useEffect(()=>{let active=true;setLoading(true);setError("");loadSnapshotRoute(route).then(value=>{if(active){setData(value);setLoading(false);}}).catch(reason=>{if(active){setError(String(reason.message||reason));setLoading(false);}});return()=>{active=false};},[version,root]);
+  useEffect(()=>{if(children)return;let active=true;setLoading(true);setError("");loadSnapshotRoute(route).then(value=>{if(active){setData(value);setLoading(false);}}).catch(reason=>{if(active){setError(String(reason.message||reason));setLoading(false);}});return()=>{active=false};},[version,root]);
   useEffect(()=>{const element=dialog.current;if(!element)return;if(mainPanel&&!element.open)element.showModal();if(!mainPanel&&element.open)element.close();},[mainPanel]);
   useEffect(()=>{setPanel("");},[route]);
   useEffect(()=>{const open=()=>setPanel("settings");window.addEventListener("hitel:opensettings",open);return()=>window.removeEventListener("hitel:opensettings",open);},[]);
   function chooseRegion(value){setRegion(value);saveRegion(value);setPanel("");}
   function navigate(path){setPanel("");go(path);}
-  const needsData=isHome||root==="/platform/search"||root.startsWith("/category/medical");
+  const needsData=isHome||root==="/platform/search";
   return <div className="app-background hitel"><div className="app-shell">
     <header className="app-header"><div className="header-row">
       {isHome?<button className="icon-button" aria-label="전체 메뉴" onClick={()=>setPanel("menu")}><Menu/></button>:<button className="icon-button" aria-label="뒤로 가기" onClick={()=>history.length>1?history.back():go("/")}><ArrowLeft/></button>}
@@ -32,7 +32,7 @@ export default function PlatformShell({route,go}){
     </div></header>
     <main className="app-content">
       {error&&needsData&&<div className="hp-errorbar"><span>저장된 공개 자료를 불러오지 못했습니다. 카테고리 화면은 계속 이용할 수 있습니다.</span><button onClick={()=>setVersion(v=>v+1)}>다시 시도</button></div>}
-      {isHome?<HitelHome data={data} loading={loading} go={go} region={region} onRegion={()=>setPanel("region")}/>:root==="/ai"?<AiConsultation route={route} go={go}/>:root==="/my"?<MyScreen go={go} route={route}/>:root==="/platform/search"?<GlobalSearch region={region} data={data} go={go} route={route}/>:<CategoryTemplate route={route} data={data} go={go} region={region} onRegion={()=>setPanel("region")}/>}
+      {children||(isHome?<HitelHome data={data} loading={loading} go={go} region={region} onRegion={()=>setPanel("region")}/>:root==="/ai"?<AiConsultation route={route} go={go}/>:root==="/my"?<MyScreen go={go} route={route}/>:root==="/platform/search"?<GlobalSearch region={region} data={data} go={go} route={route}/>:<CategoryTemplate route={route} data={data} go={go} region={region} onRegion={()=>setPanel("region")}/>)}
     </main>
     <footer className="hp-platform-footer">HITEL · 저장된 공개 정보와 기기 내 초안을 사용하는 독립적인 UI 미리보기입니다. 실제 접수·결제·예약·취소는 연동된 제공처에서만 완료됩니다.</footer>
     <nav className="source-global-bottom" aria-label="하단 메뉴"><button className={isHome?"active":""} onClick={()=>navigate("/")}><Home size={23}/><small>홈</small></button><button className={root==="/ai"?"hh-ai active":"hh-ai"} onClick={()=>navigate("/ai")}><span><Sparkles size={24}/></span><small>AI 상담</small></button><button className={root==="/my"?"active":""} onClick={()=>navigate("/my")}><UserRound size={24}/><small>MY</small></button></nav>

@@ -26,8 +26,10 @@ function RichNode({node,go,omitImages=false}){
  const props={};
  if(tag==="img"){props.src=node.src;props.alt=node.alt||"";props.loading="lazy";if(node.width>0&&node.height>0)props.style={aspectRatio:node.width+"/"+node.height};}
  if(tag==="a"){
-   props.href=node.href;props.rel="noopener noreferrer";props.target="_blank";
-   if(go){props.onClick=e=>{try{const u=new URL(node.href);if(u.hostname==="unni.app"&&u.pathname.startsWith("/us/")){e.preventDefault();go(u.pathname.slice(3)+u.search);}}catch{}};}
+   if(go&&node.href){
+     const path=node.href.replace(/^https?:\/\/unni\.app\/us/,"");
+     if(/^\/(events|hospitals|doctors|contents)\//.test(path)){props.href="#"+path;props.onClick=e=>{e.preventDefault();go(path)};}
+   }
  }
  return React.createElement(tag,props,...(node.children||[]).map((child,i)=><RichNode key={i} node={child} go={go} omitImages={omitImages}/>));
 }
@@ -48,7 +50,8 @@ function Gallery({media,label}){
   useEffect(()=>setIndex(0),[photos[0]?.url]);
   useEffect(()=>{if(!zoom)return;const listener=e=>{if(e.key==="Escape")setZoom(false);if(e.key==="ArrowRight")setIndex(x=>(x+1)%photos.length);if(e.key==="ArrowLeft")setIndex(x=>(x+photos.length-1)%photos.length)};window.addEventListener("keydown",listener);return()=>window.removeEventListener("keydown",listener)},[zoom,photos.length]);
   const move=delta=>setIndex(i=>(i+delta+photos.length)%photos.length),photo=photos[index];
-  return <div className="d2-gallery">{photo?<div className="d2-hero-photo" style={{aspectRatio:photo.width&&photo.height?photo.width/photo.height:2.2978}}
+  if(!photos.length)return null;
+ return <div className="d2-gallery">{photo?<div className="d2-hero-photo" style={{aspectRatio:photo.width&&photo.height?photo.width/photo.height:2.2978}}
       onTouchStart={e=>start.current=e.changedTouches[0]?.clientX}
       onTouchEnd={e=>{const dx=e.changedTouches[0]?.clientX-start.current;if(photos.length>1&&Math.abs(dx)>40)move(dx>0?-1:1)}}>
       <img src={photo.url} alt={photo.alt||label} onError={e=>e.currentTarget.classList.add("d2-error-img")}/>
@@ -64,7 +67,7 @@ function Price({value}){
  return <div className="d2-price"><div>
    {value.originalPrice&&<del>{value.originalPrice}</del>}
    {value.discountPercent!==null&&value.discountPercent!==undefined&&<b className="d2-percent">{value.discountPercent}%</b>}
-   <strong>{value.salePrice||"Price at source"}</strong></div>
+   <strong>{value.salePrice||"가격 미등록"}</strong></div>
    {value.localPrice&&<small>Converted to USD (local currency: {value.localPrice})</small>}
    {value.vatIncluded&&<span className="d2-tag">VAT included</span>}
  </div>;
@@ -89,11 +92,11 @@ function OptionList({detail,selected,setSelected,resolveOption}){
    pushRoute(url.pathname+url.search);
    window.dispatchEvent(new Event("unni:optionchange"));
  }
- return <Block id="d2-options"><Header sub={opts.length+" options"}>Procedure options</Header>
+ return <Block id="d2-options"><Header sub={opts.length+" options"}>가격 및 옵션</Header>
   {opts.length?<><div className="d2-options">{opts.slice(0,all?opts.length:Math.max(8,idx+1)).map((o,i)=><button key={i+"-"+o.title}
      className={"d2-option "+(idx===i?"chosen":"")} onClick={()=>choose(o,i)}>
      <span className="d2-radio">{idx===i&&<Check size={14}/>}</span>
-     <span className="d2-option-main"><small>Option {i+1}</small><b>{o.title}</b><Attributes value={o.attributes}/><Price value={o.prices}/></span>
+     <span className="d2-option-main"><small>옵션 {i+1}</small><b>{o.title}</b><Attributes value={o.attributes}/><Price value={o.prices}/></span>
   </button>)}</div>
   {opts.length>8&&<button className="d2-show-more" onClick={()=>setAll(!all)}>{all?"Show fewer":"View all "+opts.length+" options"}<ChevronDown size={17}/></button>}
   {selected&&<div className="d2-selected"><small>Selected option {idx+1}</small><strong>{selected.title}</strong><Price value={selected.prices}/></div>}</>:
@@ -106,19 +109,19 @@ function PriceObservationPanel({eventId,selectedIndex}){const [rows,setRows]=use
 function MedicalInfo({detail,recommendedExplicit=[]}){
  const s=detail.sections,fees=detail.infoRows.filter(r=>r.value);
  return <>
- {s.about?.text&&<Block id="d2-about"><Header>About the Procedure</Header><RenderBlocks section={s.about}/>
+ {s.about?.text&&<Block id="d2-about"><Header>서비스 소개</Header><RenderBlocks section={s.about}/>
     {detail.consultationRequired&&<div className="d2-consult-required"><MessageCircle size={17}/> Consultation Required</div>}</Block>}
- {s.info?.text&&<Block id="d2-info"><Header>Procedure Info</Header>
+ {s.info?.text&&<Block id="d2-info"><Header>상세 정보</Header>
     {fees.length?<div className="d2-fees">{fees.map(r=><div key={r.label}><span>{r.label}</span><b>{r.value}</b></div>)}</div>:<RenderBlocks section={s.info}/>}
-    <p className="d2-medical-disclaimer">Information here is for reference only. Details may vary based on your individual condition.</p></Block>}
- {(recommendedExplicit?.length>0||s.recommended?.text)&&<Block id="d2-recommended"><Header>Recommended to</Header>
+    <p className="d2-medical-disclaimer">저장된 정보로 실제 조건은 달라질 수 있습니다.</p></Block>}
+ {(recommendedExplicit?.length>0||s.recommended?.text)&&<Block id="d2-recommended"><Header>추천 대상</Header>
     <ul className="d2-recommend-list">{(recommendedExplicit?.length?recommendedExplicit:(detail.recommended||[])).map((x,i)=><li key={i}>{x}</li>)}</ul></Block>}
- {s.steps?.text&&<Block id="d2-steps"><Header sub={detail.duration?detail.duration+" minute(s)":null}>Procedure Steps</Header>
+ {s.steps?.text&&<Block id="d2-steps"><Header sub={detail.duration?detail.duration+" minute(s)":null}>시술 과정</Header>
     {detail.steps.length>1?<ol className="d2-steps">{detail.steps.map((x,i)=><li key={i}><span>{i+1}</span><p>{x.name}</p></li>)}</ol>:<RenderBlocks section={s.steps}/>}</Block>}
- {s.downtime?.text&&<Block id="d2-downtime"><Header>Expected Downtime</Header>
+ {s.downtime?.text&&<Block id="d2-downtime"><Header>회복기간</Header>
     {detail.downtime!==null&&<div className="d2-time"><Clock3 size={21}/>{detail.downtime} day(s)</div>}
     <RenderBlocks section={s.downtime}/></Block>}
- {s.precautions?.text&&<Block id="d2-precautions"><Header>Precautions and Side Effects</Header>
+ {s.precautions?.text&&<Block id="d2-precautions"><Header>주의사항 및 부작용</Header>
     <div className="d2-precautions"><ShieldAlert size={19}/><RenderBlocks section={s.precautions}/></div></Block>}
  </>;
 }
@@ -137,11 +140,11 @@ function MapBlock({image,address,clinicName}){
  </div>;
 }
 function ReviewBox({detail,route}){
+ if(detail.review)return <Block id="d2-reviews"><Header>가상 후기</Header><p>{detail.review}</p></Block>;
  const r=detail.stats;if(!detail.originalReviewGate&&(!r.rating||r.rating==="0.0"))return null;
- return <Block id="d2-reviews"><Header>Reviews</Header><div className="d2-review">
-   {r.rating&&<div className="d2-ratings"><Star size={18} fill="currentColor"/><b>{r.rating}</b>{r.reviews&&<span>{r.reviews} reviews</span>}</div>}
-   <p>{detail.originalReviewGate?"Log in to view all detailed reviews from real visitors.":"Public review information only."}</p>
-   <SourceLink route={route}>Reviews at source</SourceLink></div></Block>;
+ return <Block id="d2-reviews"><Header>후기</Header><div className="d2-review">
+   {r.rating&&<div className="d2-ratings"><Star size={18} fill="currentColor"/><b>{r.rating}</b>{r.reviews&&<span>{r.reviews}건의 후기</span>}</div>}
+   {!r.rating&&r.reviews&&<strong>후기 {r.reviews}건</strong>}<p>저장된 공개 후기 요약입니다. 개별 후기 본문은 제공되지 않습니다.</p></div></Block>;
 }
 // A viewport footer must not participate in a long detail article's
 // stacking/scrolling contexts. Mount it at body level, below the inquiry overlay.
@@ -165,7 +168,7 @@ function FixedDetailAction({children}){
  }),document.body);
 }
 function StuckBar({price,clinic=false,onClick}){
- return <div className="d2-sticky"><div><small>{clinic?"Clinic inquiry":"Selected option"}</small><b>{clinic?"Consultation":price||"Price at source"}</b></div>
+ return <div className="d2-sticky"><div><small>{clinic?"Clinic inquiry":"Selected option"}</small><b>{clinic?"Consultation":price||"가격 미등록"}</b></div>
    <button onClick={onClick}>{clinic?"Contact":"Consultation"} <ArrowRight size={18}/></button></div>;
 }
 function JumpBar({items}){return <nav className="d2-jumps">{items.filter(x=>x.active).map(x=><button key={x.id} onClick={()=>document.getElementById(x.id)?.scrollIntoView({behavior:"smooth",block:"start"})}>{x.name}</button>)}</nav>}
@@ -187,11 +190,11 @@ export function EventDetailV2({route,data,go,isSaved,onSave,onConsult}){
  const clinic=d.clinic||{},clinicPath=clinic.path||null;
  return <article className="d2-detail">
   <Gallery media={d.media} label={data.pageTitle}/>
-  <div className="d2-top"><span className="d2-eyebrow">PROCEDURE</span><h1>{data.pageTitle}</h1>
-   {d.stats.rating&&<div className="d2-ratings"><Star size={17} fill="currentColor"/><b>{d.stats.rating}</b>{d.stats.reviews&&<small>{d.stats.reviews} reviews</small>}</div>}
+  <div className="d2-top"><span className="d2-eyebrow">{data.label||"시술·진료"}</span><h1>{data.pageTitle}</h1>
+   {d.stats.rating&&<div className="d2-ratings"><Star size={17} fill="currentColor"/><b>{d.stats.rating}</b>{d.stats.reviews&&<small>{d.stats.reviews}건의 후기</small>}</div>}
    {selected&&<div className="d2-featured d2-featured-public">
-      <div className="d2-featured-head"><span>Option {selected.index||1}</span>
-       <button type="button" onClick={()=>{window.dispatchEvent(new Event("unni:options:expand"));document.getElementById("d2-options")?.scrollIntoView({behavior:"smooth",block:"start"})}}>View all</button>
+      <div className="d2-featured-head"><span>옵션 {selected.index||1}</span>
+       <button type="button" onClick={()=>{window.dispatchEvent(new Event("unni:options:expand"));document.getElementById("d2-options")?.scrollIntoView({behavior:"smooth",block:"start"})}}>전체보기</button>
       </div>
       <b>{selected.title}</b>
       {selected.summary&&<small className="d2-option-summary">{selected.summary}</small>}
@@ -201,29 +204,30 @@ export function EventDetailV2({route,data,go,isSaved,onSave,onConsult}){
       <div>{clinic.name&&<strong>{clinic.name}</strong>}{clinic.station&&<small><MapPin size={14}/>{clinic.station}</small>}{clinic.hasCCTV&&<span className="d2-tag">CCTV</span>}</div>
       {clinicPath&&<button onClick={()=>go(clinicPath)}><ChevronRight size={21}/></button>}
    </div>}
-   <div className="d2-actionbar"><button onClick={onSave}><Heart size={18} fill={isSaved?"#fa4374":"none"}/>{isSaved?"Saved":"Save"}</button>
-     <button onClick={()=>share(data.pageTitle)}><Share2 size={18}/> Share</button>
+   <div className="d2-actionbar"><button aria-label={data.pageTitle+" 관심등록"} aria-pressed={isSaved} onClick={onSave}><Heart size={18} fill={isSaved?"#fa4374":"none"}/>{isSaved?"저장됨":"저장"}</button>
+     <button onClick={()=>share(data.pageTitle)}><Share2 size={18}/> 공유</button>
      <SourceLink route={route}>Original</SourceLink></div>
   </div>
-  <JumpBar items={[{id:"d2-reviews",name:"Reviews",active:d.originalReviewGate},{id:"d2-about",name:"About",active:!!d.sections.about?.text},
-   {id:"d2-info",name:"Info",active:!!d.sections.info?.text},{id:"d2-options",name:"Options",active:true},
-   {id:"d2-details",name:"Details",active:d.media.detail.length>0},{id:"d2-clinic",name:"Clinic",active:!!clinic.name}]}/>
+  <JumpBar items={[{id:"d2-reviews",name:"후기",active:!!(d.originalReviewGate||d.stats.rating||d.review)},{id:"d2-about",name:"소개",active:!!d.sections.about?.text},
+   {id:"d2-info",name:"정보",active:!!d.sections.info?.text},{id:"d2-options",name:"가격·옵션",active:!!d.options.length},
+   {id:"d2-details",name:"상세",active:d.media.detail.length>0},{id:"d2-clinic",name:data.providerLabel||"병원",active:!!clinic.name}]}/>
   <ReviewBox detail={d} route={route}/>
   <MedicalInfo detail={d} recommendedExplicit={data.recommendedExplicit}/>
-  <OptionList detail={d} selected={selected} setSelected={setChosen} resolveOption={resolveOption}/>
-  <PriceObservationPanel eventId={data.id} selectedIndex={Math.max(0,Number(selected?.index||1)-1)}/>
-  {(d.sections.details?.rich?.length>0||d.media.detail.length>0)&&<Block id="d2-details"><Header>Details</Header>
+  {!!d.options.length&&<OptionList detail={d} selected={selected} setSelected={setChosen} resolveOption={resolveOption}/>}
+  {data.id&&<PriceObservationPanel eventId={data.id} selectedIndex={Math.max(0,Number(selected?.index||1)-1)}/>}
+  {(d.sections.details?.rich?.length>0||d.media.detail.length>0)&&<Block id="d2-details"><Header>상세 정보</Header>
     <div className="d2-long-images">
       {d.sections.details?.rich?.length>0&&<RenderBlocks section={d.sections.details} go={go}/>}
       {d.media.detail.filter(img=>img.url&&!richImageUrls(d.sections.details?.rich||[]).has(img.url)).map((img,i)=>
         <img key={img.url} src={img.url} loading="lazy" alt={img.alt||"Detailed procedure image "+(i+1)}
           onError={e=>e.currentTarget.classList.add("d2-error-img")}/>)}
     </div></Block>}
-  {(clinic.name||data.clinicAddress)&&<Block id="d2-clinic"><Header>Clinic</Header>
-    <div className="d2-clinic-name"><b>{clinic.name}</b>{clinicPath&&<button onClick={()=>go(clinicPath)}>Clinic details <ChevronRight size={18}/></button>}</div>
-    <MapBlock image={d.media.map} address={data.clinicAddress} clinicName={clinic.name}/></Block>}
-  {(data.events||[]).length>0&&<Block id="d2-popular"><Header>Popular Procedures</Header><div className="d2-grid">{data.events.slice(0,12).map(x=><OfferCard key={x.sourceHref} item={x} go={go}/>)}</div></Block>}
-  <FixedDetailAction><RiverConcierge className="d2-river-sticky" onClick={()=>onConsult?.({eventId:data.id,option:selected,clinic})}/></FixedDetailAction>
+  {(clinic.name||data.clinicAddress)&&<Block id="d2-clinic"><Header>{data.providerLabel||"병원"}</Header>
+    <div className="d2-clinic-name"><b>{clinic.name}</b>{clinicPath&&<button onClick={()=>go(clinicPath)}>상세보기 <ChevronRight size={18}/></button>}</div>
+    {!data.label&&<MapBlock image={d.media.map} address={data.clinicAddress} clinicName={clinic.name}/>}</Block>}
+  {(data.events||[]).length>0&&<Block id="d2-popular"><Header>관련 시술</Header><div className="d2-grid">{data.events.slice(0,12).map(x=><OfferCard key={x.sourceHref} item={x} go={go}/>)}</div></Block>}
+  {data.extra}
+  <FixedDetailAction><RiverConcierge className="d2-river-sticky hp-river-sticky" onClick={()=>onConsult?.({eventId:data.id,option:selected,clinic})}/></FixedDetailAction>
  </article>;
 }
 export function HospitalDetailV2({route,data,go,isSaved,onSave,onConsult}){
@@ -258,38 +262,36 @@ export function HospitalDetailV2({route,data,go,isSaved,onSave,onConsult}){
  const proper=candidates.filter(x=>/\bDr\.|\bDoctor\b/i.test(x.title)||!/(?:Clinic|Hospital)\b/i.test(x.title));
  const sourceDoctors=proper;
  return <article className="d2-detail d2-clinic-detail"><Gallery media={d.media} label={data.pageTitle}/>
-   <div className="d2-top"><span className="d2-eyebrow">CLINIC</span><h1>{data.pageTitle}</h1><div className="d2-ratings"><Star size={17} fill="currentColor"/>
-   <b>{score||"—"}</b>{reviews&&<small>{Number(String(reviews).replace(/,/g,"")).toLocaleString("en-US")} Reviews</small>}</div>
-   <div className="d2-actionbar"><button onClick={onSave}><Heart size={18} fill={isSaved?"#fa4374":"none"}/>{isSaved?"Saved":"Save"}</button><SourceLink route={route}/></div></div>
-   <nav className="d2-clinic-tabs" aria-label="Clinic sections">
-    {[["Clinic Info","d2-highlights"],["Procedures","d2-clinic-events"],["Reviews","d2-reviews"]].map(([label,id])=>
-      <button key={id} onClick={()=>document.getElementById(id)?.scrollIntoView({behavior:"smooth",block:"start"})}>{label}</button>)}
-   </nav>
-   {h.highlightNames?.length>0&&<Block id="d2-highlights"><Header sub={h.highlightNames.length+" highlights"}>Clinic Highlights</Header>
+   <div className="d2-top"><span className="d2-eyebrow">{data.label||"병원"}</span><h1>{data.pageTitle}</h1><div className="d2-ratings"><Star size={17} fill="currentColor"/>
+   <b>{score||"—"}</b>{reviews&&<small>{reviews}건의 후기</small>}</div>
+   <div className="d2-actionbar"><button aria-label={data.pageTitle+" 관심등록"} aria-pressed={isSaved} onClick={onSave}><Heart size={18} fill={isSaved?"#fa4374":"none"}/>{isSaved?"저장됨":"저장"}</button><SourceLink route={route}/></div></div>
+   <JumpBar items={[{id:h.highlightNames?.length?"d2-highlights":"d2-about",name:"소개",active:h.highlightNames?.length||h.about?.text},{id:"d2-doctors",name:"의료진",active:sourceDoctors.length},{id:"d2-clinic-events",name:"시술·진료",active:data.events?.length},{id:"d2-reviews",name:"후기",active:d.review||d.originalReviewGate||score},{id:"d2-related",name:"관련 정보",active:data.extra}]}/>
+   {h.highlightNames?.length>0&&<Block id="d2-highlights"><Header sub={h.highlightNames.length+" highlights"}>병원 특징</Header>
      <p className="d2-medical-disclaimer">The presence of camera-monitored operating rooms is based on clinic-provided information. The badge does not independently confirm installation or compliance.</p>
      <div className="d2-highlights">{h.highlightNames.map((x,i)=><div key={i}>
         {d.media.badges?.[i]?.url?<img className="d2-highlight-badge" src={d.media.badges[i].url} alt="" loading="lazy"/>:<span>{i+1}</span>}{x}
       </div>)}</div></Block>}
-   {h.about?.text&&<Block id="d2-about"><Header>About the Clinic</Header><RenderBlocks section={h.about}/></Block>}
-   {h.specialties?.length>0&&<Block id="d2-specialties"><Header>Specialties</Header><div className="d2-specialties">{h.specialties.map(x=><span key={x}>{x}</span>)}</div></Block>}
-   {sourceDoctors.length>0&&<Block id="d2-doctors"><Header sub={h.doctorCount?h.doctorCount+" doctors":null}>All Doctors</Header>
+   {h.about?.text&&<Block id="d2-about"><Header>소개</Header><RenderBlocks section={h.about}/></Block>}
+   {h.specialties?.length>0&&<Block id="d2-specialties"><Header>전문 분야</Header><div className="d2-specialties">{h.specialties.map(x=><span key={x}>{x}</span>)}</div></Block>}
+   {sourceDoctors.length>0&&<Block id="d2-doctors"><Header sub={h.doctorCount?h.doctorCount+" doctors":null}>의료진</Header>
      {sourceDoctors.map(x=><ClinicCard key={x.sourceHref} item={x} go={go}/>)}</Block>}
-   {(h.hours?.length>0||h.closed)&&<Block id="d2-hours"><Header>Clinic Hours</Header>
+   {(h.hours?.length>0||h.closed)&&<Block id="d2-hours"><Header>진료시간</Header>
      {h.hours?.length>0&&<div className="d2-scroll-table"><table><tbody>{h.hours.map((row,i)=><tr key={i}>{row.map((v,j)=><td key={j}>{v}</td>)}</tr>)}</tbody></table></div>}
      {h.closed&&<p className="d2-medical-disclaimer">{h.closed}</p>}</Block>}
-   {(h.address||d.media.map)&&<Block id="d2-address"><Header>Address</Header>
+   {(h.address||d.media.map)&&<Block id="d2-address"><Header>위치</Header>
      <MapBlock image={d.media.map} address={h.address} clinicName={data.pageTitle}/></Block>}
-   {data.events?.length>0&&<Block id="d2-clinic-events"><Header sub={h.procedureCount?h.procedureCount+" procedures":null}>Procedures</Header>
+   {data.events?.length>0&&<Block id="d2-clinic-events"><Header sub={h.procedureCount?h.procedureCount+" procedures":null}>시술·진료</Header>
      <div className="d2-grid">{data.events.map(x=><OfferCard item={x} go={go} key={x.sourceHref}/>)}</div></Block>}
    <ReviewBox detail={d} route={route}/>
-   <FixedDetailAction><RiverConcierge className="d2-river-sticky" onClick={()=>onConsult?.({clinic:{id:data.id,name:data.pageTitle}})}/></FixedDetailAction>
+   {data.extra}
+  <FixedDetailAction><RiverConcierge className="d2-river-sticky hp-river-sticky" onClick={()=>onConsult?.({clinic:{id:data.id,name:data.pageTitle}})}/></FixedDetailAction>
  </article>;
 }
 export function DoctorDetailV2({route,data,go,onConsult}){
  const d=data.detail;
  const facts=usePublicCatalog("doctors",data.id);
  const reviews=d.stats.reviews||facts?.public_attributes?.reviews||"";
- const reviewsText=reviews?Number(String(reviews).replace(/,/g,"")).toLocaleString("en-US"):"";
+ const reviewsText=reviews?reviews:"";
  const clinicId=facts?.original_hospital_id||data.hospitals?.[0]?.id||null;
  const clinicPath=clinicId?"/hospitals/"+clinicId:(data.hospitals?.[0]?.path||"/hospitals");
  const clinicName=data.hospitals?.find(x=>String(x.id)===String(clinicId))?.title||
@@ -297,45 +299,36 @@ export function DoctorDetailV2({route,data,go,onConsult}){
  const portrait=d.media.all?.find(x=>String(x.alt||"").toLowerCase().includes(data.pageTitle.split(" ")[0].toLowerCase()))||
    d.media.hero;
  return <article className="d2-detail d2-doctor-detail">
-  <nav className="d2-doctor-breadcrumb" aria-label="Doctor breadcrumb">
-   <button onClick={()=>go("/hospitals")}>Clinic</button><ChevronRight size={14}/>
+  {data.label&&<><Gallery media={d.media} label={data.pageTitle}/><div className="d2-top"><span className="d2-eyebrow">{data.label}</span></div></>}
+  {!data.label&&data.hospitals?.length>0&&<nav className="d2-doctor-breadcrumb" aria-label="Doctor breadcrumb">
+   <button onClick={()=>go("/hospitals")}>병원</button><ChevronRight size={14}/>
    <button onClick={()=>go(clinicPath)}>{clinicName}</button><ChevronRight size={14}/>
-   <span>About this Doctor</span>
-  </nav>
+   <span>의료진 소개</span>
+  </nav>}
   <section className="d2-doctor-identity">
-   <div className="d2-doctor-portrait">{portrait?.url?<img src={portrait.url} alt={data.pageTitle} loading="eager"/>:null}</div>
+   {portrait?.url&&<div className="d2-doctor-portrait"><img src={portrait.url} alt={data.pageTitle} loading="eager"/></div>}
    <div className="d2-doctor-id-content"><h1>{data.pageTitle}</h1>
     {clinicId&&<button onClick={()=>go(clinicPath)}>{clinicName}</button>}
     {reviewsText&&<div className="d2-doctor-count">Reviews <strong>{reviewsText}</strong></div>}
     {data.doctorSpecialties?.length>0&&<div className="d2-doctor-categories">{data.doctorSpecialties.join(", ")}</div>}
    </div>
   </section>
-  <Block id="d2-doctor-reviews">
-   <Header>Reviews {reviewsText}</Header>
-   <div className="d2-doctor-review-notice">
-     {data.reviewLoginImage&&<img className="d2-source-review-illustration"
-       src={data.reviewLoginImage||undefined}
-       alt="Original UNNI review access illustration" loading="lazy"/>}
-     <p>Log in to view all detailed reviews<br/>from real visitors</p>
-     <a className="d2-source-review-login" href={"https://unni.app/us/doctors/"+encodeURIComponent(data.id)}
-       target="_blank" rel="noopener noreferrer" title="Sign in on the official UNNI website">
-       Sign in in 3 seconds
-     </a>
-   </div>
-  </Block>
-  {data.sections.filter(x=>/experience|background|special/i.test(x.title)).map((s,i)=>
-   <Block key={i}><Header>{s.title}</Header><p className="d2-para">{s.description}</p></Block>)}
-  {data.hospitals?.length>0&&<Block><Header>Works at</Header>{data.hospitals.map(x=><ClinicCard item={x} go={go} key={x.sourceHref}/>)}</Block>}
+  <JumpBar items={[{id:"d2-about",name:"소개",active:data.sections.length},{id:"d2-reviews",name:"후기",active:reviewsText||d.review||d.stats.rating},{id:"d2-related",name:"관련 정보",active:data.extra}]}/>
+  <ReviewBox detail={{...d,stats:{...d.stats,reviews},originalReviewGate:!!reviews}} route={route}/>
+  {data.sections.filter(x=>data.label||/experience|background|special/i.test(x.title)).map((s,i)=>
+   <Block id={i===0?"d2-about":undefined} key={i}><Header>{s.title}</Header><p className="d2-para">{s.description}</p></Block>)}
+  {data.hospitals?.length>0&&<Block><Header>소속 기관</Header>{data.hospitals.map(x=><ClinicCard item={x} go={go} key={x.sourceHref}/>)}</Block>}
   <Block><SourceLink route={route}>Doctor at source</SourceLink></Block>
-  <FixedDetailAction><RiverConcierge className="d2-river-sticky" onClick={()=>onConsult?.({doctor:{id:data.id,name:data.pageTitle},clinic:{id:clinicId,name:clinicName}})}/></FixedDetailAction>
+  {data.extra}
+  <FixedDetailAction><RiverConcierge className="d2-river-sticky hp-river-sticky" onClick={()=>onConsult?.({doctor:{id:data.id,name:data.pageTitle},clinic:{id:clinicId,name:clinicName}})}/></FixedDetailAction>
  </article>;
 }
 export function ArticleDetailV2({route,data,go}){
  const d=data.detail,rich=d.articleRich||[];
  return <article className="d2-detail">
-   <div className="d2-top"><span className="d2-eyebrow">BEAUTY COLUMN</span><h1>{data.pageTitle}</h1></div>
+   <div className="d2-top"><span className="d2-eyebrow">건강 칼럼</span><h1>{data.pageTitle}</h1></div>
    {rich.length?<Block id="d2-article-body"><RenderBlocks section={{text:data.summary,rich}} go={go}/></Block>:
-     data.sections.filter(x=>x.description).map((s,i)=><Block key={i}><Header>{s.title}</Header><p className="d2-para">{s.description}</p></Block>)}
+     data.sections.filter(x=>x.description).map((s,i)=><Block id={i===0?"d2-about":undefined} key={i}><Header>{s.title}</Header><p className="d2-para">{s.description}</p></Block>)}
    <Block><SourceLink route={route}>Complete original article</SourceLink></Block>
  </article>;
 }

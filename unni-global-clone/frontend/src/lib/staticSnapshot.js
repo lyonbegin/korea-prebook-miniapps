@@ -13,7 +13,7 @@ const bare=p=>String(p||"").split("?")[0];
 function matches(item,q){const words=norm(q).split(" ").filter(Boolean);const hay=norm([item.title,item.summary,item.categories?.join(" ")].join(" "));return words.every(w=>hay.includes(w));}
 export async function loadSnapshotRoute(route){
  const c=await catalog(),path=bare(route),p=new URLSearchParams(route.split("?")[1]||"");
- if(path==="/medical")return {medical:await medicalIndex(),icons:c.home.homeCategoryIcons};
+ if(path==="/medical"||path.startsWith("/care/"))return {medical:await medicalIndex(),icons:c.home.homeCategoryIcons};
  if(path==="/category/medical"||path==="/medical-home")return {...c.home,articles:c.articles,taxonomy:c.taxonomy,snapshotAt:c.observedAt};
  if(path==="/"||path==="/platform/search"||path.startsWith("/category/"))return {...c.home,events:c.events,hospitals:c.hospitals,doctors:c.doctors||[],articles:c.articles,snapshotAt:c.observedAt};
  if(path==="/district-filter")return {...c.district,snapshotAt:c.observedAt};
@@ -34,6 +34,13 @@ export async function loadSnapshotRoute(route){
      return {id:item.id,pageTitle:item.title,detailKind:"doctors",snapshotAt:c.observedAt,
        detail:{stats:{reviews:a.reviewCount,rating:a.rating},media:{hero:item.image?{url:item.image}:null}},
        hospitals:clinic?[clinic]:[],sections:[{title:"Specialty",description:[a.jobTitle,a.medicalSpecialty].filter(Boolean).join(" · ")}].filter(x=>x.description)};
+   }
+   if(item&&/^(hospital|event)/.test(item.type)){
+     const index=await medicalIndex(),doctor=String(item.id).startsWith("mdt-");
+     const type=doctor?"doctor":path.startsWith("/events/")?"service":"clinic";
+     const id=doctor?item.id.slice(4):String(item.id);
+     if(index[{clinic:"clinics",service:"services",doctor:"providers"}[type]].some(x=>String(x.id)===id))
+       return {medical:index,selection:new URLSearchParams({type,id}),icons:c.home.homeCategoryIcons};
    }
    if(item)return {pageTitle:item.title,snapshotItem:item,snapshotAt:c.observedAt};
    throw Error("This public detail has not been saved yet.");

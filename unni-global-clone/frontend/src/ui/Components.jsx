@@ -2,7 +2,7 @@ import React,{useEffect,useState} from "react";
 import {ArrowRight,Building2,ChevronDown,ChevronLeft,ChevronRight,ExternalLink,Heart,MapPin,MessageCircle,Search,Share2,Star,Stethoscope,X} from "lucide-react";
 import {ORIGIN,CATEGORIES,CATEGORY_IDS,SORTS,shorten} from "../lib/sourceModel";
 export const urlAt=route=>ORIGIN+"/us"+(route==="/ "?"":route==="/"? "":route);
-export function SourceLink({route,children,className=""}){return <a href={urlAt(route)} className={className} target="_blank" rel="noopener noreferrer">{children||"View at source"} <ExternalLink size={14}/></a>;}
+export function SourceLink(){return null;}
 export function OfferCard({item,go}){return <button type="button" className="offer-card" onClick={()=>go(item.path)}>
   <div className="offer-media">{item.image?<img src={item.image} alt="" loading="lazy"/>:<div className="no-photo">Image unavailable</div>}</div>
   <div className="offer-info"><span className="offer-subtitle">{shorten(item.summary,64)}</span><strong className="offer-title">{item.title}</strong>
@@ -48,3 +48,4 @@ export function FilterSheet({open,onClose,sort,setSort,city,setCity,minPrice,set
  <div className="modal-actions"><button onClick={()=>{setSort("");setCity("All");setMinPrice("");setMaxPrice("")}}>Reset</button><button className="primary" onClick={onApply}>Apply filters</button></div>
  </section></div>;}
 export function SourceFooter(){return <footer className="source-footer">Independent technical UI preview using available public information. Not affiliated with UNNI. Third-party images, brands, and copyrighted content require authorization for commercial reuse.</footer>;}
+

@@ -5,7 +5,7 @@ import {ArrowLeft,ChevronRight,ExternalLink,Heart,MapPin,Search,Share2,SlidersHo
 import {CATEGORY_GROUPS,getCategory,matchesRegion,serviceType} from "../lib/categoryConfig";
 import {aiRoute,categoryImage,contextFrom} from "../lib/platformContext";
 import {isLiked,saveComparison,toggleLike,trackRecent} from "../lib/platformStore";
-import {Gallery,Block,Header,Price,JumpBar,FixedDetailAction,share} from "./DetailV2";
+import {Block,Header,Price,EventDetailV2,HospitalDetailV2,DoctorDetailV2} from "./DetailV2";
 import CategoryIcon from "./CategoryIcon";
 import RiverConcierge from "./RiverConcierge";
 import {PromoCarousel} from "./HitelHome";
@@ -95,40 +95,33 @@ function ExampleDetail({item,config,go}){
   const others=group.filter(x=>x.id!==service.id).slice(0,3);
   const [saved,setSaved]=useState(()=>isLiked(item.path));
   const provider=item.kind==="provider",expert=item.kind==="expert";
-  const tabs=[["reviews","후기",item.review],["about","소개",true],["info","이용 조건",true],["options","가격 비교",true],["clinic",config.provider,true]];
-  return <article className={"d2-detail hitel-service-detail"+(provider?" d2-clinic-detail":expert?" d2-doctor-detail":"")}>
-    <Gallery media={{gallery:[{url:item.image,alt:config.name+" 대표 이미지",width:16,height:9}]}} label={item.title}/>
-    <div className="d2-top">
-      <span className="d2-eyebrow">{config.name} · 가상 예시</span><h1>{item.title}</h1>
-      <div className="d2-featured d2-featured-public">
-        <div className="d2-featured-head"><span>{item.unit}</span><button onClick={()=>document.getElementById("d2-options")?.scrollIntoView()}>가격 비교</button></div>
-        <b>{service.title}</b><small className="d2-option-summary">{item.address} · {item.when}</small><Price value={{salePrice:item.price}}/>
-      </div>
-      <div className="d2-clinic-summary"><div><strong>{service.providerName}</strong><small><MapPin size={14}/>{item.address}</small></div>
-        <button aria-label={provider?"서비스 보기":config.provider+" 상세"} onClick={()=>go(provider?service.path:item.providerPath)}><ChevronRight size={21}/></button>
-      </div>
-      <div className="d2-actionbar"><button aria-label={item.title+" 관심등록"} aria-pressed={saved} onClick={()=>setSaved(toggleLike(item))}><Heart size={18} fill={saved?"#fa4374":"none"}/>{saved?"저장됨":"저장"}</button>
-        <button onClick={()=>share(item.title)}><Share2 size={18}/>공유</button></div>
-    </div>
-    <JumpBar items={tabs.map(([id,name,active])=>({id:"d2-"+id,name,active}))}/>
-    {item.review&&<Block id="d2-reviews"><Header>가상 후기</Header><div className="d2-review"><p>{item.review}</p></div></Block>}
-    <Block id="d2-about"><Header>{expert?config.expert:provider?config.provider:config.offering} 소개</Header><div className="d2-rich"><p>{item.body}</p></div></Block>
-    <Block id="d2-info"><Header>{config.id==="jobs"?"근무 조건":"이용 조건"}</Header><div className="d2-fees">{Object.entries(item.fields).map(([k,v])=><div key={k}><span>{k}</span><b>{v}</b></div>)}</div><DataNote/></Block>
-    <Block id="d2-options"><Header>지역별 가격과 조건</Header>
+  const extra=<div id="d2-related">
+    {expert&&<Block><LikeButton item={item}/></Block>}
+    {(expert||provider)&&<Block><Header>이용 조건</Header><div className="d2-fees">{Object.entries(item.fields).map(([k,v])=><div key={k}><span>{k}</span><b>{v}</b></div>)}</div></Block>}
+    <Block id="d2-compare"><Header>지역별 가격과 조건</Header>
+
       <div className="d2-options">{[service,...others].map(x=><button key={x.path} className={"d2-option"+(service===x?" chosen":"")} onClick={()=>go(x.path)}>
         <span className="d2-option-main"><small>{x.address} · {x.when}</small><b>{x.providerName}</b><Price value={{salePrice:x.price}}/></span>
       </button>)}</div>
       <button className="demo-link" onClick={()=>go("/category/"+config.id+"/compare?items="+[service,...others.slice(0,2)].map(x=>x.id).join(","))}>세 곳의 조건 비교하기<ChevronRight/></button>
     </Block>
-    <Block id="d2-clinic"><Header>{config.provider} 정보</Header>
-      {!provider&&<button className="demo-link" onClick={()=>go(item.providerPath)}>{service.providerName}<ChevronRight/></button>}
+    <Block><Header>{config.provider} 정보</Header>
+      {expert&&<button className="demo-link" onClick={()=>go(item.providerPath)}>{service.providerName}<ChevronRight/></button>}
       {!expert&&item.expertName&&<button className="demo-link" onClick={()=>go(item.expertPath)}>{service.expertName}<ChevronRight/></button>}
       {item.kind!=="service"&&<button className="demo-link" onClick={()=>go(service.path)}>{service.title}<strong>{service.price} ›</strong></button>}
       {["shops","food","cleaning","childcare","eldercare"].includes(config.id)&&<button className="demo-link" onClick={()=>go("/category/jobs/list?tab=services&sub="+({shops:8,food:9,cleaning:10,childcare:12,eldercare:12}[config.id]))}>관련 일자리 찾기<ChevronRight/></button>}
       <button className="demo-link" onClick={()=>go("/category/"+config.id+"/list?tab=services&sub="+item.typeIndex)}>{item.sub} 전체보기<ChevronRight/></button>
     </Block>
-    <FixedDetailAction><RiverConcierge className="d2-river-sticky hp-river-sticky" onClick={()=>go(aiRoute(contextFrom(config,service,{source:item.path})))}/></FixedDetailAction>
-  </article>;
+  </div>;
+  const Screen=expert?DoctorDetailV2:provider?HospitalDetailV2:EventDetailV2;
+  const about={text:item.body},detail={
+    stats:{},review:item.review,media:{gallery:[{url:item.image,width:16,height:9}],detail:[]},
+    clinic:{name:service.providerName,path:item.providerPath,station:item.address},hospital:{about},
+    sections:{about,info:{text:item.unit||"조건"}},infoRows:Object.entries(item.fields).map(([label,value])=>({label,value})),
+    options:[{index:1,title:service.title,summary:item.unit+" · "+item.when,prices:{salePrice:item.price}}],initialOptionIndex:0
+  };
+  const data={pageTitle:item.title,label:config.name+" · 가상 예시",providerLabel:config.provider,detail,extra,sections:[{title:config.expert+" 소개",description:item.body}]};
+  return <Screen data={data} go={go} route={item.path} isSaved={saved} onSave={()=>setSaved(toggleLike(item))} onConsult={()=>go(aiRoute(contextFrom(config,service,{source:item.path})))}/>;
 }
 function ServiceDetail({config,data,go,route}){
   const key=pathOf(route).split("/").pop(),found=findItem(config,data,"service",key),item=found||{...serviceType(config,Number(key)||0),image:categoryImage(config.id)},[version,setVersion]=useState(0),[shared,setShared]=useState(false),[selected,setSelected]=useState(0);

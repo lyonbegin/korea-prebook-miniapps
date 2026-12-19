@@ -29,11 +29,8 @@
 .hitel .demo-desktop button:first-child{color:#dc4721}
 .hitel .hp-compare-table th small{display:block;margin-top:5px;color:#717780}
 @media(max-width:400px){.hitel .demo-river{font-size:13px}}
-.care-hub,.care-frame{font-family:Pretendard,sans-serif;color:#21252b}
-.care-frame{max-width:760px;margin:auto;background:#fff}
-.care-frame iframe{width:100%;height:calc(100dvh - 148px);border:0;display:block}
+.care-hub{font-family:Pretendard,sans-serif;color:#21252b}
 .care-links,.care-grid{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:12px 0}
-.care-frame .care-links{padding:14px}
 .care-links a,.care-links button,.care-grid button{background:none;border:0;color:inherit;font:inherit;font-weight:650;font-size:14px;cursor:pointer}
 .care-grid{display:grid;grid-template-columns:repeat(6,1fr)}
 .care-grid button{display:flex;align-items:center;justify-content:center;gap:7px;border-radius:13px;background:#f5f7fa;padding:15px 3px}
@@ -43,3 +40,18 @@
 .care-hub details{border-top:1px solid #edf0f2;padding:13px 0;font-size:14px}
 .care-hub summary{cursor:pointer;font-weight:600}
 @media(max-width:780px){.care-grid{grid-template-columns:repeat(3,1fr)}.care-links button{font-size:13px}.care-links{gap:4px}}
+.hitel .care-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:15px 4px;padding:18px 0}
+.hitel .care-fields button{font-size:13px;white-space:nowrap;display:flex;align-items:center;flex-direction:column;gap:6px}
+.hitel .care-fields .source-category-icon{display:grid;place-items:center}
+.hitel .d2-detail,.hitel .care-directory{min-width:0;overflow-wrap:anywhere}
+.care-directory .d2-scroll-table{overflow-x:auto;margin:16px 0}
+.care-directory th,.care-directory td{padding:10px;border-bottom:1px solid #eee;white-space:nowrap;font-size:14px}
+.care-directory th{background:#fff5ee}
+@media(max-width:749px){
+ .d2-river-sticky,.hitel .hp-river-sticky{bottom:calc(66px + env(safe-area-inset-bottom) + var(--unni-physical-bottom,0px))!important}
+ .hitel .d2-detail{padding-bottom:180px}
+}
+.care-directory .care-topics{display:flex;flex-wrap:wrap;gap:8px;padding:14px 0}
+.care-directory .hh-row{text-align:left;gap:12px;line-height:1.5}
+.care-directory .hh-row svg{flex-shrink:0}
+.hitel .d2-detail .demo-link{white-space:normal;text-align:left}
