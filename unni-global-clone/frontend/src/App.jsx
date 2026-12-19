@@ -1,3 +1,4 @@
+import HitelHome from "./ui/HitelHome";
 import React,{useCallback,useEffect,useState} from "react";
 import {ArrowLeft,Heart,Home,MapPin,Menu,Search,Stethoscope,UserRound,X,ChevronRight} from "lucide-react";
 import {readRoute,pushRoute} from "./lib/navigation";
@@ -40,7 +41,11 @@ function FactualDetail({data,route,onBack}){
 }
 function IconButton({label,onClick,children}){return <button type="button" className="icon-button" aria-label={label} onClick={onClick}>{children}</button>;}
 export default function App(){
- const[route,go]=useNavigation(),{data,loading,error,refresh}=useSource(route);
+ const [route,go]=useNavigation();
+ return route.split("?")[0]==="/" ? <HitelHome/> : <Catalog route={route} go={go}/>;
+}
+function Catalog({route,go}){
+ const {data,loading,error,refresh}=useSource(route);
  const[selectionRoute,setSelectionRoute]=useState(fullRoute);
  useEffect(()=>setSelectionRoute(route),[route]);
  useEffect(()=>{const sync=()=>setSelectionRoute(fullRoute());window.addEventListener("unni:optionchange",sync);return()=>window.removeEventListener("unni:optionchange",sync)},[]);
