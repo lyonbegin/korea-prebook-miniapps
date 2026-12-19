@@ -11,7 +11,7 @@ const bare=p=>String(p||"").split("?")[0];
 function matches(item,q){const words=norm(q).split(" ").filter(Boolean);const hay=norm([item.title,item.summary,item.categories?.join(" ")].join(" "));return words.every(w=>hay.includes(w));}
 export async function loadSnapshotRoute(route){
  const c=await catalog(),path=bare(route),p=new URLSearchParams(route.split("?")[1]||"");
- if(path==="/")return {...c.home,snapshotAt:c.observedAt};
+ if(path==="/"||path==="/platform/search"||path.startsWith("/category/"))return {...c.home,events:c.events,hospitals:c.hospitals,doctors:c.doctors||[],articles:c.articles,snapshotAt:c.observedAt};
  if(path==="/district-filter")return {...c.district,snapshotAt:c.observedAt};
  if(/^\/(events|hospitals|doctors|contents)\/[^/]+$/.test(path)){
    const file=c.details[path];

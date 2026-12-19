@@ -1,0 +1,14 @@
+{
+  "name": "HITEL 생활 서비스",
+  "short_name": "HITEL",
+  "description": "24개 생활 서비스 카테고리 통합 탐색",
+  "lang": "ko",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#fa5a33",
+  "icons": [
+    {"src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}

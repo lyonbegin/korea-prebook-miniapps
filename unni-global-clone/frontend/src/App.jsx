@@ -6,6 +6,7 @@ import {SourceLink} from "./ui/Components";
 import {SourceFooter,ErrorState,EmptyState} from "./ui/Components";
 import {InquiryPanel,InquiriesScreen} from "./ui/InquiryPanel";
 import {DistrictFilterScreen} from "./ui/DistrictFilter";
+import PlatformShell from "./ui/PlatformShell";
 import {HomeScreen,SearchScreen,SearchResultsScreen,ListingScreen,EventScreen,HospitalScreen,DoctorScreen,ArticleScreen,SavedScreen,AccessLimitedScreen} from "./ui/Screens";
 
 const SAVED_KEY="unni_clone_saved_pages_v2";
@@ -41,8 +42,8 @@ function FactualDetail({data,route,onBack}){
    : <SourceLink route={route}>Official details (external)</SourceLink>}</section>;
 }
 function IconButton({label,onClick,children}){return <button type="button" className="icon-button" aria-label={label} onClick={onClick}>{children}</button>;}
-export default function App(){
- const[route,go]=useNavigation(),{data,loading,error,refresh}=useSource(route);
+function Catalog({route,go}){
+ const{data,loading,error,refresh}=useSource(route);
  const[selectionRoute,setSelectionRoute]=useState(fullRoute);
  useEffect(()=>setSelectionRoute(route),[route]);
  useEffect(()=>{const sync=()=>setSelectionRoute(fullRoute());window.addEventListener("unni:optionchange",sync);return()=>window.removeEventListener("unni:optionchange",sync)},[]);
@@ -134,4 +135,11 @@ export default function App(){
   <SourceFooter/>
   <InquiryPanel open={dialog} onClose={()=>setDialog(false)} selection={consultSelection} title={title} route={route}/>
  </div></div>;
+}
+
+
+export default function App(){
+ const[route,go]=useNavigation(),path=route.split("?")[0];
+ const platform=path==="/"||path==="/my"||path==="/platform/search"||path.startsWith("/category/");
+ return platform?<PlatformShell route={route} go={go}/>:<Catalog route={route} go={go}/>;
 }
