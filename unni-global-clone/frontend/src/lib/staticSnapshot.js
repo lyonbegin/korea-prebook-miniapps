@@ -1,7 +1,7 @@
 const root=import.meta.env.BASE_URL+"snapshot/";
 export const snapshotAsset=name=>root+"media/"+name;
 export async function readPriceHistory(id){const c=await catalog();return c.priceHistory?.[id]||[];}
-let pending;
+let pending,medical;
 async function json(file){const r=await fetch(root+file,{credentials:"omit"});if(!r.ok)throw Error("Saved catalog unavailable ("+r.status+")");const text=await r.text();
  // The stored media paths are relative to the shared GitHub Pages site.
  return JSON.parse(text.replaceAll("/korea-prebook-miniapps/unni/snapshot/media/",root+"media/"));}
@@ -11,6 +11,10 @@ const bare=p=>String(p||"").split("?")[0];
 function matches(item,q){const words=norm(q).split(" ").filter(Boolean);const hay=norm([item.title,item.summary,item.categories?.join(" ")].join(" "));return words.every(w=>hay.includes(w));}
 export async function loadSnapshotRoute(route){
  const c=await catalog(),path=bare(route),p=new URLSearchParams(route.split("?")[1]||"");
+ if(path==="/medical"){
+   medical??=json("medical.json").catch(e=>{medical=null;throw e});
+   return {medical:await medical,icons:c.home.homeCategoryIcons};
+ }
  if(path==="/")return {...c.home,snapshotAt:c.observedAt};
  if(path==="/district-filter")return {...c.district,snapshotAt:c.observedAt};
  if(/^\/(events|hospitals|doctors|contents)\/[^/]+$/.test(path)){

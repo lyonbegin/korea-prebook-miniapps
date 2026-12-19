@@ -1,3 +1,4 @@
+import {MedicalScreen} from "./ui/MedicalScreen";
 import React,{useCallback,useEffect,useState} from "react";
 import {ArrowLeft,Home,Menu,Search,Sparkles,UserRound,X,ChevronRight} from "lucide-react";
 import {readRoute,pushRoute} from "./lib/navigation";
@@ -106,6 +107,7 @@ export default function App(){
     :route==="/inquiries"?<InquiriesScreen/>
     :loading?<div className="loading-screen"><div className="loading-wheel"/><strong>Loading procedures…</strong><small>Reading saved catalog from GitHub Pages</small></div>
     :error?<ErrorState error={error} refresh={refresh} route={route}/>
+    :data?.medical?<MedicalScreen key={route} data={data} go={go} params={parsedQuery}/>
     :data&&route==="/"?<HomeScreen data={data} go={go}/>
     :data&&route.startsWith("/district-filter")?<DistrictFilterScreen route={route} data={data} go={go}/>
     :data&&route.startsWith("/search?")?<SearchResultsScreen route={route} data={data} go={go}/>

@@ -59,9 +59,9 @@ export function HomeScreen({data,go}){
  return <>
   <div className="hero-search source-search"><button onClick={()=>go("/search")}><Search size={20}/>Search by procedure, clinic, or concern</button></div>
   <div className="category-scroll" aria-label="서비스 분야">
-    {SERVICE_GROUPS.map(name=><button key={name} className={group===name?"active":""} aria-pressed={group===name} onClick={()=>setGroup(name)}>{name}</button>)}
+    {SERVICE_GROUPS.map(name=><button key={name} className={group===name?"active":""} aria-pressed={group===name} onClick={()=>name==="의료·건강"?go("/medical"):setGroup(name)}>{name}</button>)}
   </div>
-  {group!=="의료·건강"&&<div className="listing-heading"><small>{group} · 등록된 자료가 없습니다.</small><button onClick={()=>setGroup("의료·건강")}>의료·건강 보기</button></div>}
+  {group!=="의료·건강"&&<div className="listing-heading"><small>{group} · 등록된 자료가 없습니다.</small><button onClick={()=>go("/medical")}>의료·건강 보기</button></div>}
   {group==="의료·건강"&&<>
   <PublicBreachNotice/>
   <div className="source-category-strip" aria-label="Browse source categories">{CATEGORIES.map((name,i)=><button key={name} onClick={()=>go("/search?category="+encodeURIComponent(name))}><span className="source-category-icon">{data?.homeCategoryIcons?.[name]?<img src={data.homeCategoryIcons[name]} alt="" loading="lazy"/>:GLYPHS[i]}</span>{name}</button>)}</div>
