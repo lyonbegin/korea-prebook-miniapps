@@ -1,7 +1,7 @@
 name: UNNI mobile UI — GitHub Pages
 on:
   push:
-    branches: [feature/unni-github-pages-20261126]
+    branches: [feature/unni-github-pages-20261126, feature/hitel-home-20261219]
   workflow_dispatch:
 permissions:
   contents: write
