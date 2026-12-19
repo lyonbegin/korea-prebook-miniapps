@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "predev": "node scripts/prepare-catalog.mjs",
+    "prebuild": "node scripts/prepare-catalog.mjs",
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
     "start": "vite preview --host 0.0.0.0 --port ${PORT:-4173}"
@@ -13,7 +15,6 @@
     "vite": "^5.4.20",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "pretendard": "1.3.9",
     "lucide-react": "^0.468.0"
   }
 }

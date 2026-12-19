@@ -2,8 +2,10 @@ const root=import.meta.env.BASE_URL+"snapshot/";
 export const snapshotAsset=name=>root+"media/"+name;
 export async function readPriceHistory(id){const c=await catalog();return c.priceHistory?.[id]||[];}
 let pending;
-async function json(file){const r=await fetch(root+file,{credentials:"omit"});if(!r.ok)throw Error("Saved catalog unavailable ("+r.status+")");return r.json();}
-const catalog=()=>pending||(pending=json("catalog.json").catch(e=>{pending=null;throw e}));
+async function json(file){const r=await fetch(root+file,{credentials:"omit"});if(!r.ok)throw Error("Saved catalog unavailable ("+r.status+")");const text=await r.text();
+ // The stored media paths are relative to the shared GitHub Pages site.
+ return JSON.parse(text.replaceAll("/korea-prebook-miniapps/unni/snapshot/media/",root+"media/"));}
+const catalog=()=>pending||(pending=json("integrated.json").catch(e=>{pending=null;throw e}));
 const norm=s=>String(s||"").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
 const bare=p=>String(p||"").split("?")[0];
 function matches(item,q){const words=norm(q).split(" ").filter(Boolean);const hay=norm([item.title,item.summary,item.categories?.join(" ")].join(" "));return words.every(w=>hay.includes(w));}
@@ -33,5 +35,5 @@ export async function loadSnapshotRoute(route){
  const byArea=x=>!districts.length||districts.some(d=>norm(x.title+" "+x.summary).includes(d));
  const eventItems=category?category.map(k=>c.items[k]).filter(Boolean):c.events.filter(x=>matches(x,query));
  return {pageTitle:query||"Saved public catalog",count:null,
- events:eventItems.filter(byArea),hospitals:c.hospitals.filter(x=>matches(x,query)&&byArea(x)),articles:c.articles.filter(x=>matches(x,query)),doctors:[],snapshotAt:c.observedAt};
+ events:eventItems.filter(byArea),hospitals:c.hospitals.filter(x=>(!p.get("kind")||x.id.startsWith(p.get("kind")+"-"))&&matches(x,query)&&byArea(x)),articles:c.articles.filter(x=>matches(x,query)),doctors:[],snapshotAt:c.observedAt};
 }
