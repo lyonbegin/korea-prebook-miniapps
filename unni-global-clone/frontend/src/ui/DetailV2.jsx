@@ -4,16 +4,24 @@ import {createPortal} from "react-dom";
 import {ArrowRight,Check,ChevronDown,ChevronLeft,ChevronRight,Clock3,ExternalLink,Heart,MapPin,Maximize2,MessageCircle,Navigation,Share2,ShieldAlert,Star,X} from "lucide-react";
 import {SourceLink,OfferCard,ClinicCard} from "./Components";
 import RiverConcierge from "./RiverConcierge";
-import {readPriceHistory} from "../lib/staticSnapshot";
+import {publicFacts,readPriceHistory} from "../lib/staticSnapshot";
 import "../detail-v2.css";
-function usePublicCatalog(){return null;}
+function usePublicCatalog(kind,id){
+ const [value,setValue]=useState(null);
+ useEffect(()=>{let active=true;setValue(null);
+   if(id)publicFacts().then(all=>{if(active)setValue(all[kind]?.[id]||null)}).catch(()=>{});
+   return ()=>{active=false};
+ },[kind,id]);
+ return value;
+}
+export {Gallery,Header,Block,Price,JumpBar,FixedDetailAction,share};
 function Header({children,sub}){return <div className="d2-heading"><h2>{children}</h2>{sub&&<small>{sub}</small>}</div>}
 function Block({id,children}){return <section id={id} className="d2-block">{children}</section>}
 function RichNode({node,go,omitImages=false}){
  if(!node)return null;
  if(Object.prototype.hasOwnProperty.call(node,"text"))return node.text;
  const tag=node.tag;
- if(tag==="img"&&omitImages)return null;
+ if(tag==="img"&&(omitImages||!node.src))return null;
  if(!["div","section","article","p","span","br","strong","b","em","i","small","h3","h4","h5","ul","ol","li","table","tbody","thead","tr","th","td","blockquote","dl","dt","dd","a","img"].includes(tag))return null;
  const props={};
  if(tag==="img"){props.src=node.src;props.alt=node.alt||"";props.loading="lazy";if(node.width>0&&node.height>0)props.style={aspectRatio:node.width+"/"+node.height};}
@@ -207,7 +215,7 @@ export function EventDetailV2({route,data,go,isSaved,onSave,onConsult}){
   {(d.sections.details?.rich?.length>0||d.media.detail.length>0)&&<Block id="d2-details"><Header>Details</Header>
     <div className="d2-long-images">
       {d.sections.details?.rich?.length>0&&<RenderBlocks section={d.sections.details} go={go}/>}
-      {d.media.detail.filter(img=>!richImageUrls(d.sections.details?.rich||[]).has(img.url)).map((img,i)=>
+      {d.media.detail.filter(img=>img.url&&!richImageUrls(d.sections.details?.rich||[]).has(img.url)).map((img,i)=>
         <img key={img.url} src={img.url} loading="lazy" alt={img.alt||"Detailed procedure image "+(i+1)}
           onError={e=>e.currentTarget.classList.add("d2-error-img")}/>)}
     </div></Block>}
@@ -248,7 +256,7 @@ export function HospitalDetailV2({route,data,go,isSaved,onSave,onConsult}){
  // link separately. Show only source-identified clinicians, never a clinic
  // masquerading as the doctor.
  const proper=candidates.filter(x=>/\bDr\.|\bDoctor\b/i.test(x.title)||!/(?:Clinic|Hospital)\b/i.test(x.title));
- const sourceDoctors=proper.slice(0,h.doctorCount||undefined);
+ const sourceDoctors=proper;
  return <article className="d2-detail d2-clinic-detail"><Gallery media={d.media} label={data.pageTitle}/>
    <div className="d2-top"><span className="d2-eyebrow">CLINIC</span><h1>{data.pageTitle}</h1><div className="d2-ratings"><Star size={17} fill="currentColor"/>
    <b>{score||"—"}</b>{reviews&&<small>{Number(String(reviews).replace(/,/g,"")).toLocaleString("en-US")} Reviews</small>}</div>
@@ -297,7 +305,7 @@ export function DoctorDetailV2({route,data,go,onConsult}){
   <section className="d2-doctor-identity">
    <div className="d2-doctor-portrait">{portrait?.url?<img src={portrait.url} alt={data.pageTitle} loading="eager"/>:null}</div>
    <div className="d2-doctor-id-content"><h1>{data.pageTitle}</h1>
-    <button onClick={()=>go(clinicPath)}>{clinicName}</button>
+    {clinicId&&<button onClick={()=>go(clinicPath)}>{clinicName}</button>}
     {reviewsText&&<div className="d2-doctor-count">Reviews <strong>{reviewsText}</strong></div>}
     {data.doctorSpecialties?.length>0&&<div className="d2-doctor-categories">{data.doctorSpecialties.join(", ")}</div>}
    </div>
@@ -305,9 +313,9 @@ export function DoctorDetailV2({route,data,go,onConsult}){
   <Block id="d2-doctor-reviews">
    <Header>Reviews {reviewsText}</Header>
    <div className="d2-doctor-review-notice">
-     <img className="d2-source-review-illustration"
+     {data.reviewLoginImage&&<img className="d2-source-review-illustration"
        src={data.reviewLoginImage||undefined}
-       alt="Original UNNI review access illustration" loading="lazy"/>
+       alt="Original UNNI review access illustration" loading="lazy"/>}
      <p>Log in to view all detailed reviews<br/>from real visitors</p>
      <a className="d2-source-review-login" href={"https://unni.app/us/doctors/"+encodeURIComponent(data.id)}
        target="_blank" rel="noopener noreferrer" title="Sign in on the official UNNI website">
@@ -331,3 +339,4 @@ export function ArticleDetailV2({route,data,go}){
    <Block><SourceLink route={route}>Complete original article</SourceLink></Block>
  </article>;
 }
+

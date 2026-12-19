@@ -1,3 +1,5 @@
+import {MedicalScreen} from "./ui/MedicalScreen";
+import {MedicalHub,OriginalCare,medicalRoute} from "./ui/MedicalHub";
 import React,{useCallback,useEffect,useState} from "react";
 import {ArrowLeft,Home,Menu,Search,Sparkles,UserRound,X,ChevronRight} from "lucide-react";
 import {readRoute,pushRoute} from "./lib/navigation";
@@ -40,7 +42,7 @@ function FactualDetail({data,route,onBack,go}){
  const item=data.snapshotItem;
  return <section className="listing-page"><div className="listing-heading"><h1>{item.title}</h1></div>
  {item.image&&<img style={{width:"100%",maxHeight:300,objectFit:"contain"}} src={item.image} alt=""/>}
- <p>{item.summary}</p>{item.price&&<h2>{item.price}</h2>}{item.rating&&<p>Rating: {item.rating} ({item.reviewCount||"—"})</p>}
+ <p>{item.summary}</p>{item.external?.startsWith("https://my-doctor.io/")&&<button className="demo-link" onClick={()=>go("/care/detail?target="+encodeURIComponent(item.external.slice("https://my-doctor.io".length)))}>진료 정보 원본 화면 보기 ›</button>}{item.price&&<h2>{item.price}</h2>}{item.rating&&<p>Rating: {item.rating} ({item.reviewCount||"—"})</p>}
  <p className="small-muted">Saved listing record. Detailed options or information were not captured. No live lookup or booking is performed.</p>
  <button onClick={onBack}>Back to list</button> {item.external
    ? <a href={item.external} target="_blank" rel="noopener noreferrer">원문 정보 보기</a>
@@ -89,7 +91,7 @@ function Catalog({route,go}){
  const active=route==="/"?"home":route.startsWith("/hospitals")||route.startsWith("/doctors")?"clinics":
   route.startsWith("/events")||route.startsWith("/search")?"procedures":route==="/saved"?"saved":route.startsWith("/contents")?"columns":"more";
  return <div className="app-background"><div className="app-shell">
-  {promo&&<div className="source-app-banner">
+  {promo&&route==="/"&&<div className="source-app-banner">
     <button type="button" className="source-app-dismiss" aria-label="Dismiss app banner" onClick={()=>{sessionStorage.setItem("unni_promo_hide","1");setPromo(false)}}><X size={16}/></button>
     <strong>Sign up now and enjoy exclusive benefits right away!</strong>
     <a href="https://unni.app/us/download" target="_blank" rel="noopener noreferrer">App Download</a>
@@ -103,7 +105,7 @@ function Catalog({route,go}){
     {route!=="/"&&<IconButton label="Search" onClick={()=>go("/search")}><Search size={23}/></IconButton>}
     <IconButton label="메뉴 및 설정" onClick={()=>setMenu(v=>!v)}>{menu?<X size={19}/>:<Menu size={19}/>}</IconButton>
   </div></header>
-  {menu&&<aside className="dropdown-menu">{[["MY 상담·예약 관리","/my"],["Home","/"],["Procedures","/events"],["Clinics","/hospitals"],["Beauty columns","/contents"],["Community","/community"],["기존 문의 기록","/inquiries"],["Saved","/saved"]].map(([label,path])=><button key={label} onClick={()=>{setMenu(false);go(path)}}>{label}<ChevronRight size={16}/></button>)}<strong>설정·계정</strong><button onClick={()=>{setMenu(false);go("/district-filter?returnToHome=true")}}>선택 지역<ChevronRight size={16}/></button>{[["AI 연결·음성·추론 설정","settings"],["내 기록·개인정보 관리","data"],["계정·동기화","account"]].map(([label,value])=><button key={value} onClick={()=>{setMenu(false);setSettingsPanel(value)}}>{label}<ChevronRight size={16}/></button>)}</aside>}
+  {menu&&<aside className="dropdown-menu">{[["MY 상담·예약 관리","/my"],["Home","/"],["의료·건강","/category/medical"],["Procedures","/events"],["Clinics","/hospitals"],["Beauty columns","/contents"],["Community","/community"],["기존 문의 기록","/inquiries"],["Saved","/saved"]].map(([label,path])=><button key={label} onClick={()=>{setMenu(false);go(path)}}>{label}<ChevronRight size={16}/></button>)}<strong>설정·계정</strong><button onClick={()=>{setMenu(false);go("/district-filter?returnToHome=true")}}>선택 지역<ChevronRight size={16}/></button>{[["AI 연결·음성·추론 설정","settings"],["내 기록·개인정보 관리","data"],["계정·동기화","account"]].map(([label,value])=><button key={value} onClick={()=>{setMenu(false);setSettingsPanel(value)}}>{label}<ChevronRight size={16}/></button>)}</aside>}
   <main className="app-content">
    {data?.snapshotAt&&<p style={{fontSize:11,color:"#777",padding:"6px 12px",margin:0}}>Saved public catalog · {new Date(data.snapshotAt).toLocaleDateString("en-CA")} · prices not live</p>}
    {route==="/search"?<SearchScreen go={go} query={query} setQuery={setQuery}/>
@@ -111,6 +113,8 @@ function Catalog({route,go}){
     :route==="/inquiries"?<InquiriesScreen/>
     :loading?<div className="loading-screen"><div className="loading-wheel"/><strong>Loading procedures…</strong><small>Reading saved catalog from GitHub Pages</small></div>
     :error?<ErrorState error={error} refresh={refresh} route={route}/>
+     :data?.medical?<><MedicalScreen key={route} data={data} go={go} params={parsedQuery}/>{parsedQuery.has("focus")&&<RiverConcierge className="hp-river-sticky" onClick={()=>go(aiRoute({category:"medical",service:parsedQuery.get("group"),source:route}))}/>}</>
+    :data&&route.split("?")[0]==="/category/medical"?<MedicalHub data={data} go={go}/>
     :data&&route==="/"?<HomeScreen data={data} go={go}/>
     :data&&route.startsWith("/district-filter")?<DistrictFilterScreen route={route} data={data} go={go}/>
     :data&&route.startsWith("/search?")?<SearchResultsScreen route={route} data={data} go={go}/>
@@ -136,7 +140,10 @@ function Catalog({route,go}){
 
 
 export default function App(){
- const[route,go]=useNavigation(),path=route.split("?")[0];
+ const[current,go]=useNavigation(),route=medicalRoute(current),path=route.split("?")[0];
+ if(path.startsWith("/care/"))return <OriginalCare key={route} route={route} go={go}/>;
+ if(path==="/category/medical"||path==="/medical")return <Catalog key={route} route={route} go={go}/>;
  const platform=path==="/"||path==="/my"||path==="/ai"||path==="/platform/search"||path.startsWith("/category/");
  return platform?<PlatformShell route={route} go={go}/>:<Catalog route={route} go={go}/>;
 }
+

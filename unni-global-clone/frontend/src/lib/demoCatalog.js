@@ -4,7 +4,6 @@ import {categoryImage} from "./platformContext";
 // One offer brief per subcategory, in the order defined in categoryConfig.
 // Amounts in thousands of won. Never merge illustrative prices with public listings.
 const briefs={
- medical:["첫 방문 디자인 상담|민감성 피부 상담|눈매 교정 상담|코 모양 상담|탄력 관리 상담|표정 주름 상담|볼륨 상담|모발이식 범위 상담|탈모 진료|생활 습관 상담|여드름 피부 상담|스케일링 상담|일반 내과 진료|시력 검사 상담|소아 진료|기본 건강검진|약 가격 문의",[30,18,30,35,25,15,20,40,15,25,20,15,10,20,12,90,9],"진료 전 궁금한 점을 정리하고 비용에 포함되는 항목을 확인합니다.","검사비와 진료비를 나눠 볼 수 있어 예산을 세우기 편했어요."],
  beauty:["레이어드 커트|빌드펌|뿌리 염색|볼륨 매직|수분 클리닉|시럽 젤네일|속눈썹 펌|눈썹 디자인|팔 왁싱|수분 케어|어깨 집중 관리|면접 메이크업|두피 스케일링",[28,95,45,110,55,39,35,20,40,55,42,65,35],"원하는 스타일 사진을 보고 시술 범위와 추가 요금을 먼저 조율합니다.","사진을 보여 드리니 손질 시간까지 고려해서 제안해 주셨어요."],
  food:["제철 반상|딤섬 런치|모둠 초밥|생면 파스타|쌀국수 세트|숯불구이 정식|해물찜|주말 브런치 뷔페|모둠 떡볶이|핸드드립 세트|소금빵 4개|딸기 타르트|안주 플래터|비건 샐러드 볼",[14,19,22,18,12,24,28,35,9,8,10,8,19,13],"인원과 알레르기 유무를 알려 주세요. 좌석 또는 포장 수령 시간을 조율합니다.","두 명이 창가에 앉았어요. 포장할 메뉴도 미리 정할 수 있었어요."],
  shops:["도시락 픽업|주말 장보기 꾸러미|간식 묶음|시장 먹거리 세트|계절 꽃다발|구이용 모둠 500g|제철 과일 상자|반찬 4종|안경테 피팅|입학 준비 세트|셔츠 수선|주방용품 세트",[6,29,9,15,35,32,25,15,10,12,8,19],"색상과 수량을 확인한 뒤 매장에서 찾으실 시간을 정합니다.","퇴근길에 바로 찾아갈 수 있게 따로 포장해 주셨어요."],
@@ -42,6 +41,7 @@ const timing={
 const categories={};
 export function demo(config){
  const {id,subcategories}=config;
+ if(id==="medical")return {services:[],providers:[],experts:[]};
  if(categories[id])return categories[id];
  const [titles,costs,body,review]=briefs[id],names=titles.split("|"),all=[];
  const path=(kind,key)=>"/category/"+id+"/"+kind+"/"+key;

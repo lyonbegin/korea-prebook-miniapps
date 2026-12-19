@@ -91,7 +91,117 @@ for(const page of pages){
 c.home.departments=Object.keys(observed.departments);
 c.home.clinicCount=c.hospitals.length;
 c.home.eventCount=c.events.length;
+// Restore the original DB identities; never infer a doctor from the clinic name.
+const attributes=value=>typeof value==="string"?JSON.parse(value):value||{};
+const idsByCategory=new Map(tables.categories.map(row=>[row.category_id,row.name_en]));
+const categoryByEvent=new Map();
+for(const row of tables.event_categories){
+  const list=categoryByEvent.get(row.original_event_id)||[];
+  list.push(idsByCategory.get(row.category_id));
+  categoryByEvent.set(row.original_event_id,list);
+}
+const facts={events:{},hospitals:{},doctors:{}};
+for(const row of tables.hospitals)facts.hospitals[row.original_hospital_id]={...row,attributes:attributes(row.attributes),doctors:[]};
+for(const row of tables.events)facts.events[row.original_event_id]={...row,public_attributes:attributes(row.public_attributes),options:[]};
+for(const row of tables.event_options)facts.events[row.original_event_id]?.options.push({...row,public_attributes:attributes(row.public_attributes)});
+for(const row of tables.doctors){
+ const a=attributes(row.public_attributes),id=row.original_doctor_id;
+ const fact={...row,public_attributes:a};
+ facts.doctors[id]=fact;
+ facts.hospitals[row.original_hospital_id]?.doctors.push(fact);
+ include("doctors",id,row.display_name,[a.jobTitle,a.medicalSpecialty,facts.hospitals[row.original_hospital_id]?.name].filter(Boolean).join(" · "),{rating:a.rating,reviewCount:a.reviewCount});
+}
+c.doctors=Object.values(c.items).filter(x=>x.path.startsWith("/doctors/"));
+c.taxonomy=tables.categories;
+for(const item of c.events){
+ const fact=facts.events[item.id];
+ if(!fact)continue;
+ const prices=fact.options.map(x=>x.public_attributes.localKRW).filter(n=>n!=null&&Number.isFinite(Number(n)));
+ const clinic=facts.hospitals[fact.original_hospital_id];
+ const fields={categories:categoryByEvent.get(item.id)||[],price:item.price||(prices.length?Math.min(...prices).toLocaleString("ko-KR")+"원~":""),summary:item.summary||clinic?.name||"",rating:item.rating||fact.public_rating,reviewCount:item.reviewCount||fact.public_review_count};
+ Object.assign(item,fields);
+ Object.assign(c.items[item.path.split("?")[0]]??={...item},fields);
+}
+for(const section of c.home.homeSections)for(const card of section.events||[]){
+ const saved=c.items[card.path];
+ if(saved)for(const k of ["price","summary","rating","reviewCount"])card[k] ||= saved[k];
+}
+for(const [key,item] of Object.entries(c.items)){
+ if(item.type==="doctor"&&facts.doctors[item.id])item.summary ||= facts.doctors[item.id].public_attributes.medicalSpecialty;
+}
+writeFileSync(dir+"facts.json",JSON.stringify(facts));
 writeFileSync(dir+"integrated.json",JSON.stringify(c));
 console.log("Saved records (not unique physical locations)",{clinics:c.hospitals.length,events:c.events.length,articles:c.articles.length,
   departments:seen.size,linkedHospitals:c.hospitals.filter(h=>h.id.startsWith("mdh-")).length,
   telemedicine:c.hospitals.filter(h=>h.id.startsWith("mdt-")).length,pharmacies:c.hospitals.filter(h=>h.id.startsWith("mdp-")).length});
+
+
+const services=[],providers=new Map(),clinics=new Map(),pricing=[];
+const clinic=(id,name,extra={})=>{
+  if(!clinics.has(id))clinics.set(id,{id,name,tags:[],...extra});
+  return clinics.get(id);
+};
+for(const h of c.hospitals){
+  if(h.id.startsWith("mdt-"))continue;
+  clinic(h.id,h.title,{info:h.summary,image:h.image,link:h.external||"https://unni.app"+h.sourceHref,
+    original:c.details[h.path]?h.path:null,reviews:h.reviewCount});
+}
+for(const e of c.events){
+  const file=c.details[e.path.split("?")[0]];
+  const d=file?JSON.parse(readFileSync(dir+file)).detail:null;
+  const [station,label]=e.summary?.split(e.title)[0]?.split("・")||[];
+  const matches=label?c.hospitals.filter(h=>h.title===label):[];
+  const stored=facts.hospitals[facts.events[e.id]?.original_hospital_id];
+  const h=d?.clinic||(stored?{id:stored.original_hospital_id,name:stored.name,path:"/hospitals/"+stored.original_hospital_id}:null)||(matches.length===1?{id:matches[0].id,name:label}:null);
+  const tags=e.title;
+  if(h?.id)clinic(String(h.id),h.name,{link:"https://unni.app/us"+h.path,info:h.station}).tags.push(tags);
+  const options=(d?.options||[]).map(o=>[o.title,o.prices?.localPrice||o.prices?.salePrice]).filter(o=>o[1]);
+  if(!options.length&&e.price)options.push([e.title,e.price]);
+  services.push({id:e.id,name:e.title,tags,clinic:h?.id?String(h.id):null,image:e.image,options,
+    original:e.path,link:"https://unni.app"+e.sourceHref,
+    reviews:d?.stats?.reviews||e.reviewCount,rating:d?.stats?.rating||e.rating,
+    fees:d?.infoRows?.filter(x=>x.value)||(e.summary?.includes("VAT included")?[{label:"VAT",value:"Included"}]:[]),duration:d?.duration,notes:d?.downtime,info:d?.sections?.about?.text||(label?[station,label,e.title].join(" · "):e.summary)});
+}
+for(const p of pages){
+  const topic=p.path.split("/")[2]?.split("-비대면")[0]||"";
+  for(const l of p.links){
+    const hid=l.path.match(/^\/hospital\/detail\?hospital_id=(\d+)$/)?.[1];
+    if(hid&&p.path.startsWith("/medical-cost/"))clinics.get("mdh-"+hid)?.tags.push(topic);
+    const match=decodeURIComponent(l.path).match(/^\/telemedicine\/doctor\/(.+)-([^-]+)-(\d+)$/);
+    if(!match)continue;
+    const [,hospital,name,id]=match;
+    const link="https://my-doctor.io"+l.path;
+    const h=clinic("provider-"+id,hospital,{link,info:"비대면진료 의료진 소속 기관"});
+    if(!providers.has(id))providers.set(id,{id,name,clinic:h.id,tags:[],link});
+    const doc=providers.get(id);
+    if(!p.path.includes("비대면진료"))continue;
+    doc.tags.push(topic);h.tags.push(topic);
+    doc.specialty ||= l.label.match(/([가-힣]+ 전문의)/)?.[1];
+    doc.reviews ||= l.label.match(/리뷰 ([\d,+]+)/)?.[1];
+    doc.rating ||= l.label.match(/\d+%/)?.[0];
+    const fee=l.label.match(/([^ ]+ 처방 \([^)]+\)) ([\d,]+원)/);
+    services.push({id:"visit-"+id+"-"+topic,name:topic+" 비대면진료 · "+name,tags:topic,doctor:id,clinic:h.id,
+      info:hospital+" · "+name+" 의사",link,options:fee?[[fee[1],fee[2]]]:[]});
+  }
+  if(!p.path.startsWith("/medical-cost/"))continue;
+  const link="https://my-doctor.io"+p.path;
+  if(topic==="MRI검사")for(const row of p.tables[0].rows)pricing.push({kind:"검사비",title:row[0],info:"최저 "+row[1]+" · 평균 "+row[2]+" · 최고 "+row[3],link});
+  if(topic==="모발-이식")pricing.push({kind:"시술비",title:"모발이식 · 1모 기준",info:p.title,link});
+  if(!/탈모약|여드름약|다이어트약|마운자로|위고비|삭센다/.test(topic))continue;
+  p.tables.forEach(({headers,rows},i)=>{
+    if(!headers.length||!rows.length)return;
+    headers.slice(1).forEach((unit,j)=>pricing.push({kind:i?"약 가격":"진료비",title:p.path.split("/").pop()+" · "+unit,
+      info:rows.map(r=>r[0].replace("나만의닥터 ","")+" "+r[j+1]).join(" · "),link}));
+  });
+}
+for(const x of c.doctors){
+ const f=facts.doctors[x.id];
+ if(!f)continue;
+ const h=clinics.get(f.original_hospital_id);
+ const record={id:"unni-"+x.id,original:x.path,name:x.title,clinic:h?.id,tags:h?.tags||[],info:x.summary,specialty:f.public_attributes.medicalSpecialty,link:f.source_url,rating:x.rating,reviews:x.reviewCount};
+ providers.set(record.id,record);
+}
+const uniqueServices=[...new Map(services.map(x=>[x.id,x])).values()];
+console.log("Medical source relations",uniqueServices.length,clinics.size,providers.size,pricing.length);
+writeFileSync(dir+"medical.json",JSON.stringify({services:uniqueServices,clinics:[...clinics.values()],providers:[...providers.values()],pricing}));
+

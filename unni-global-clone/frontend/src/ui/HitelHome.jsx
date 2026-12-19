@@ -48,7 +48,7 @@ export default function HitelHome({data,loading,go,region,onRegion}){
     ["우리 동네에서 찾는 하루","jobs", [["jobs",0],["food",13],["beauty",0],["shops",0]]],
     ["가족을 위한 돌봄과 배움","childcare",[["childcare",4],["eldercare",7],["education",1],["pets",8]]],
     ["집 안팎의 일을 맡길 때","cleaning",[["cleaning",2],["repair",1],["moving",3],["auto",4]]],
-    ["집에서 시작하는 상담","professional",[["medical",8],["professional",0],["fortune",1],["digital",1]]],
+    ["집에서 시작하는 상담","professional",[["education",4],["professional",0],["fortune",1],["digital",1]]],
     ["이번 주말, 새로운 경험","travel",[["travel",7],["events",4],["fitness",2],["manufacturing",9]]]
   ];
   function like(item){toggleLike({...item,categoryId:item.categoryId||"medical"});setLikes(readLikes());}
@@ -60,8 +60,8 @@ export default function HitelHome({data,loading,go,region,onRegion}){
       {!showAll&&<button onClick={()=>setShowAll(true)}><span className="source-category-icon"><LayoutGrid size={24}/></span>전체보기</button>}
     </div>
     {showAll&&<div className="hh-show-less"><button onClick={()=>{setShowAll(false);window.scrollTo({top:0,behavior:"smooth"});}}>카테고리 접기</button></div>}
-    <div className="demo-intents">{[["오늘 하루 알바","jobs",0],["탈모 진료","medical",8],["하원 동행","childcare",4],["야간 돌봄","childcare",9],["원룸 청소","cleaning",2],["타로 상담","fortune",1]].map(([name,id,i])=><button key={name} onClick={()=>go("/category/"+id+"/list?tab=services&sub="+i)}>{name}</button>)}</div>
-    <p className="demo-note">서비스 체험용 가상 예시입니다. 업체·가격·일정·후기는 실제 정보가 아닙니다.</p>
+    <div className="demo-intents">{[["오늘 하루 알바","jobs",0],["탈모 진료","medical",8],["하원 동행","childcare",4],["야간 돌봄","childcare",9],["원룸 청소","cleaning",2],["타로 상담","fortune",1]].map(([name,id,i])=><button key={name} onClick={()=>go(id==="medical"?"/medical?group=탈모":"/category/"+id+"/list?tab=services&sub="+i)}>{name}</button>)}</div>
+    <p className="demo-note">‘예시’ 표시가 있는 카드는 체험용입니다. 의료·건강은 저장된 공개 자료를 사용합니다.</p>
     {rows.map(([heading,id,picks],r)=><section className="home-section demo-row" key={id}>
       <div className="section-heading"><div><small>{["HITEL PICK","FAMILY","HOME CARE","ONLINE","WEEKEND"][r]}</small><h2>{heading}</h2></div><button onClick={()=>go("/category/"+id)}>{CATEGORY_GROUPS.find(c=>c.id===id).name}<ChevronRight size={16}/></button></div>
       <div className="offer-grid">{picks.map(([key,i],j)=>pick(key,i,key==="medical"?0:j)).filter(Boolean).map(item=>{
@@ -78,15 +78,15 @@ export default function HitelHome({data,loading,go,region,onRegion}){
     </section>)}
     <PromoCarousel slides={data?.homeBanners||[]} go={go}/>
     <section className="home-section original-home-deals">
-      <div className="section-heading"><div><small>PUBLIC CATALOG</small><h2>의료·건강 공개 자료</h2></div><button onClick={()=>go("/category/medical/list?tab=services&public=1")}>더보기<ChevronRight size={16}/></button></div>
+      <div className="section-heading"><div><small>MEDICAL</small><h2>시술·진료와 병원 찾기</h2></div><button onClick={()=>go("/category/medical")}>더보기<ChevronRight size={16}/></button></div>
+      <div className="category-scroll">{[["비대면진료","/care/telemedicine"],["병원 찾기","/care/hospital-list"],["가격 비교","/care/medical-cost"],["약국","/care/pharmacy"],["시술 전체","/events"],["의료진","/medical?tab=의료진"]].map(([label,path])=><button key={path} onClick={()=>go(path)}>{label}</button>)}</div>
       {data?.snapshotAt&&<p className="hh-note compact">저장된 공개 자료 · {new Date(data.snapshotAt).toLocaleDateString("ko-KR")} · 가격과 이용 가능 여부는 실시간이 아닙니다.</p>}
-      {loading&&!offers.length?<p className="hh-empty">저장된 공개 서비스를 불러오고 있습니다.</p>:offers.length?<div className="offer-grid">{offers.slice(0,4).map(item=><article className="offer-card" key={item.path}>
+      {loading&&!offers.length?<p className="hh-empty">저장된 공개 서비스를 불러오고 있습니다.</p>:offers.length?<div className="offer-grid">{offers.slice(0,8).map(item=><article className="offer-card" key={item.path}>
         <button className="hh-open" onClick={()=>go(item.path)}><span className="offer-media">{item.image?<img src={item.image} alt="" loading="lazy"/>:<span className="no-photo">등록된 사진 없음</span>}</span><span className="offer-info"><span className="offer-subtitle">{item.summary||"의료·건강 공개 자료"}</span><span className="offer-title">{item.title}</span><span className="offer-price-line">{item.price&&<b>{item.price}</b>}{item.rating&&<span><Star size={13} fill="currentColor"/>{item.rating}</span>}</span></span></button>
         <button className="hh-heart" aria-label={item.title+" 관심등록"} aria-pressed={likes.some(x=>x.path===item.path)} onClick={()=>like(item)}><Heart size={21} fill={likes.some(x=>x.path===item.path)?"#ff603b":"#0003"}/></button>
       </article>)}</div>:<div className="hh-empty"><p>표시할 저장된 공개 서비스가 없습니다.</p><button onClick={()=>go("/category/medical")}>의료·건강 분류 둘러보기</button></div>}
       <p className="hh-note">업체·가격·평점은 저장된 원문 자료이며, 실제 신청 전 원문에서 다시 확인해야 합니다.</p>
     </section>
-    <section className="home-section hh-category-guide"><div className="section-heading"><div><small>24 CATEGORIES</small><h2>필요한 일을 한 곳에서</h2></div></div><div className="hh-guide-list">{CATEGORY_GROUPS.filter(c=>["realestate","community","business","public","shops","jobs"].includes(c.id)).map(config=><button key={config.id} onClick={()=>go(`/category/${config.id}`)}><span><CategoryIcon name={config.icon} size={21}/></span><b>{config.name}</b><small>{config.subcategories.slice(0,3).join(" · ")}</small><ChevronRight size={17}/></button>)}</div></section>
   </>;
 }
 

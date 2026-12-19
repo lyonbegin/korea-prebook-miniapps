@@ -1,7 +1,9 @@
 const root=import.meta.env.BASE_URL+"snapshot/";
 export const snapshotAsset=name=>root+"media/"+name;
 export async function readPriceHistory(id){const c=await catalog();return c.priceHistory?.[id]||[];}
-let pending;
+let pending,medical,facts;
+export const medicalIndex=()=>medical??=json("medical.json").catch(e=>{medical=null;throw e});
+export const publicFacts=()=>facts??=json("facts.json").catch(e=>{facts=null;throw e});
 async function json(file){const r=await fetch(root+file,{credentials:"omit"});if(!r.ok)throw Error("Saved catalog unavailable ("+r.status+")");const text=await r.text();
  // The stored media paths are relative to the shared GitHub Pages site.
  return JSON.parse(text.replaceAll("/korea-prebook-miniapps/unni/snapshot/media/",root+"media/"));}
@@ -11,6 +13,8 @@ const bare=p=>String(p||"").split("?")[0];
 function matches(item,q){const words=norm(q).split(" ").filter(Boolean);const hay=norm([item.title,item.summary,item.categories?.join(" ")].join(" "));return words.every(w=>hay.includes(w));}
 export async function loadSnapshotRoute(route){
  const c=await catalog(),path=bare(route),p=new URLSearchParams(route.split("?")[1]||"");
+ if(path==="/medical")return {medical:await medicalIndex(),icons:c.home.homeCategoryIcons};
+ if(path==="/category/medical"||path==="/medical-home")return {...c.home,articles:c.articles,taxonomy:c.taxonomy,snapshotAt:c.observedAt};
  if(path==="/"||path==="/platform/search"||path.startsWith("/category/"))return {...c.home,events:c.events,hospitals:c.hospitals,doctors:c.doctors||[],articles:c.articles,snapshotAt:c.observedAt};
  if(path==="/district-filter")return {...c.district,snapshotAt:c.observedAt};
  if(/^\/(events|hospitals|doctors|contents)\/[^/]+$/.test(path)){
@@ -24,6 +28,13 @@ export async function loadSnapshotRoute(route){
      return {...data,snapshotAt:c.observedAt};
    }
    const item=c.items[path];
+   if(item&&path.startsWith("/doctors/")){
+     const doctor=(await publicFacts()).doctors[item.id],a=doctor?.public_attributes||{};
+     const clinic=c.items["/hospitals/"+doctor?.original_hospital_id];
+     return {id:item.id,pageTitle:item.title,detailKind:"doctors",snapshotAt:c.observedAt,
+       detail:{stats:{reviews:a.reviewCount,rating:a.rating},media:{hero:item.image?{url:item.image}:null}},
+       hospitals:clinic?[clinic]:[],sections:[{title:"Specialty",description:[a.jobTitle,a.medicalSpecialty].filter(Boolean).join(" · ")}].filter(x=>x.description)};
+   }
    if(item)return {pageTitle:item.title,snapshotItem:item,snapshotAt:c.observedAt};
    throw Error("This public detail has not been saved yet.");
  }
@@ -37,3 +48,4 @@ export async function loadSnapshotRoute(route){
  return {pageTitle:query||"Saved public catalog",count:null,
  events:eventItems.filter(byArea),hospitals:c.hospitals.filter(x=>(!p.get("kind")||x.id.startsWith(p.get("kind")+"-"))&&matches(x,query)&&byArea(x)),articles:c.articles.filter(x=>matches(x,query)),doctors:[],snapshotAt:c.observedAt};
 }
+

@@ -5,6 +5,7 @@ import {ArrowLeft,ChevronRight,ExternalLink,Heart,MapPin,Search,Share2,SlidersHo
 import {CATEGORY_GROUPS,getCategory,matchesRegion,serviceType} from "../lib/categoryConfig";
 import {aiRoute,categoryImage,contextFrom} from "../lib/platformContext";
 import {isLiked,saveComparison,toggleLike,trackRecent} from "../lib/platformStore";
+import {Gallery,Block,Header,Price,JumpBar,FixedDetailAction,share} from "./DetailV2";
 import CategoryIcon from "./CategoryIcon";
 import RiverConcierge from "./RiverConcierge";
 import {PromoCarousel} from "./HitelHome";
@@ -13,9 +14,9 @@ const paramsOf=route=>new URLSearchParams(route.split("?")[1]||"");
 const pathOf=route=>route.split("?")[0];
 const short=(value,length=90)=>String(value||"").length>length?String(value).slice(0,length-1)+"…":String(value||"");
 const actual=(item,kind,categoryId)=>({...item,kind,categoryId,id:String(item.id||item.path.split("/").pop())});
-function servicesFor(config,data){return [...demo(config).services,...(config.id==="medical"?(data?.events||[]).map(item=>actual(item,"service",config.id)):[])];}
-function providersFor(config,data){return [...demo(config).providers,...(config.id==="medical"?(data?.hospitals||[]).map(item=>actual(item,"provider",config.id)):[])];}
-function expertsFor(config,data){return [...demo(config).experts,...(config.id==="medical"?(data?.doctors||[]).map(item=>actual(item,"expert",config.id)):[])];}
+function servicesFor(config,data){return config.id==="medical"?(data?.events||[]).map(item=>actual(item,"service",config.id)):demo(config).services;}
+function providersFor(config,data){return config.id==="medical"?(data?.hospitals||[]).map(item=>actual(item,"provider",config.id)):demo(config).providers;}
+function expertsFor(config,data){return config.id==="medical"?(data?.doctors||[]).map(item=>actual(item,"expert",config.id)):demo(config).experts;}
 function findItem(config,data,kind,key){
   const list=kind==="service"?servicesFor(config,data):kind==="provider"?providersFor(config,data):expertsFor(config,data);
   return list.find(item=>item.id===key||item.path===key||item.path.endsWith("/"+key));
@@ -92,31 +93,47 @@ function ExampleDetail({item,config,go}){
   const group=demo(config).services.filter(x=>x.typeIndex===item.typeIndex&&x.variant===item.variant);
   const service=group.find(x=>x.path===(item.servicePath||item.path));
   const others=group.filter(x=>x.id!==service.id).slice(0,3);
-  return <div className="hp-page hp-detail-page hp-unni-detail">
-    <div className="hp-detail-media"><img src={item.image} alt=""/><span className="hp-media-label">가상 예시 · 대표 이미지</span></div>
-    <div className="hp-detail-title"><div><small>{config.name} · {item.address}</small><h1>{item.title}</h1><p>{item.kind==="service"?item.when:service.title} · {item.unit}</p></div><LikeButton item={item}/></div>
-    <DataNote/>
-    <section className="hp-detail-section"><Heading title={config.id==="jobs"?"근무 조건":"이용 조건"}/><p className="demo-copy">{item.body}</p>
-      <dl>{Object.entries(item.fields).map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-    </section>
-    <section className="hp-detail-section"><Heading title="함께 확인하기"/>
-      {item.kind!=="service"&&<button className="demo-link" onClick={()=>go(service.path)}>{service.title}<strong>{service.price} ›</strong></button>}
-      {item.kind!=="provider"&&<button className="demo-link" onClick={()=>go(item.providerPath)}>{config.provider} · {service.providerName}<ChevronRight/></button>}
-      {item.kind!=="expert"&&item.expertName&&<button className="demo-link" onClick={()=>go(item.expertPath)}>{service.expertName}<ChevronRight/></button>}
-      {["shops","food","cleaning","childcare","eldercare"].includes(config.id)&&<button className="demo-link" onClick={()=>go("/category/jobs/list?tab=services&sub="+({shops:8,food:9,cleaning:10,childcare:12,eldercare:12}[config.id]))}>관련 일자리 찾기<ChevronRight/></button>}
-    </section>
-    {item.review&&<section className="hp-detail-section"><Heading title="가상 후기"/><p className="demo-copy">{item.review}</p></section>}
-    <section className="hp-detail-section"><Heading title={"다른 지역의 "+item.sub} more="전체보기" onMore={()=>go("/category/"+config.id+"/list?tab=services&sub="+item.typeIndex)}/>
-      {others.map(x=><button key={x.id} className="demo-link" onClick={()=>go(x.path)}>{x.address} · {x.title}<strong>{x.price} ›</strong></button>)}
+  const [saved,setSaved]=useState(()=>isLiked(item.path));
+  const provider=item.kind==="provider",expert=item.kind==="expert";
+  const tabs=[["reviews","후기",item.review],["about","소개",true],["info","이용 조건",true],["options","가격 비교",true],["clinic",config.provider,true]];
+  return <article className={"d2-detail hitel-service-detail"+(provider?" d2-clinic-detail":expert?" d2-doctor-detail":"")}>
+    <Gallery media={{gallery:[{url:item.image,alt:config.name+" 대표 이미지",width:16,height:9}]}} label={item.title}/>
+    <div className="d2-top">
+      <span className="d2-eyebrow">{config.name} · 가상 예시</span><h1>{item.title}</h1>
+      <div className="d2-featured d2-featured-public">
+        <div className="d2-featured-head"><span>{item.unit}</span><button onClick={()=>document.getElementById("d2-options")?.scrollIntoView()}>가격 비교</button></div>
+        <b>{service.title}</b><small className="d2-option-summary">{item.address} · {item.when}</small><Price value={{salePrice:item.price}}/>
+      </div>
+      <div className="d2-clinic-summary"><div><strong>{service.providerName}</strong><small><MapPin size={14}/>{item.address}</small></div>
+        <button aria-label={provider?"서비스 보기":config.provider+" 상세"} onClick={()=>go(provider?service.path:item.providerPath)}><ChevronRight size={21}/></button>
+      </div>
+      <div className="d2-actionbar"><button aria-label={item.title+" 관심등록"} aria-pressed={saved} onClick={()=>setSaved(toggleLike(item))}><Heart size={18} fill={saved?"#fa4374":"none"}/>{saved?"저장됨":"저장"}</button>
+        <button onClick={()=>share(item.title)}><Share2 size={18}/>공유</button></div>
+    </div>
+    <JumpBar items={tabs.map(([id,name,active])=>({id:"d2-"+id,name,active}))}/>
+    {item.review&&<Block id="d2-reviews"><Header>가상 후기</Header><div className="d2-review"><p>{item.review}</p></div></Block>}
+    <Block id="d2-about"><Header>{expert?config.expert:provider?config.provider:config.offering} 소개</Header><div className="d2-rich"><p>{item.body}</p></div></Block>
+    <Block id="d2-info"><Header>{config.id==="jobs"?"근무 조건":"이용 조건"}</Header><div className="d2-fees">{Object.entries(item.fields).map(([k,v])=><div key={k}><span>{k}</span><b>{v}</b></div>)}</div><DataNote/></Block>
+    <Block id="d2-options"><Header>지역별 가격과 조건</Header>
+      <div className="d2-options">{[service,...others].map(x=><button key={x.path} className={"d2-option"+(service===x?" chosen":"")} onClick={()=>go(x.path)}>
+        <span className="d2-option-main"><small>{x.address} · {x.when}</small><b>{x.providerName}</b><Price value={{salePrice:x.price}}/></span>
+      </button>)}</div>
       <button className="demo-link" onClick={()=>go("/category/"+config.id+"/compare?items="+[service,...others.slice(0,2)].map(x=>x.id).join(","))}>세 곳의 조건 비교하기<ChevronRight/></button>
-    </section>
-    <CommonActionBar config={config} go={go} item={service} source={item.path}/>
-  </div>;
+    </Block>
+    <Block id="d2-clinic"><Header>{config.provider} 정보</Header>
+      {!provider&&<button className="demo-link" onClick={()=>go(item.providerPath)}>{service.providerName}<ChevronRight/></button>}
+      {!expert&&item.expertName&&<button className="demo-link" onClick={()=>go(item.expertPath)}>{service.expertName}<ChevronRight/></button>}
+      {item.kind!=="service"&&<button className="demo-link" onClick={()=>go(service.path)}>{service.title}<strong>{service.price} ›</strong></button>}
+      {["shops","food","cleaning","childcare","eldercare"].includes(config.id)&&<button className="demo-link" onClick={()=>go("/category/jobs/list?tab=services&sub="+({shops:8,food:9,cleaning:10,childcare:12,eldercare:12}[config.id]))}>관련 일자리 찾기<ChevronRight/></button>}
+      <button className="demo-link" onClick={()=>go("/category/"+config.id+"/list?tab=services&sub="+item.typeIndex)}>{item.sub} 전체보기<ChevronRight/></button>
+    </Block>
+    <FixedDetailAction><RiverConcierge className="d2-river-sticky hp-river-sticky" onClick={()=>go(aiRoute(contextFrom(config,service,{source:item.path})))}/></FixedDetailAction>
+  </article>;
 }
 function ServiceDetail({config,data,go,route}){
   const key=pathOf(route).split("/").pop(),found=findItem(config,data,"service",key),item=found||{...serviceType(config,Number(key)||0),image:categoryImage(config.id)},[version,setVersion]=useState(0),[shared,setShared]=useState(false),[selected,setSelected]=useState(0);
   useEffect(()=>{trackRecent(item);},[item.path,item.title]);
-  if(item.demo)return <ExampleDetail item={item} config={config} go={go}/>;
+  if(item.demo)return <ExampleDetail key={item.path} item={item} config={config} go={go}/>;
   const typeOnly=item.kind==="type",options=(typeOnly?config.compare.slice(0,4):[item.title]).map((label,index)=>({title:index===0?item.title:label,description:index===0?"기본 제공 범위와 실제 가격은 제공처에서 확인합니다.":label+" 조건과 추가 비용을 제공처에서 확인합니다.",price:index===0?item.price:""}));
   const current=options[selected]||options[0],jump=id=>document.getElementById(id)?.scrollIntoView({block:"start",behavior:"smooth"});
   async function share(){try{if(navigator.share)await navigator.share({title:item.title,url:location.href});else{await navigator.clipboard.writeText(location.href);setShared(true);}}catch{/* Cancelled native share. */}}
@@ -142,7 +159,7 @@ function ServiceDetail({config,data,go,route}){
 function ProfileDetail({config,data,go,route,kind}){
   const key=pathOf(route).split("/").pop(),preview=key==="preview",item=findItem(config,data,kind,key),title=preview?`${kind==="provider"?config.provider:config.expert} 상세 구성`:item?.title||"등록 정보 없음";
   useEffect(()=>{if(item)trackRecent(item);},[item?.path,item?.title]);
-  if(item?.demo)return <ExampleDetail item={item} config={config} go={go}/>;
+  if(item?.demo)return <ExampleDetail key={item.path} item={item} config={config} go={go}/>;
   const fields=kind==="provider"?["소개",`대표 ${config.offering}`,`${config.expert} 소개`,"전체 가격표","시설 및 편의정보","실제 이용 후기","위치 및 교통정보"]:["자기소개","경력 및 자격",`전문 ${config.offering}`,...(config.features.portfolio?["포트폴리오"]:[]),"이용 가능 시간","상담 및 서비스 가격","후기"];
   return <div className="hp-page hp-detail-page"><div className="hp-profile-head"><span>{item?.image?<img src={item.image} alt=""/>:<CategoryIcon name={config.icon} size={42}/>}</span><div><small>{preview?"화면 구성 안내":config.name}</small><h1>{title}</h1><p>{item?.summary||`실제 ${kind==="provider"?config.provider:config.expert} 자료가 연결되지 않았습니다.`}</p></div></div>
     <DataNote medical={config.id==="medical"&&!preview} snapshotAt={data?.snapshotAt}/><section className="hp-detail-section"><dl>{fields.map(field=><div key={field}><dt>{field}</dt><dd>{item&&field==="소개"?item.summary||"확인 필요":"등록된 확인 자료 없음"}</dd></div>)}</dl></section>
@@ -192,14 +209,14 @@ export function GlobalSearch({data,go,route,region}){
   useEffect(()=>{setQuery(initial);setTerm(initial);},[initial]);
   const categoryPool=categoryId?CATEGORY_GROUPS.filter(c=>c.id===categoryId):CATEGORY_GROUPS;
   const categories=categoryPool.filter(config=>!term||config.search.toLowerCase().includes(term.toLowerCase())),needle=term.toLowerCase();
-  const matching=categoryPool.flatMap(c=>demoSearch(demo(c).services,term).filter(x=>matchesRegion(x,region)).slice(0,4)).slice(0,12);
+  const matching=categoryPool.filter(c=>c.id!=="medical").flatMap(c=>demoSearch(demo(c).services,term).filter(x=>matchesRegion(x,region)).slice(0,4)).slice(0,12);
   const offers=(categoryId&&categoryId!=="medical"?[]:data?.events||[]).filter(item=>matchesRegion(item,region)&&(!term||(item.title+" "+item.summary).toLowerCase().includes(needle))).slice(0,12).map(item=>actual(item,"service","medical"));
-  const providers=(categoryId&&categoryId!=="medical"?[]:data?.hospitals||[]).filter(item=>!term||(item.title+" "+item.summary).toLowerCase().includes(needle)).slice(0,8).map(item=>actual(item,"provider","medical"));
+  const providers=(categoryId&&categoryId!=="medical"?[]:[...(data?.hospitals||[]),...(data?.doctors||[])]).filter(item=>!term||(item.title+" "+item.summary).toLowerCase().includes(needle)).slice(0,8).map(item=>actual(item,"provider","medical"));
   function submit(event){event.preventDefault();go("/platform/search"+(categoryId?"?category="+categoryId+"&q=":"?q=")+encodeURIComponent(query.trim()));}
   return <div className="hp-page"><form className="search-box hp-global-search" onSubmit={submit}><Search size={20}/><input autoFocus aria-label="전체 카테고리 검색" value={query} onChange={event=>setQuery(event.target.value)} placeholder="서비스·업체·일자리 검색"/>{query&&<button type="button" aria-label="검색어 지우기" onClick={()=>setQuery("")}><X size={17}/></button>}<button type="submit">검색</button></form><DataNote medical snapshotAt={data?.snapshotAt}/>
     {term&&<section><Heading title="카테고리·서비스 유형"/><div className="hp-search-category-list">{categories.map(config=>{const matches=config.subcategories.map((name,index)=>({name,index})).filter(x=>x.name.toLowerCase().includes(needle));return <div key={config.id}><button onClick={()=>go(`/category/${config.id}`)}><CategoryIcon name={config.icon} size={20}/><b>{config.name}</b><ChevronRight size={16}/></button>{matches.slice(0,6).map(x=><button key={x.name} className="sub" onClick={()=>go(`/category/${config.id}/list?tab=services&sub=${x.index}`)}>{x.name}<ChevronRight size={14}/></button>)}</div>;})}</div></section>}
-    {term&&<section><Heading title={"서비스 예시 · "+region}/>{matching.length?<div className="hp-card-list">{matching.map(item=><ServiceCard key={item.path} item={item} go={go}/>)}</div>:<p>선택한 지역에 일치하는 예시가 없습니다.</p>}</section>}
-    {term&&(offers.length+providers.length)>0&&<section><Heading title="의료·건강 저장 자료"/>{offers.length?<div className="hp-card-list">{offers.map(item=><ServiceCard key={item.path} item={item} go={go}/>)}</div>:<Blank title="일치하는 저장 서비스가 없습니다" detail="검색어를 바꾸거나 카테고리 분류에서 찾아보세요."/>}{providers.length>0&&<><Heading title="병원·기관"/><div className="hp-card-list">{providers.map(item=><ServiceCard key={item.path} item={item} go={go}/>)}</div></>}</section>}
+    {term&&matching.length>0&&<section><Heading title={"서비스 예시 · "+region}/>{matching.length?<div className="hp-card-list">{matching.map(item=><ServiceCard key={item.path} item={item} go={go}/>)}</div>:<p>선택한 지역에 일치하는 예시가 없습니다.</p>}</section>}
+    {term&&(offers.length+providers.length)>0&&<section><Heading title="의료·건강 저장 자료"/>{offers.length?<div className="hp-card-list">{offers.map(item=><ServiceCard key={item.path} item={item} go={go}/>)}</div>:<Blank title="일치하는 저장 서비스가 없습니다" detail="검색어를 바꾸거나 카테고리 분류에서 찾아보세요."/>}{providers.length>0&&<><Heading title="병원·기관·의료진"/><div className="hp-card-list">{providers.map(item=><ServiceCard key={item.path} item={item} go={go}/>)}</div></>}</section>}
     {!term&&<Blank title="무엇을 찾고 계신가요?" detail="24개 카테고리의 세부 분류와 저장된 의료·건강 공개 자료를 함께 검색합니다."/>}
   </div>;
 }
